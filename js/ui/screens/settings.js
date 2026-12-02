@@ -1,3 +1,5 @@
+import { vConn } from "./connections.js";
+
 export function vSet(ctx) {
   var s = ctx.S.set,
     nt = s.nt,
@@ -153,6 +155,7 @@ export function vSet(ctx) {
       ) +
       '<div class="add"><button class="btn alt" data-a="nperm">Allow phone notifications</button><button class="btn alt" data-a="ics">Download today’s timeline (.ics)</button></div><p class="note" id="ntst"></p>',
   );
+  h += vConn(ctx);
   h +=
     '<div class="add"><button class="btn" data-a="sets">Save settings</button></div>';
   h += ctx.adpView();

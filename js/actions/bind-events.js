@@ -1,10 +1,13 @@
+import { createCalendarActions } from "./calendar-actions.js";
+
 export function bindActionEvents(ctx, ACT, CHG) {
+  var CAL = createCalendarActions(ctx);
   document.addEventListener("click", function (e) {
     ctx.unlock();
     var t = e.target.closest("[data-a]");
     if (!t) return;
     var a = t.dataset.a,
-      f = ACT[a];
+      f = ACT[a] || CAL[a];
     if (!f) return;
     var vk = ctx.vd(),
       pre = ctx.snapDay(vk),
