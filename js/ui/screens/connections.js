@@ -1,38 +1,22 @@
+import { calendar } from "../../services/outlook-calendar.js";
+
 export function vConn(ctx) {
-  var L = [["github", "GitHub", "Not connected"]],
-    h = "";
-  h += ctx.sbox(
+  var s = calendar.info(),
+    btns =
+      s.state === "off"
+        ? '<button class="btn alt" data-a="olc">Connect</button>'
+        : '<span class="acts">' +
+          (s.state === "reconnect"
+            ? '<button class="btn" data-a="olc">Reconnect</button>'
+            : '<button class="btn alt" data-a="ols"' +
+              (s.busy ? " disabled" : "") +
+              ">" +
+              (s.busy ? "Syncing…" : "Sync") +
+              "</button>") +
+          '<button class="btn alt" data-a="old">Disconnect</button></span>';
+  return ctx.sbox(
     "Connections",
-    L.map(function (a) {
-      var on = ctx.S.conn[a[0]];
-      return (
-        ctx.row(
-          a[1],
-          on ? "Connected" : a[2],
-          ctx.LINK[a[0]]
-            ? '<span class="acts"><a class="btn" href="' +
-                ctx.esc(ctx.LINK[a[0]]) +
-                '" target="_blank" rel="noopener">Sign in</a><button class="btn alt" data-a="cc" data-i="' +
-                a[0] +
-                '">Done</button></span>'
-            : '<button class="btn alt" data-a="' +
-                (on ? "cc" : "ca") +
-                '" data-i="' +
-                a[0] +
-                '">' +
-                (on ? "Recheck" : "Connect") +
-                "</button>",
-        ) +
-        (ctx.LINK[a[0]]
-          ? '<p class="note" style="word-break:break-all">If nothing opens, copy: ' +
-            ctx.esc(ctx.LINK[a[0]]) +
-            "</p>"
-          : "")
-      );
-    }).join("") +
-      '<div class="add"><button class="btn alt" data-a="rf">Refresh data</button></div>',
-    "Linked through Composio. Works inside Claude, signed in.",
+    ctx.row("Outlook", "Calendar · " + ctx.esc(s.text), btns),
+    "Work meetings show on Now. Read-only. Kept on this device only.",
   );
-  if (ctx.CERR) h += '<p class="verdict">' + ctx.esc(ctx.CERR) + "</p>";
-  return h;
 }

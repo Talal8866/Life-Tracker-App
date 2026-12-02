@@ -1,5 +1,8 @@
+import { calendar } from "../../services/outlook-calendar.js";
+
 export function vNow(ctx) {
   if (ctx.rollover()) ctx.save();
+  calendar.ensureFresh();
   var T = ctx.times(),
     n = ctx.nowMin(),
     k = ctx.iso(new Date()),
@@ -21,7 +24,13 @@ export function vNow(ctx) {
   var pl = (d.plan || []).map(function (x, j) {
     return { x: x, i: j, a: ctx.mins(x.t) };
   });
-  ctx.SG = ctx.suggest(k, n);
+  var cal = calendar.day(k);
+  ctx.SG = ctx.suggest(k, n).filter(function (g) {
+    var t = ctx.mins(g.t);
+    return !cal.some(function (c) {
+      return t < c.b && t + 20 > c.a;
+    });
+  });
   var nd = (ctx.S.dis[k] || []).length,
     ev = [],
     cur = null,
@@ -73,6 +82,9 @@ export function vNow(ctx) {
   ctx.SG.slice(0, 4).forEach(function (g, j) {
     ev.push({ g: "s", i: j, a: ctx.mins(g.t), t: g.t, x: g.x, why: g.why });
   });
+  cal.forEach(function (c) {
+    ev.push({ g: "c", a: c.a, b: c.b, x: c.x, l: c.l });
+  });
   if (ctx.wkOn(k))
     ev.push({
       g: "w",
@@ -84,7 +96,7 @@ export function vNow(ctx) {
     return a.a - b.a || (a.g === "s") - (b.g === "s");
   });
   ev.forEach(function (e) {
-    if (cur || e.g === "s" || e.g === "w" || e.dn) return;
+    if (cur || e.g === "s" || e.g === "w" || e.g === "c" || e.dn) return;
     if (
       e.g === "u" || e.g === "pn"
         ? e.a + 30 > n
@@ -118,6 +130,25 @@ export function vNow(ctx) {
             ctx.fmt(e.b) +
             " · " +
             ctx.wMode(e.m) +
+            "</small></span><span></span></div>"
+          );
+        }
+        if (e.g === "c") {
+          var co = n >= e.a && n < e.b;
+          return (
+            o +
+            '<div class="tli wb' +
+            (co ? " s-cur" : n >= e.b ? " s-past" : "") +
+            '"><span class="tt">' +
+            ctx.fmt(e.a) +
+            '</span><span class="dt"><i class="wdot"></i></span><span class="tn" dir="auto">' +
+            ctx.esc(e.x) +
+            '<small class="mut" style="display:block;font-weight:400">' +
+            ctx.fmt(e.a) +
+            "–" +
+            ctx.fmt(e.b) +
+            " · Outlook" +
+            (e.l ? " · " + ctx.esc(e.l) : "") +
             "</small></span><span></span></div>"
           );
         }
@@ -233,7 +264,7 @@ export function vNow(ctx) {
       .join("");
   if (!put) rows += mk;
   var tlo = ev.filter(function (e) {
-      return e.g !== "w" && e.g !== "s" && !e.dn;
+      return e.g !== "w" && e.g !== "c" && e.g !== "s" && !e.dn;
     }).length,
     tlb =
       '<div class="tl">' +
@@ -244,7 +275,10 @@ export function vNow(ctx) {
           nd +
           " hidden</button>"
         : "") +
-      "</div>";
+      "</div>" +
+      (calendar.info().state === "reconnect"
+        ? '<div class="add"><button class="btn alt" data-a="olc">Reconnect calendar</button></div>'
+        : "");
   h += ctx.fdSec(
     "var(--ochre)",
     "tlt",
