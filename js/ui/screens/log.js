@@ -18,7 +18,45 @@ export function vLog(ctx) {
     r: pe,
     rl: "Effort",
   });
-  h += ctx.lgStrip(list, pr);
+  var gp = ctx.gapDays().filter(function (g) {
+      return g[0] !== k;
+    }),
+    gh = "";
+  if (gp.length === 1)
+    gh =
+      '<button class="lgap" data-a="day" data-i="' +
+      gp[0][0] +
+      '"><span>' +
+      (gp[0][0] === ctx.iso(new Date(Date.now() - 864e5)) &&
+      gp[0][1] === "Not logged"
+        ? "Yesterday isn’t logged"
+        : ctx.gday(gp[0][0]) + ": " + gp[0][1].toLowerCase()) +
+      '</span><i aria-hidden="true">›</i></button>';
+  else if (gp.length > 1) {
+    gh =
+      '<button class="lgap" data-a="gaps" aria-pressed="' +
+      (ctx.GAPS ? "true" : "false") +
+      '" aria-expanded="' +
+      (ctx.GAPS ? "true" : "false") +
+      '"><span>' +
+      gp.length +
+      ' days need filling</span><i aria-hidden="true">›</i></button>';
+    if (ctx.GAPS)
+      gh +=
+        '<div class="box">' +
+        gp
+          .map(function (g) {
+            return ctx.row(
+              ctx.gday(g[0]),
+              g[1],
+              '<button class="btn alt" data-a="day" data-i="' +
+                g[0] +
+                '">Open</button>',
+            );
+          })
+          .join("") +
+        "</div>";
+  }
   h +=
     '<div class="lsum"><div class="wk">' +
     ctx
@@ -43,47 +81,10 @@ export function vLog(ctx) {
         );
       })
       .join("") +
-    "</div></div>";
-  var gp = ctx.gapDays().filter(function (g) {
-    return g[0] !== k;
-  });
-  if (gp.length === 1)
-    h +=
-      '<button class="lmini" data-a="day" data-i="' +
-      gp[0][0] +
-      '">' +
-      (gp[0][0] === ctx.iso(new Date(Date.now() - 864e5)) &&
-      gp[0][1] === "Not logged"
-        ? "Yesterday isn’t logged. Open it"
-        : ctx.gday(gp[0][0]) + ": " + gp[0][1].toLowerCase() + ". Open it") +
-      "</button>";
-  else if (gp.length > 1) {
-    h +=
-      '<button class="lmini" data-a="gaps" aria-pressed="' +
-      (ctx.GAPS ? "true" : "false") +
-      '">' +
-      gp.length +
-      " days need filling" +
-      (ctx.GAPS ? " ▴" : " ▾") +
-      "</button>";
-    if (ctx.GAPS)
-      h +=
-        '<div class="box">' +
-        gp
-          .map(function (g) {
-            return ctx.row(
-              ctx.gday(g[0]),
-              g[1],
-              '<button class="btn alt" data-a="day" data-i="' +
-                g[0] +
-                '">Open</button>',
-            );
-          })
-          .join("") +
-        "</div>";
-  }
-  if (ctx.UNDO.length)
-    h += '<button class="lmini" data-a="undo">Undo last change</button>';
+    "</div>" +
+    gh +
+    "</div>";
+  h += ctx.lgStrip(list, pr);
   ctx.LGRP.forEach(function (g) {
     var ids = g[1].filter(function (id) {
       return list.indexOf(id) >= 0;
@@ -125,19 +126,22 @@ export function vLog(ctx) {
         h,
       );
   });
-  return (
-    h +
-    (k === ctx.iso(new Date())
-      ? '<button class="lmini" data-a="fin" aria-pressed="' +
-        (ctx.openDay(k) ? "false" : "true") +
-        '">' +
-        (ctx.openDay(k) ? "Finish today" : "Today finished. Reopen") +
-        "</button>"
-      : "") +
-    '<button class="lmini" data-a="ledit" aria-pressed="' +
+  var isToday = k === ctx.iso(new Date()),
+    fa = "";
+  if (isToday)
+    fa +=
+      '<button class="lbtn' +
+      (ctx.openDay(k) ? " pri" : "") +
+      '" data-a="fin" aria-pressed="' +
+      (ctx.openDay(k) ? "false" : "true") +
+      '">' +
+      (ctx.openDay(k) ? "Finish today" : "Reopen today") +
+      "</button>";
+  fa +=
+    '<button class="lbtn" data-a="ledit" aria-pressed="' +
     (ctx.LEDIT ? "true" : "false") +
     '">' +
     (ctx.LEDIT ? "Done editing" : "Edit inputs") +
-    "</button>"
-  );
+    "</button>";
+  return h + '<div class="lact' + (isToday ? "" : " one") + '">' + fa + "</div>";
 }

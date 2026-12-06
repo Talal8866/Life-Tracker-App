@@ -178,8 +178,6 @@ export function startApp() {
     weekDays,
     LIM,
     IDL,
-    snapDay,
-    undoPush,
     gapDays,
     gday,
     bornOK,
@@ -193,16 +191,12 @@ export function startApp() {
     r1,
     hidn,
     weekRec,
-    UNDO = [],
     GAPS = false,
     LPMODE = "",
     LPWEDIT = "";
   var trackerModel = createTrackerModel({
     getState: function () {
       return appState.state;
-    },
-    getUndo: function () {
-      return UNDO;
     },
     blank: blank,
     parse: parse,
@@ -240,8 +234,6 @@ export function startApp() {
   weekDays = trackerModel.weekDays;
   LIM = trackerModel.LIM;
   IDL = trackerModel.IDL;
-  snapDay = trackerModel.snapDay;
-  undoPush = trackerModel.undoPush;
   gapDays = trackerModel.gapDays;
   gday = trackerModel.gday;
   bornOK = trackerModel.bornOK;
@@ -5199,12 +5191,6 @@ export function startApp() {
         TM = value;
       },
     },
-    UNDO: {
-      get: () => UNDO,
-      set: (value) => {
-        UNDO = value;
-      },
-    },
     WS: {
       get: () => WS,
       set: (value) => {
@@ -5834,12 +5820,6 @@ export function startApp() {
         TREQ = value;
       },
     },
-    UNDO: {
-      get: () => UNDO,
-      set: (value) => {
-        UNDO = value;
-      },
-    },
     UP_OPEN: {
       get: () => UP_OPEN,
       set: (value) => {
@@ -5937,7 +5917,6 @@ export function startApp() {
     shFind: { get: () => shFind },
     shItem: { get: () => shItem },
     signOutLocal: { get: () => signOutLocal },
-    snapDay: { get: () => snapDay },
     snd: { get: () => snd },
     sub: {
       get: () => sub,
@@ -5955,7 +5934,6 @@ export function startApp() {
     telapsed: { get: () => telapsed },
     testSound: { get: () => testSound },
     topics: { get: () => topics },
-    undoPush: { get: () => undoPush },
     unlock: { get: () => unlock },
     val: { get: () => val },
     vd: { get: () => vd },

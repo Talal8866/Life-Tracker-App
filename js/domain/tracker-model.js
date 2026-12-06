@@ -1,7 +1,6 @@
 /** Tracker schema, scoring rules, day metrics, and weekly report calculations. */
 export function createTrackerModel({
   getState,
-  getUndo,
   blank,
   parse,
   iso,
@@ -721,15 +720,6 @@ export function createTrackerModel({
       pz: "Puzzles",
     };
 
-  function snapDay(k) {
-    return JSON.stringify(getState().days[k] || null);
-  }
-  function undoPush(k, pre) {
-    if (snapDay(k) !== pre) {
-      getUndo().push([k, pre]);
-      if (getUndo().length > 10) getUndo().shift();
-    }
-  }
   function gapDays() {
     var o = [],
       t = new Date(),
@@ -1181,8 +1171,6 @@ export function createTrackerModel({
     gh,
     LIM,
     IDL,
-    snapDay,
-    undoPush,
     gapDays,
     gday,
     bornOK,
