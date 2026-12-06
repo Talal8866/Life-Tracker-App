@@ -10,7 +10,6 @@ export function bindActionEvents(ctx, ACT, CHG) {
       f = ACT[a] || CAL[a];
     if (!f) return;
     var vk = ctx.vd(),
-      pre = ctx.snapDay(vk),
       b = ctx.pc(vk),
       ds = t.dataset,
       q =
@@ -27,7 +26,6 @@ export function bindActionEvents(ctx, ACT, CHG) {
       ctx.S.ui.areas.digital = !!ctx.S.set.mods.digital;
       ctx.S.ui.areas.work = !!ctx.S.set.job.on;
     }
-    if (a !== "undo") ctx.undoPush(vk, pre);
     ctx.save();
     ctx.render();
     var el = document.querySelector("#view " + q);
@@ -96,10 +94,7 @@ export function bindActionEvents(ctx, ACT, CHG) {
     }
     var c = t.dataset && t.dataset.c;
     if (!c || !CHG[c]) return;
-    var vk = ctx.vd(),
-      pre = ctx.snapDay(vk);
     CHG[c](t.value, t);
-    ctx.undoPush(vk, pre);
     ctx.save();
     ctx.render();
   });

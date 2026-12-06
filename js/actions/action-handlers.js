@@ -138,13 +138,6 @@ export function createActionHandlers(ctx) {
       ctx.LEDIT = !ctx.LEDIT;
       ctx.EDID = "";
     },
-    undo: function () {
-      var u = ctx.UNDO.pop();
-      if (!u) return false;
-      if (u[1] === "null") delete ctx.S.days[u[0]];
-      else ctx.S.days[u[0]] = JSON.parse(u[1]);
-      ctx.sel = u[0];
-    },
     gaps: function () {
       ctx.GAPS = !ctx.GAPS;
     },
