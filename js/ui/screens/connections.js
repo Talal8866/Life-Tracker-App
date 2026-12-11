@@ -14,7 +14,7 @@ export function vConn(ctx) {
               (s.busy ? "Syncing…" : "Sync") +
               "</button>") +
           '<button class="btn alt" data-a="old">Disconnect</button></span>';
-  return ctx.sbox(
+  return ctx.pbox(
     "Connections",
     ctx.row("Outlook", "Calendar · " + ctx.esc(s.text), btns),
     "Work meetings show on Now. Read-only. Kept on this device only.",

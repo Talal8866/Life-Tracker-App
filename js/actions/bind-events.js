@@ -2,6 +2,23 @@ import { createCalendarActions } from "./calendar-actions.js";
 
 export function bindActionEvents(ctx, ACT, CHG) {
   var CAL = createCalendarActions(ctx);
+  var savedT = 0;
+  function syncAreas() {
+    ctx.S.ui = ctx.S.ui || {};
+    ctx.S.ui.areas = ctx.S.ui.areas || {};
+    ctx.S.ui.areas.faith = !!ctx.S.set.mods.faith;
+    ctx.S.ui.areas.digital = !!ctx.S.set.mods.digital;
+    ctx.S.ui.areas.work = !!ctx.S.set.job.on;
+  }
+  function flashSaved() {
+    var e = document.getElementById("svd");
+    if (!e) return;
+    e.classList.add("on");
+    clearTimeout(savedT);
+    savedT = setTimeout(function () {
+      e.classList.remove("on");
+    }, 1400);
+  }
   document.addEventListener("click", function (e) {
     ctx.unlock();
     var t = e.target.closest("[data-a]");
@@ -19,13 +36,7 @@ export function bindActionEvents(ctx, ACT, CHG) {
         (ds.i !== undefined ? '[data-i="' + ds.i + '"]' : "") +
         (ds.k ? '[data-k="' + ds.k + '"]' : "");
     if (f(ds.i, ds.k, t) === false) return;
-    if (a === "sets") {
-      ctx.S.ui = ctx.S.ui || {};
-      ctx.S.ui.areas = ctx.S.ui.areas || {};
-      ctx.S.ui.areas.faith = !!ctx.S.set.mods.faith;
-      ctx.S.ui.areas.digital = !!ctx.S.set.mods.digital;
-      ctx.S.ui.areas.work = !!ctx.S.set.job.on;
-    }
+    if (a === "sets") syncAreas();
     ctx.save();
     ctx.render();
     var el = document.querySelector("#view " + q);
@@ -50,6 +61,14 @@ export function bindActionEvents(ctx, ACT, CHG) {
       ctx.setArea(t.dataset.area, t.checked);
       ctx.save();
       ctx.render();
+      return;
+    }
+    if (t.closest && t.closest(".setpg") && t.id !== "rs" && !(t.dataset && t.dataset.c)) {
+      ACT.sets();
+      syncAreas();
+      ctx.save();
+      if (t.id === "jon" || t.id === "nton") ctx.render();
+      flashSaved();
       return;
     }
     if (t.id === "rs" && t.files && t.files[0]) {

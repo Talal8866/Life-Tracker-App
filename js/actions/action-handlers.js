@@ -948,10 +948,21 @@ export function createActionHandlers(ctx) {
       var q = function (id) {
           return document.getElementById(id);
         },
-        n = function (id, d) {
-          return +ctx.val(id) || d;
+        g = function (id, old) {
+          var e = q(id);
+          return e ? e.value.trim() : old;
+        },
+        gn = function (id, old, d) {
+          var e = q(id);
+          return e ? +e.value || d : old;
+        },
+        gc = function (id, old) {
+          var e = q(id);
+          return e ? (e.checked ? 1 : 0) : old;
         },
         o0 = ctx.S.set,
+        oj = o0.job || {},
+        on = o0.nt || {},
         fe = function (id, key, d, zr, r) {
           var e = q(id);
           if (!e) return o0[key];
@@ -970,51 +981,56 @@ export function createActionHandlers(ctx) {
         qp: fe("sqp", "qp", 0, 1, 1),
         bn: fe("sbn", "bn", 0, 1, 1),
         pn: fe("spn", "pn", 0, 1, 1),
-        wku: ctx.val("swk"),
-        wkw: ctx.val("swkw"),
-        rest: +ctx.val("srs"),
-        snd: q("snd").checked ? 1 : 0,
-        mods: {
-          faith: q("mf").checked ? 1 : 0,
-          digital: q("md").checked ? 1 : 0,
-        },
-        po: ["pf", "pd", "pa", "pm", "pi"].map(function (id) {
-          return +ctx.val(id) || 0;
+        wku: g("swk", o0.wku),
+        wkw: g("swkw", o0.wkw),
+        rest: q("srs") ? +q("srs").value : o0.rest,
+        snd: gc("snd", o0.snd),
+        mods: o0.mods,
+        po: ["pf", "pd", "pa", "pm", "pi"].map(function (id, i) {
+          return q(id) ? +q(id).value || 0 : (o0.po || [])[i] || 0;
         }),
         job: {
-          on: q("jon").checked ? 1 : 0,
-          days: [0, 1, 2, 3, 4, 5, 6].filter(function (i) {
-            return q("jd" + i).checked;
-          }),
-          a: ctx.val("jsa") || "08:30",
-          b: ctx.val("jsb") || "16:00",
-          c: +ctx.val("jsc") || 0,
-          from: ctx.val("jfr") || "2026-11-01",
-          jf: n("jfo", 120),
+          on: gc("jon", oj.on),
+          days: q("jd0")
+            ? [0, 1, 2, 3, 4, 5, 6].filter(function (i) {
+                return q("jd" + i).checked;
+              })
+            : oj.days,
+          a: g("jsa", oj.a) || "08:30",
+          b: g("jsb", oj.b) || "16:00",
+          c: q("jsc") ? +q("jsc").value || 0 : oj.c,
+          from: g("jfr", oj.from) || "2026-11-01",
+          jf: gn("jfo", oj.jf, 120),
         },
         nt: {
-          on: q("nton").checked ? 1 : 0,
-          pl: q("ntpl")
-            ? q("ntpl").checked
-              ? 1
-              : 0
-            : (ctx.S.set.nt || {}).pl || 0,
-          prayer: q("ntp").checked ? 1 : 0,
-          focus: q("ntf").checked ? 1 : 0,
-          evening: q("nte").checked ? 1 : 0,
-          water: q("ntw")
-            ? q("ntw").checked
-              ? 1
-              : 0
-            : (ctx.S.set.nt || {}).water || 0,
-          lead: +ctx.val("ntl") || 0,
+          on: gc("nton", on.on),
+          pl: gc("ntpl", on.pl || 0),
+          prayer: gc("ntp", on.prayer),
+          focus: gc("ntf", on.focus),
+          evening: gc("nte", on.evening),
+          water: gc("ntw", on.water || 0),
+          lead: q("ntl") ? +q("ntl").value || 0 : on.lead,
         },
         sn: [0, 1, 2, 3, 4, 5, 6].map(function (i) {
           var e = document.getElementById("sn" + i),
             v = e ? e.value : "";
-          return v === "" ? ctx.DS.sn[i] : Math.max(0, parseInt(v, 10) || 0);
+          return e
+            ? v === ""
+              ? ctx.DS.sn[i]
+              : Math.max(0, parseInt(v, 10) || 0)
+            : (o0.sn || ctx.DS.sn)[i];
         }),
       };
+    },
+    sso: function (i) {
+      window.scrollTo(0, 0);
+      location.hash = "more-set-" + i;
+      return false;
+    },
+    ssb: function () {
+      window.scrollTo(0, 0);
+      location.hash = "more-set";
+      return false;
     },
     ca: function (i) {
       ctx.CERR = "";
