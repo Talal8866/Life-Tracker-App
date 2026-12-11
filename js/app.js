@@ -3859,6 +3859,13 @@ export function startApp() {
       "</div></details>"
     );
   }
+  function pbox(t, inner, note) {
+    return (
+      '<h2 class="sset-h">' + t + "</h2>" +
+      (note ? '<p class="note">' + note + "</p>" : "") +
+      '<div class="box">' + inner + "</div>"
+    );
+  }
   function sbox(t, inner, note) {
     return grp(
       "s-" + t.toLowerCase().replace(/[^a-z]+/g, "-"),
@@ -4291,7 +4298,7 @@ export function startApp() {
     h += box("Patterns in your tasks", pt, function (q) {
       return row(esc(q.x), q.why, '<span class="mut">' + fmt(q.m) + "</span>");
     });
-    return sbox(
+    return pbox(
       "Suggestion learning",
       h ||
         '<div class="pad mut">Nothing learned yet. It needs 4 actions on a suggestion.</div>',
@@ -4692,6 +4699,7 @@ export function startApp() {
     );
   }
   var HS = [],
+    SSEC = "",
     SUBS = ["learn", "archive", "money", "adhkar", "set"],
     TABS = ["now", "log", "week", "more"];
   function rk() {
@@ -4714,6 +4722,7 @@ export function startApp() {
         sx === "home" || (areaPageOn(sx) && SUBS.indexOf(sx) >= 0)
           ? sx
           : "home";
+      SSEC = sub === "set" ? (m[1] === "conn" ? "conn" : m[2] || "") : "";
       return true;
     }
     if (t === "learn" || t === "archive") {
@@ -4734,6 +4743,7 @@ export function startApp() {
     if (t === "adhkar" || t === "money" || t === "set") {
       tab = "more";
       sub = t;
+      SSEC = t === "set" ? m[1] || "" : "";
       return true;
     }
     if (TABS.indexOf(t) < 0) return false;
@@ -5253,6 +5263,8 @@ export function startApp() {
     row: { get: () => row },
     save: { get: () => save },
     sbox: { get: () => sbox },
+    pbox: { get: () => pbox },
+    setSec: { get: () => SSEC, set: (value) => { SSEC = value; } },
     secBody: { get: () => secBody },
     secList: { get: () => secList },
     secNxt: { get: () => secNxt },
@@ -5323,7 +5335,7 @@ export function startApp() {
     sheetR();
     hdr();
     var v = document.getElementById("view"),
-      key = tab + (tab === "more" ? sub : "");
+      key = tab + (tab === "more" ? sub : "") + (tab === "more" && sub === "set" ? SSEC : "");
     v.innerHTML =
       (HS.length && tab === "more" && sub === "home"
         ? '<button class="btn alt" data-a="back" style="margin-bottom:10px">‹ Back</button>'
@@ -5337,7 +5349,7 @@ export function startApp() {
     }
     pgPaint();
     var r = document.getElementById("reset");
-    r.hidden = !(tab === "more" && sub === "set");
+    r.hidden = !(tab === "more" && sub === "set" && SSEC === "data");
     r.textContent = armed ? "Tap again to erase everything" : "Erase all data";
     if (key !== lastKey) {
       lastKey = key;
