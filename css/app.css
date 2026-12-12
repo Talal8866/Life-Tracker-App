@@ -5827,3 +5827,38 @@ h1 {
   font-size: 16px;
   font-weight: 400;
 }
+
+.wk-d {
+  font-style: normal;
+  font-size: 12px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.wk-d.up {
+  color: var(--ok);
+}
+
+.wk-d.dn {
+  color: var(--warn);
+}
+
+.row b.wk-d {
+  margin-left: 0;
+  font-size: 13px;
+}
+
+.wk-n {
+  white-space: nowrap;
+}
+
+.wk-r {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.wk-r .wk-d {
+  margin-left: 0;
+}

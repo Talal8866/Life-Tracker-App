@@ -27,6 +27,7 @@ import { bindActionEvents } from "./actions/bind-events.js";
 import { vNow as render_vNow } from "./ui/screens/now.js";
 import { vLog as render_vLog } from "./ui/screens/log.js";
 import { vWeek as render_vWeek } from "./ui/screens/week.js";
+import { createWeekInsights } from "./domain/week-insights.js";
 import { vMore as render_vMore } from "./ui/screens/more.js";
 import { vArchive as render_vArchive } from "./ui/screens/archive.js";
 import { vLearn as render_vLearn } from "./ui/screens/learn.js";
@@ -248,87 +249,6 @@ export function startApp() {
   hidn = trackerModel.hidn;
   weekRec = trackerModel.weekRec;
   REG = trackerModel.REG;
-  function wtl(v, l, sub, c) {
-    return (
-      '<div class="wk2t' +
-      (c ? " " + c : "") +
-      '"><b>' +
-      v +
-      "</b><span>" +
-      l +
-      "</span>" +
-      (sub ? "<small>" + sub + "</small>" : "") +
-      "</div>"
-    );
-  }
-  function wgr(a, c4) {
-    return a.length
-      ? '<div class="wk2g' + (c4 ? " c4" : "") + '">' + a.join("") + "</div>"
-      : "";
-  }
-  function wcard(p, t, meta, inner) {
-    p = Math.max(0, Math.min(100, Math.round(p || 0)));
-    return (
-      '<section class="wk2"><div class="wk2h"><span class="ls-star">' +
-      (p >= 100
-        ? star(100, 28, 0, "var(--basalt)", "none")
-        : star(p, 28, 2.6)) +
-      "</span><span><b>" +
-      t +
-      "</b><small>" +
-      meta +
-      "</small></span></div>" +
-      inner +
-      "</section>"
-    );
-  }
-  function secWork(ws) {
-    var ds = weekDays(ws).filter(function (k) {
-        return jobDay(k);
-      }),
-      on = ds.filter(function (k) {
-        return wkOn(k);
-      }),
-      w = on.filter(function (k) {
-        return wkR(k).i;
-      }),
-      m = 0,
-      tk = 0,
-      h = 0,
-      o = 0,
-      a = [],
-      b = [],
-      T = [];
-    on.forEach(function (k) {
-      var q = wkR(k);
-      m += wkMin(k);
-      tk += q.dn.length;
-      if (q.i) {
-        a.push(mins(q.i));
-        if (q.o) b.push(mins(q.o));
-        if (q.m === "h") h++;
-        else o++;
-      }
-    });
-    T.push(
-      wtl(
-        w.length + "/" + on.length,
-        "Days worked",
-        on.length < ds.length ? ds.length - on.length + " off" : "",
-      ),
-    );
-    T.push(wtl(dshort(m), "Hours"));
-    T.push(wtl(tk, "Tasks done"));
-    if (h || o) T.push(wtl(h + "/" + o, "Home / Office"));
-    if (a.length) T.push(wtl(fmt(avgN(a)), "Avg start"));
-    if (b.length) T.push(wtl(fmt(avgN(b)), "Avg finish"));
-    return wcard(
-      on.length ? (100 * w.length) / on.length : 0,
-      "Work",
-      on.length ? w.length + " of " + on.length + " days" : "No work days",
-      wgr(T),
-    );
-  }
   function ensureReports() {
     var cw = weekDays(iso(new Date()))[0],
       ks = Object.keys(appState.state.days).sort(),
@@ -2025,41 +1945,6 @@ export function startApp() {
         stats +
         list +
         '<div class="wk-add"><input type="text" id="wtq" maxlength="120" placeholder="Add a task" aria-label="New work task"><button class="btn" data-a="wtadd">Add</button></div>',
-    );
-  }
-  function wkWeekRows(ws) {
-    var td = iso(new Date()),
-      ds = weekDays(ws).filter(function (k) {
-        return jobDay(k);
-      }),
-      on = ds.filter(function (k) {
-        return wkOn(k);
-      }),
-      w = on.filter(function (k) {
-        return wkR(k).i;
-      }),
-      m = 0,
-      tk = 0,
-      h = 0,
-      o = 0;
-    if (!ds.length) return "";
-    on.forEach(function (k) {
-      m += wkMin(k);
-      tk += wkR(k).dn.length;
-      if (wkR(k).i) {
-        if (wkR(k).m === "h") h++;
-        else o++;
-      }
-    });
-    return (
-      row(
-        "Days worked",
-        on.length < ds.length ? ds.length - on.length + " off" : "",
-        "<b>" + w.length + " / " + on.length + "</b>",
-      ) +
-      row("Hours", "", "<b>" + dshort(m) + "</b>") +
-      row("Tasks done", "", "<b>" + tk + "</b>") +
-      (h || o ? row("Home / Office", "", "<b>" + h + " / " + o + "</b>") : "")
     );
   }
   var WTALL = false;
@@ -4010,10 +3895,35 @@ export function startApp() {
           ? dshort(r.focus) + " of " + dshort(r.fgoal)
           : "";
     ok.Focus = r.focus >= r.fgoal;
+    var wp5 = weekIntel.workPillar(ws);
     return (
       "<h2>Pillars</h2>" +
-      ["Faith", "Body", "Mind", "Focus"]
+      ["Faith", "Body", "Mind", "Focus", "Work"]
         .map(function (n) {
+          if (n === "Work") {
+            if (!wp5 || !wp5.has) return "";
+            return sxg(
+              "wp-Work",
+              "Work",
+              wp5.p + "%",
+              '<div class="pl-bar"><i style="width:' +
+                wp5.p +
+                '%"></i></div><div class="pl-ps"><span>' +
+                wp5.ps +
+                '</span><span class="pl-tg' +
+                (wp5.ok ? "" : " bh") +
+                '">' +
+                (wp5.ok ? (cur ? "On pace" : "Solid") : cur ? "Behind" : "Weak") +
+                '</span></div><div class="pl-g">' +
+                wp5.tiles
+                  .map(function (t) {
+                    return wkTile(t[0], t[1]);
+                  })
+                  .join("") +
+                "</div>",
+              !wp5.ok,
+            );
+          }
           var p = r.cats[n],
             x =
               pe && pe.cats && pe.cats[n] != null
@@ -4039,67 +3949,6 @@ export function startApp() {
           );
         })
         .join("")
-    );
-  }
-  function secNxt(r, R) {
-    var C = [],
-      S0 = appState.state.set,
-      sa = avgN(R.sl),
-      wa = avgN(R.wa),
-      ph = (R.ph || []).filter(function (x) {
-        return x <= 1440;
-      }),
-      pa = avgN(ph),
-      wp = null;
-    (r.rk || []).forEach(function (q) {
-      if (/^p[0-4]$/.test(q[0]) && (!wp || q[1] < wp[1])) wp = q;
-    });
-    if (sa !== null && sa < S0.sleep && !hidn("sleep"))
-      C.push([
-        (S0.sleep - sa) / S0.sleep,
-        "Sleep averaged " + r1(sa) + "h against " + S0.sleep + "h",
-        ADVI.sleep,
-      ]);
-    if (wa !== null && wa < S0.water && !hidn("water"))
-      C.push([
-        (S0.water - wa) / S0.water,
-        "Water averaged " + r1(wa) + " against " + S0.water,
-        ADVI.water,
-      ]);
-    if (r.fgoal > 0 && r.focus < r.fgoal)
-      C.push([
-        1 - r.focus / r.fgoal,
-        "Focus reached " +
-          Math.round((100 * r.focus) / r.fgoal) +
-          "% of its goal",
-        ADVI.focus,
-      ]);
-    if (pa !== null && pa > S0.phone && !hidn("phone"))
-      C.push([
-        Math.min(1, (pa - S0.phone) / S0.phone),
-        "Phone averaged " + Math.round(pa) + " min against " + S0.phone,
-        ADVI.phone,
-      ]);
-    if (r.pr < r.n * 5)
-      C.push([
-        (r.n * 5 - r.pr) / (r.n * 5),
-        "Missed " + (r.n * 5 - r.pr) + " prayers",
-        wp ? ADVI[wp[0]] : "",
-      ]);
-    if (!hidn("sp") && R.n > 2 && R.sp === 0)
-      C.push([0.5, "No workout this week", ADVI.sp]);
-    C.sort(function (p, q) {
-      return q[0] - p[0];
-    });
-    return box(
-      "Next week",
-      C.length
-        ? C.slice(0, 3)
-            .map(function (x) {
-              return row(x[1], x[2]);
-            })
-            .join("")
-        : '<div class="pad mut">Nothing to fix. Keep the same rhythm.</div>',
     );
   }
 
@@ -5056,6 +4905,15 @@ export function startApp() {
       render();
     }
   });
+  const weekIntel = createWeekInsights({
+    getState: function () {
+      return appState.state;
+    },
+    D: D, iso: iso, parse: parse, mins: mins, fmt: fmt, esc: esc, dshort: dshort,
+    wb: wb, fsum: fsum, fgoal: fgoal, isRest: isRest, jobDay: jobDay, target: target,
+    wkR: wkR, wkOn: wkOn, wkMin: wkMin, openDay: openDay, pc: pc, hidn: hidn,
+    weekDays: weekDays, buildReport: buildReport,
+  });
   const appContext = createAppContext({
     ADK: {
       get: () => ADK,
@@ -5267,10 +5125,8 @@ export function startApp() {
     setSec: { get: () => SSEC, set: (value) => { SSEC = value; } },
     secBody: { get: () => secBody },
     secList: { get: () => secList },
-    secNxt: { get: () => secNxt },
     secPil: { get: () => secPil },
     secProg: { get: () => secProg },
-    secWork: { get: () => secWork },
     sel: {
       get: () => sel,
       set: (value) => {
@@ -5308,7 +5164,8 @@ export function startApp() {
     wkNav: { get: () => wkNav },
     wkOn: { get: () => wkOn },
     wkR: { get: () => wkR },
-    wkWeekRows: { get: () => wkWeekRows },
+    weekIntel: { get: () => weekIntel },
+    sxg: { get: () => sxg },
     wlabel: { get: () => wlabel },
     workCard: { get: () => workCard },
   });
