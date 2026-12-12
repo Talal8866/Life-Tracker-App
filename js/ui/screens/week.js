@@ -147,175 +147,44 @@ export function vWeek(ctx) {
       dg,
     r.solid + " of " + r.n + " solid days",
   );
-  var H = [
-    [
-      "sleep at target",
-      function (d) {
-        return d.sleep >= ctx.S.set.sleep;
-      },
-    ],
-    [
-      "a home workout",
-      function (d) {
-        return d.sp;
-      },
-    ],
-    [
-      "breathing",
-      function (d) {
-        return d.br >= 1;
-      },
-    ],
-    [
-      "the water goal",
-      function (d) {
-        return d.water >= ctx.S.set.water;
-      },
-    ],
-    [
-      "journaling",
-      function (d) {
-        return (d.jn || "").trim();
-      },
-    ],
-    [
-      "phone under the limit",
-      function (d) {
-        return d.phone > 0 && d.phone <= ctx.S.set.phone;
-      },
-    ],
-    [
-      "Quran reading",
-      function (d) {
-        return d.q > 0 || d.qp > 0;
-      },
-    ],
-    [
-      "all 5 prayers",
-      function (d) {
-        return d.p.every(function (x) {
-          return x;
-        });
-      },
-    ],
-    [
-      "full focus time",
-      function (d, k) {
-        return ctx.fsum(d) >= ctx.fgoal(k);
-      },
-    ],
-  ];
-  H = H.filter(function (x) {
-    var m = {
-      "sleep at target": "sleep",
-      "a home workout": "sp",
-      breathing: "br",
-      "phone under the limit": "phone",
-      "Quran reading": "q",
-      journaling: "jn",
-    };
-    return !(m[x[0]] && ctx.S.hide[m[x[0]]]);
-  });
-  (ctx.S.cx || []).forEach(function (c) {
-    if (c.k !== "s")
-      H.push([
-        c.l,
-        function (d) {
-          var v = +(d.cx && d.cx[c.id]) || 0;
-          return c.k === "y" ? v > 0 : c.tg > 0 ? v >= c.tg : v > 0;
-        },
-      ]);
-  });
-  var dd = Object.keys(ctx.S.days)
-      .filter(function (k) {
-        return !ctx.openDay(k) && ctx.wb(ctx.S.days[k]) !== null;
-      })
-      .map(function (k) {
-        return { d: ctx.S.days[k], k: k };
-      }),
-    rows = [],
-    mn = function (a) {
-      return (
-        a.reduce(function (p, q) {
-          return p + q;
-        }, 0) / a.length
+  var ins = ctx.weekIntel,
+    pat = ins.patterns(4),
+    cmb = ins.combined(ws),
+    trn = ins.trends(ws, r),
+    rec = ins.records(),
+    plain = function (x) {
+      return ctx.row(x.l, x.s, x.r);
+    },
+    tone = function (x) {
+      return ctx.row(
+        x.l,
+        x.s,
+        '<b class="wk-d ' + (x.good ? "up" : "dn") + '">' + x.r + "</b>",
       );
     };
-  H.forEach(function (x) {
-    var a = [],
-      b = [];
-    dd.forEach(function (o) {
-      (x[1](o.d, o.k) ? a : b).push(ctx.wb(o.d));
-    });
-    if (a.length >= 3 && b.length >= 3)
-      rows.push({ n: x[0], df: mn(a) - mn(b), a: mn(a), b: mn(b) });
-  });
-  rows.sort(function (p, q) {
-    return Math.abs(q.df) - Math.abs(p.df);
-  });
-  var wbH =
-    "<h2>Wellbeing patterns</h2>" +
-    (rows.length
-      ? '<div class="box">' +
-        rows
-          .slice(0, 3)
-          .map(function (x) {
-            return ctx.row(
-              "With " +
-                x.n +
-                ": " +
-                Math.round(x.a * 100) +
-                "% vs " +
-                Math.round(x.b * 100) +
-                "% without",
-              (x.df >= 0 ? "Higher" : "Lower") +
-                " by " +
-                Math.round(Math.abs(x.df) * 100) +
-                " points. A pattern, not proof.",
-            );
-          })
-          .join("") +
-        "</div>"
-      : '<div class="box"><div class="pad mut">Needs 3 or more days both with and without a habit. You have ' +
-        dd.length +
-        " check-in days.</div></div>");
-  var wrk = ctx.wkWeekRows(ws),
-    wbH =
-      "<h2>Patterns</h2>" +
-      (rows.length
-        ? '<div class="box">' +
-          rows
-            .slice(0, 3)
-            .map(function (x) {
-              return ctx.row(
-                "With " +
-                  x.n +
-                  ": " +
-                  Math.round(x.a * 100) +
-                  "% vs " +
-                  Math.round(x.b * 100) +
-                  "% without",
-                (x.df >= 0 ? "Higher" : "Lower") +
-                  " by " +
-                  Math.round(Math.abs(x.df) * 100) +
-                  " points. A pattern, not proof.",
-              );
-            })
-            .join("") +
-          "</div>"
-        : '<div class="box"><div class="pad mut">Needs 3 or more days both with and without a habit. You have ' +
-          dd.length +
-          " check-in days.</div></div>");
   h += ctx.secPil(r, pe, R, ws, td);
-  if (wrk)
+  h += ctx.box(
+    "Patterns",
+    pat.rows.length
+      ? pat.rows.map(tone).join("")
+      : '<div class="pad mut">Needs 5 or more days both with and without a habit. You have ' +
+          pat.n +
+          " check-in days.</div>",
+    pat.rows.length ? "Across your last 90 days. Patterns, not proof." : "",
+  );
+  if (cmb.length) h += ctx.box("This week, combined", cmb.map(plain).join(""));
+  if (trn.length)
     h +=
-      '<div class="lgbody" style="margin-top:14px">' +
-      ctx.secWork(ws) +
-      (cur && ctx.S.od && ctx.S.od.length
-        ? '<p class="wk-drag">Overdue carried over: ' + ctx.S.od.length + "</p>"
-        : "") +
-      "</div>";
-  h += ctx.secNxt(r, R) + wbH;
+      "<h2>History</h2>" +
+      ctx.sxg(
+        "wk-trend",
+        "Against your last 4 weeks",
+        "",
+        trn.map(plain).join(""),
+        0,
+      );
+  if (rec.length)
+    h += ctx.sxg("wk-rec", "Streaks and records", "", rec.map(plain).join(""), 0);
   h +=
     '<div class="add sx-foot"><button class="btn" data-a="rsave">' +
     (saved ? "Regenerate report" : "Save report now") +
