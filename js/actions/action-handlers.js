@@ -841,6 +841,18 @@ export function createActionHandlers(ctx) {
         if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
       }, 80);
     },
+    lstart: function (i) {
+      var t = ctx.TM, list = ctx.topics();
+      if (!t.on && !t.acc && list[+i]) t.x = list[+i];
+      if (!t.on) {
+        t.on = 1;
+        t.t0 = Date.now();
+      }
+      setTimeout(function () {
+        var e = document.getElementById("ftime");
+        if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 80);
+    },
     rcshow: function () {
       ctx.RC.show = true;
     },
