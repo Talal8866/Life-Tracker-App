@@ -21,7 +21,7 @@ function renderPlanEditor(ctx, plan) {
     '<label>Description<textarea id="lp-description" maxlength="500" rows="3">' + ctx.esc(plan.description || "") + '</textarea></label>' +
     '<div class="lp-form-row"><label>Level<input id="lp-level" maxlength="40" value="' + ctx.esc(plan.level || "Beginner") + '"></label>' +
     '<label>Minutes per day<input id="lp-minutes" type="number" min="5" max="240" value="' + (+plan.dailyMinutes || 30) + '"></label></div>' +
-    '<div class="ctl"><button class="btn" data-a="lpsave">Save plan details</button><button class="btn alt" data-a="lpcancel">Done editing</button></div></div>' +
+    '<div class="ctl"><button class="btn" data-a="lpsave">Save plan details</button><button class="btn alt" data-a="lpcancel">Done editing</button><button class="btn alt" data-a="lpnew">New plan</button>' + (ctx.S.learn.plans.length > 1 && plan.id !== "excel-hr" ? '<button class="btn alt" data-a="lpdelete">Delete plan</button>' : '') + '</div></div>' +
     '<div class="lp-phase-head"><h3>Phases and weeks</h3><button class="btn alt" data-a="lpaddphase">Add phase</button></div>';
   if (!plan.phases.length) content += '<p class="mut">Add a phase, then add weeks with learning, practice, and a small outcome.</p>';
   plan.phases.forEach(function (phase, phaseIndex) {
@@ -59,11 +59,11 @@ export function vLearn(ctx) {
     body = "";
 
   if (!plan) return ctx.box("Learning plans", '<p class="mut">Create a plan to start tracking your learning.</p><button class="btn" data-a="lpnew">Create a plan</button>');
-  var planCards = plans.map(function (item) {
-    var itemWeeks = ctx.planWeeks(item), active = item.id === plan.id;
-    return '<button class="lp-card' + (active ? ' active' : '') + '" data-a="lpselect" data-i="' + ctx.esc(item.id) + '" aria-pressed="' + active + '"><span><b>' + ctx.esc(item.title) + '</b><small>' + ctx.esc(item.level || "Beginner") + ' · ' + itemWeeks.length + ' weeks</small></span><span class="lp-meter"><i style="width:' + percent(itemWeeks) + '%"></i></span><small>' + percent(itemWeeks) + '%</small></button>';
+  var chips = plans.map(function (item) {
+    var active = item.id === plan.id;
+    return '<button class="lp-chip' + (active ? ' active' : '') + '" data-a="lpselect" data-i="' + ctx.esc(item.id) + '" aria-pressed="' + active + '"><b>' + ctx.esc(item.title) + '</b><small>' + percent(ctx.planWeeks(item)) + '%</small></button>';
   }).join("");
-  var planList = ctx.box("Learning plans", '<div class="lp-list">' + planCards + '</div><div class="ctl lp-list-actions"><button class="btn" data-a="lpnew">Create a full plan</button><button class="btn alt" data-a="lpedit">' + (ctx.LPMODE === "plan" ? "Close editor" : "Edit plan") + '</button>' + (plans.length > 1 && plan.id !== "excel-hr" ? '<button class="btn alt" data-a="lpdelete">Delete plan</button>' : '') + '</div>', "Switch plans any time; each plan keeps its own progress.");
+  var planList = '<div class="lp-bar"><div class="lp-chips" role="group" aria-label="Learning plans">' + chips + '</div><button class="lp-link" data-a="lpedit">' + (ctx.LPMODE === "plan" ? "Done" : "Edit") + '</button></div>';
 
   if (ctx.LPMODE === "plan") {
     body += renderPlanEditor(ctx, plan);
@@ -79,25 +79,28 @@ export function vLearn(ctx) {
       }).join("");
       return '<section class="lp-phase"><h3>' + ctx.esc(phase.title) + (phase.optional ? ' <small>Optional</small>' : '') + '</h3><div class="lp-week-grid">' + (weekButtons || '<p class="mut">No weeks in this phase.</p>') + '</div></section>';
     }).join("");
-    var tabs = [["week", "This week", current ? current.title : "Empty"], ["course", "All weeks", doneWeeks + " of " + weeks.length], ["recall", "Recall", due ? due + " due" : "Clear"]];
-    body += '<div class="lgtabs" role="group" aria-label="Learning plan sections">' + tabs.map(function (tab) {
-      return '<button class="lgtab" data-a="lrtab" data-i="' + tab[0] + '" aria-pressed="' + (selectedTab === tab[0]) + '"><b>' + ctx.esc(tab[1]) + '</b><small>' + ctx.esc(tab[2]) + '</small></button>';
+    var tabs = [["week", "This week", current ? current.done.filter(Boolean).length + "/3" : ""], ["course", "Roadmap", doneWeeks + "/" + weeks.length], ["recall", "Recall", due ? String(due) : ""]];
+    body += '<div class="lp-seg" role="group" aria-label="Learning plan sections">' + tabs.map(function (tab) {
+      return '<button class="lp-seg-b" data-a="lrtab" data-i="' + tab[0] + '" aria-pressed="' + (selectedTab === tab[0]) + '"><span>' + ctx.esc(tab[1]) + '</span>' + (tab[2] ? '<small>' + ctx.esc(tab[2]) + '</small>' : '') + '</button>';
     }).join("") + '</div>';
     if (selectedTab === "course") {
       body += ctx.box("Plan roadmap", '<div class="lp-roadmap">' + phaseGroups + '</div>', plan.description || "Choose a week to view and track its steps.");
     } else if (selectedTab === "week" && current) {
+      var names = ["Learn", "Practice", "Make or demonstrate"], nextIndex = -1;
+      for (var si = 0; si < 3; si++) if (!current.done[si]) { nextIndex = si; break; }
       var cards = [current.learn, current.practice, current.ship].map(function (step, index) {
-        var names = ["Learn", "Practice", "Make or demonstrate"];
-        return ctx.row('<b>' + names[index] + '</b>', ctx.esc(step || "Add this step in Edit plan."), ctx.tgl("lt", null, index, current.done[index]));
+        var line = ctx.row('<b>' + names[index] + '</b>', ctx.esc(step || "Add this step in Edit plan."), ctx.tgl("lt", null, index, current.done[index]));
+        return index === nextIndex ? '<div class="lp-next">' + line + '<div class="lp-go"><button class="btn" data-a="lstart" data-i="' + index + '">Start focus</button></div></div>' : line;
       }).join("");
       if (current.resource && current.resource.title) {
         var href = safeUrl(current.resource.url);
         cards += ctx.row("Learning resource", ctx.esc(current.resource.title), href ? '<a class="btn alt" href="' + ctx.esc(href) + '" target="_blank" rel="noopener">Open</a>' : "");
       }
-      var pct = Math.round(100 * current.done.filter(Boolean).length / 3);
-      body += ctx.lrnSec(current.done.every(Boolean), pct, entry.phase.title + " · Week " + (w + 1) + ": " + ctx.esc(current.title), current.done.filter(Boolean).length + " of 3", cards);
+      var doneCount = current.done.filter(Boolean).length;
+      body += ctx.lrnSec(doneCount === 3, Math.round(100 * doneCount / 3), "Steps", doneCount + " of 3 done", cards);
+      if (doneCount === 3 && w < weeks.length - 1) body += '<div class="lp-foot"><button class="btn" data-a="lmv" data-i="1">Continue to week ' + (w + 2) + '</button></div>';
       body += ctx.focusBox();
-      body += '<div class="ctl" style="margin-top:8px;justify-content:flex-start"><button class="btn" data-a="lfocus">Focus on this week</button><button class="btn alt" data-a="lpweekedit" data-i="' + entry.phaseIndex + ':' + entry.weekIndex + '">Edit this week</button></div>';
+      body += '<div class="lp-foot"><button class="lp-link" data-a="lpweekedit" data-i="' + entry.phaseIndex + ':' + entry.weekIndex + '">Edit this week</button></div>';
     } else {
       var q = ctx.rcNext(), recallBody = '<p class="mut">Nothing due. Keep going with your current week.</p>';
       if (q) {
