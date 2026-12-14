@@ -281,7 +281,7 @@ export function startApp() {
     var e = document.getElementById("syncs");
     if (e) e.textContent = t;
     var h = document.getElementById("hsync");
-    if (h) h.textContent = t === "Synced across your devices" ? "" : t;
+    if (h) h.textContent = t === "Synced across your devices" || t === "Saved on this device only" ? "" : t;
   }
   function lsave() {
     persistence.saveState(appState.state);
@@ -1488,7 +1488,7 @@ export function startApp() {
     OD_OPEN = false,
     UP_OPEN = false,
     WK_OPEN = false,
-    TL_OPEN = false;
+    TL_OPEN = true;
   var SUGRE =
     /^(Wake, medication|Focus session:|Reply:|Recall review|Home workout, 20|Breathing, 5|Back exercises, 10|Stand and stretch|Quran, 10|Morning adhkar$|Evening adhkar$|Drink water,|Chess puzzles, 10|Wind down for bed|Log today’s spending|Family time$|Close-out: check-in)/;
   function isMine(p) {
@@ -2255,7 +2255,7 @@ export function startApp() {
       w3[1] +
       "</span></div></div>" +
       '<span id="hsync">' +
-      esc(SYNC === "Synced across your devices" ? "" : SYNC) +
+      esc(SYNC === "Synced across your devices" || SYNC === "Saved on this device only" ? "" : SYNC) +
       "</span></div>";
   }
 
