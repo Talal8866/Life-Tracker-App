@@ -6266,3 +6266,24 @@ h1 {
     transition: rotate 0.2s;
   }
 }
+
+/* ===== Design review pass (appended; supersedes earlier rules) ===== */
+:root{--fs-xs:12px;--fs-s:14px;--fs-m:16px;--fs-l:20px;--fs-xl:28px;--r-s:10px;--r-m:14px;--r-l:20px;
+  --line-strong:color-mix(in srgb,var(--ink) 48%,var(--sf))}
+/* labels: sentence case, no tracked caps */
+.banner b,.mx-g,.mx-l,.hr-k,.hr-ring small,.arc-d,.pc-lab small,.lgt,.mny-bh,.mny-day,.agx-f label,
+.pc-k,.pc-lab,.hk,.nx-k{text-transform:none;letter-spacing:.01em}
+/* star motif: whole, small, quiet */
+.pgc::before{right:14px;bottom:12px;width:52px;height:52px;opacity:.09}
+.pgc{padding:14px 16px;margin-bottom:16px}
+/* controls need a visible boundary (3:1) and 44px targets */
+.chk{border-color:var(--line-strong);background:var(--sf)}
+.chip,.seg button,.lgtab,.mny-chip,.cat,.btn.alt,input,select,textarea{border-color:var(--line-strong)}
+.toast .x,.toast .btn{min-height:44px;min-width:44px}
+#view button,#view .btn,#view select,#view input[type=number],#view input[type=text],#view input[type=time],#view input[type=date],#hero button,.toast button{min-height:44px}
+.chk{min-width:46px}
+/* timeline: one start edge for Arabic and English rows */
+.tl [dir=auto],.tl .tn{text-align:left}
+#view .xd,#view .spb,#view .lp-link,#hero button{min-width:44px}
+#view .tl button{min-height:0}
+#view .tl .xd{min-height:44px;min-width:44px}

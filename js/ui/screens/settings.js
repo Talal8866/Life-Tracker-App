@@ -276,7 +276,7 @@ export function vSet(ctx) {
     if (ctx.setSec) ctx.setSec = "";
     var acc = ctx.S.ui && ctx.S.ui.name;
     return (
-      ctx.pcard({ k: "Life Tracker", t: "Settings" }) +
+      ctx.pcard({ t: "Settings" }) +
       '<div class="sl">' +
       list
         .map(function (x) {
