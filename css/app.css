@@ -5980,3 +5980,289 @@ h1 {
 .wk-r .wk-d {
   margin-left: 0;
 }
+
+/* ---------- Week: learning card, pillars list, insights ---------- */
+.wl {
+  margin-top: 14px;
+  padding: 14px 14px 12px;
+  background: var(--sf);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.wl-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wl-k {
+  display: block;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+.wl-t {
+  display: block;
+  margin-top: 2px;
+  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.wl-m {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.wl-m b {
+  display: block;
+  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-m span {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.wl-p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.wl-ss {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.wl-s {
+  flex: 1;
+  text-align: center;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--mute);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.wl-s.on {
+  background: var(--okbg);
+  color: var(--ok);
+}
+
+.wl-s.nx {
+  background: transparent;
+  color: var(--acct);
+  box-shadow: inset 0 0 0 1.5px var(--acc);
+}
+
+.wl .btn {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.wl .btn b {
+  margin-inline-end: 6px;
+}
+
+.pw {
+  margin-top: 22px;
+}
+
+.pw-h h2 {
+  margin: 0 0 2px;
+}
+
+.pw-lead {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.pw-lead b {
+  color: var(--ink);
+}
+
+.pw-i {
+  background: var(--sf);
+  border: 1px solid var(--line);
+  border-top-width: 0;
+  padding: 0 14px;
+}
+
+.pw-h + .pw-i {
+  border-top-width: 1px;
+  border-radius: 14px 14px 0 0;
+}
+
+.pw-i:last-child {
+  border-radius: 0 0 14px 14px;
+}
+
+.pw-h + .pw-i:last-child {
+  border-radius: 14px;
+}
+
+.pw-i > summary {
+  display: grid;
+  grid-template-columns: 12px 52px minmax(0, 1fr) auto auto 14px;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pw-i > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pw-i > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-inline-end: 2px solid var(--mute);
+  border-bottom: 2px solid var(--mute);
+  rotate: -45deg;
+}
+
+.pw-i > summary:dir(rtl)::before {
+  rotate: 135deg;
+}
+
+.pw-i[open] > summary::before {
+  rotate: 45deg;
+}
+
+.pw-n {
+  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.pw-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.pw-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+}
+
+.pw-i.is-bh .pw-bar i {
+  background: var(--warn);
+}
+
+.pw-p {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-d {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-d.up {
+  color: var(--ok);
+}
+
+.pw-d.dn {
+  color: var(--late);
+}
+
+.pw-s {
+  grid-column: 6;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+  overflow: hidden;
+  text-indent: -999px;
+  white-space: nowrap;
+}
+
+.pw-i.is-bh .pw-s {
+  background: var(--warn);
+}
+
+.pw-b {
+  padding: 0 0 10px 22px;
+}
+
+.pw-ps {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.pw-r {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.pw-r small {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.pw-r b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.in-h {
+  margin: 16px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.in-h:first-child {
+  margin-top: 8px;
+}
+
+.pw-i::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+}
+
+.pw-i:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pw-i::details-content {
+    transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+  }
+
+  .pw-i > summary::before {
+    transition: rotate 0.2s;
+  }
+}
