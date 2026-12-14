@@ -3764,7 +3764,7 @@ export function startApp() {
     "toggle",
     function (e) {
       var t = e.target;
-      if (t && t.classList && t.classList.contains("grp")) {
+      if (t && t.classList && (t.classList.contains("grp") || t.classList.contains("pw-i"))) {
         appState.state.ui = appState.state.ui || {};
         appState.state.ui[t.dataset.g] = t.open ? 1 : 0;
         save();
@@ -3805,7 +3805,18 @@ export function startApp() {
             : "";
   }
   function wkTile(v, l) {
-    return '<div class="pl-t"><b>' + v + "</b><span>" + l + "</span></div>";
+    var s = String(l),
+      i = s.indexOf(" · "),
+      a = i < 0 ? s : s.slice(0, i),
+      b = i < 0 ? "" : s.slice(i + 3);
+    return (
+      '<div class="pw-r"><span>' +
+      a +
+      (b ? "<small>" + b + "</small>" : "") +
+      "</span><b>" +
+      v +
+      "</b></div>"
+    );
   }
   function secPil(r, pe, R, ws, td) {
     var cur = ws === weekDays(td)[0],
@@ -3815,7 +3826,6 @@ export function startApp() {
       T = { Faith: [], Body: [], Mind: [], Focus: [] },
       ps = {},
       ok = {},
-      ex = "",
       ph = (R.ph || []).filter(function (x) {
         return x <= 1440;
       }),
@@ -3886,69 +3896,61 @@ export function startApp() {
     ok.Mind = r.cats.Mind >= 65;
     ps.Focus =
       cur && lf && tg > r.focus
-        ? "Needs " +
-          dshort(Math.ceil((tg - r.focus) / lf)) +
-          " a day, " +
-          lf +
-          " days left"
+        ? "Needs " + dshort(Math.ceil((tg - r.focus) / lf)) + " a day, " + cnt(lf, "day") + " left"
         : r.fgoal
           ? dshort(r.focus) + " of " + dshort(r.fgoal)
           : "";
     ok.Focus = r.focus >= r.fgoal;
-    var wp5 = weekIntel.workPillar(ws);
+
+    /* One flat list: name, percent, change, state, detail rows. */
+    var wp5 = weekIntel.workPillar(ws),
+      list = ["Faith", "Body", "Mind", "Focus"].map(function (n) {
+        var p = r.cats[n],
+          x = pe && pe.cats && pe.cats[n] != null ? Math.round(p - pe.cats[n]) : 0;
+        return { n: n, p: p, x: x, ok: ok[n], ps: ps[n], rows: T[n].join("") };
+      });
+    if (wp5 && wp5.has)
+      list.push({
+        n: "Work",
+        p: wp5.p,
+        x: 0,
+        ok: wp5.ok,
+        ps: wp5.ps,
+        rows: wp5.tiles
+          .map(function (t) {
+            return wkTile(t[0], t[1]);
+          })
+          .join(""),
+      });
+    var weak = list.slice().sort(function (p, q) {
+      return p.p - q.p;
+    })[0],
+      st = function (o) {
+        return o.ok ? (cur ? "On pace" : "Solid") : cur ? "Behind" : "Weak";
+      };
     return (
-      "<h2>Pillars</h2>" +
-      ["Faith", "Body", "Mind", "Focus", "Work"]
-        .map(function (n) {
-          if (n === "Work") {
-            if (!wp5 || !wp5.has) return "";
-            return sxg(
-              "wp-Work",
-              "Work",
-              wp5.p + "%",
-              '<div class="pl-bar"><i style="width:' +
-                wp5.p +
-                '%"></i></div><div class="pl-ps"><span>' +
-                wp5.ps +
-                '</span><span class="pl-tg' +
-                (wp5.ok ? "" : " bh") +
-                '">' +
-                (wp5.ok ? (cur ? "On pace" : "Solid") : cur ? "Behind" : "Weak") +
-                '</span></div><div class="pl-g">' +
-                wp5.tiles
-                  .map(function (t) {
-                    return wkTile(t[0], t[1]);
-                  })
-                  .join("") +
-                "</div>",
-              !wp5.ok,
-            );
-          }
-          var p = r.cats[n],
-            x =
-              pe && pe.cats && pe.cats[n] != null
-                ? Math.round(p - pe.cats[n])
-                : 0;
-          return sxg(
-            "wp-" + n,
-            n,
-            p + "%" + (x ? " " + (x > 0 ? "+" : "−") + Math.abs(x) : ""),
-            '<div class="pl-bar"><i style="width:' +
-              p +
-              '%"></i></div><div class="pl-ps"><span>' +
-              ps[n] +
-              '</span><span class="pl-tg' +
-              (ok[n] ? "" : " bh") +
-              '">' +
-              (ok[n] ? (cur ? "On pace" : "Solid") : cur ? "Behind" : "Weak") +
-              '</span></div><div class="pl-g">' +
-              T[n].join("") +
-              "</div>" +
-              (n === "Mind" ? ex : ""),
-            !ok[n],
+      '<section class="pw" aria-label="Pillars"><div class="pw-h"><h2>Pillars</h2>' +
+      (weak && !weak.ok
+        ? '<p class="pw-lead">Weakest: <b>' + weak.n + "</b>" + (weak.ps ? " · " + weak.ps : "") + "</p>"
+        : '<p class="pw-lead">All pillars on track</p>') +
+      "</div>" +
+      list
+        .map(function (o) {
+          var id = "pw-" + o.n,
+            sv = appState.state.ui && appState.state.ui[id],
+            open = sv === undefined ? o === weak && !o.ok : !!sv;
+          return (
+            '<details class="pw-i ' + (o.ok ? "is-ok" : "is-bh") + '" data-g="' + id + '"' + (open ? " open" : "") + ">" +
+            "<summary><span class=\"pw-n\">" + o.n + "</span>" +
+            '<span class="pw-bar" aria-hidden="true"><i style="width:' + o.p + '%"></i></span>' +
+            "<b class=\"pw-p\">" + o.p + "%</b>" +
+            (o.x ? '<em class="pw-d ' + (o.x > 0 ? "up" : "dn") + '">' + (o.x > 0 ? "+" : "−") + Math.abs(o.x) + "</em>" : "") +
+            '<span class="pw-s">' + st(o) + "</span></summary>" +
+            '<div class="pw-b">' + (o.ps ? '<p class="pw-ps">' + o.ps + "</p>" : "") + o.rows + "</div></details>"
           );
         })
-        .join("")
+        .join("") +
+      "</section>"
     );
   }
 
