@@ -1,56 +1,4 @@
 
-function learnCard(ctx, ws, td, cur) {
-  var plan = ctx.currentPlan();
-  if (!plan) return "";
-  var weeks = ctx.planWeeks(),
-    L = ctx.S.learn,
-    w = Math.max(0, Math.min(Math.max(0, weeks.length - 1), L.w || 0)),
-    entry = weeks[w],
-    current = entry && entry.week,
-    days = ctx.weekDays(ws),
-    study = days.filter(function (k) { return !ctx.isRest(k); }),
-    mins = 0,
-    active = 0;
-  days.forEach(function (k) {
-    var m = 0;
-    ((ctx.S.days[k] && ctx.S.days[k].fs) || []).forEach(function (x) {
-      if (x.lp === plan.id || (!x.lp && plan.id === "advanced-frontend")) m += x.m || 0;
-    });
-    mins += m;
-    if (m) active++;
-  });
-  var perDay = +plan.dailyMinutes || 30,
-    goal = perDay * study.length,
-    left = study.filter(function (k) { return k >= td; }).length,
-    pct = goal ? Math.min(100, Math.round((100 * mins) / goal)) : 0,
-    due = ctx.dueQs().length,
-    names = ["Learn", "Practice", "Make"],
-    steps = current ? current.done : [0, 0, 0],
-    next = steps.indexOf(0),
-    pace = "";
-  if (cur && mins < goal)
-    pace = left
-      ? "Needs " + ctx.dshort(Math.ceil((goal - mins) / left)) + " a day for " + left + " more " + (left === 1 ? "day" : "days")
-      : "Week ended below target";
-  else if (mins >= goal && goal) pace = "Target reached";
-  var chips = steps.map(function (d, i) {
-    return '<li class="wl-s' + (d ? " on" : i === next ? " nx" : "") + '">' + names[i] + "</li>";
-  }).join("");
-  var cta = "";
-  if (cur && current)
-    cta = next < 0
-      ? (w < weeks.length - 1 ? '<button class="btn" data-a="lmv" data-i="1">Start week ' + (w + 2) + "</button>" : "")
-      : '<button class="btn" data-a="pg" data-i="learn"><b>' + names[next] + "</b> " + ctx.esc((current[["learn", "practice", "ship"][next]] || "").slice(0, 80)) + "</button>";
-  return (
-    '<section class="wl" aria-label="Learning"><div class="wl-h"><div><span class="wl-k">' + ctx.esc(plan.title) + "</span>" +
-    (current ? '<b class="wl-t">Week ' + (w + 1) + " · " + ctx.esc(current.title) + "</b>" : "") + "</div>" +
-    '<div class="wl-m"><b>' + ctx.dshort(mins) + "</b><span>of " + ctx.dshort(goal) + "</span></div></div>" +
-    '<div class="pl-bar"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="wl-p">' + active + " of " + study.length + " study days" + (pace ? " · " + pace : "") + (due ? " · " + due + " recall due" : "") + "</p>" +
-    (current && cur ? '<ul class="wl-ss">' + chips + "</ul>" : "") + cta + "</section>"
-  );
-}
-
 function cnt(n, w) {
   return n + " " + w + (n === 1 ? "" : "s");
 }
@@ -219,7 +167,6 @@ export function vWeek(ctx) {
         '<b class="wk-d ' + (x.good ? "up" : "dn") + '">' + x.r + "</b>",
       );
     };
-  h += learnCard(ctx, ws, td, cur);
   h += ctx.secPil(r, pe, R, ws, td);
   var sub = function (t, note, rows) {
       return '<h3 class="in-h">' + t + "</h3>" + (note ? '<p class="note">' + note + "</p>" : "") + rows;
