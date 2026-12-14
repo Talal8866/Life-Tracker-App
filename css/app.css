@@ -1,16 +1,53 @@
+/* ===== Design tokens: the single source of truth =====
+   Colours are re-themed by :root[data-theme=...] further down.
+   Type scale 12/14/16/20/28, radii 6/10/14/20/24/pill, shadows are an elevation ladder. */
 :root {
-  --bg: #f2eee6;
-  --sf: #fbf9f4;
-  --ink: #26231e;
-  --mute: #6a6458;
-  --line: #e4ddd0;
-  --soft: #eee8db;
-  --acc: #2c6e7f;
-  --acct: #245c6b;
-  --ok: #4b7f52;
-  --okbg: #e5eee1;
-  --warn: #d99a2b;
-  --late: #9a4a1a;
+  /* colour (default theme: zaytun) */
+  --bg: #edf0e4;
+  --sf: #f9faf5;
+  --ink: #222a1b;
+  --mute: #5e664f;
+  --line: #d5dbc6;
+  --soft: #e1e7d3;
+  --acc: #5e6b2a;
+  --acct: #4a5620;
+  --ok: #5e7f34;
+  --okbg: #e2ead0;
+  --warn: #d4912a;
+  --late: #a04a1e;
+  --basalt: #2a3321;
+  --ochre: #c98f1f;
+  --line-strong: color-mix(in srgb, var(--ink) 48%, var(--sf));
+
+  /* type scale */
+  --fs-xs: 12px;
+  --fs-s: 14px;
+  --fs-m: 16px;
+  --fs-l: 20px;
+  --fs-xl: 28px;
+
+  /* radii */
+  --r-xs: 6px;
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 20px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* elevation */
+  --sh-0: 0 1px 2px rgba(60, 48, 28, 0.05);
+  --sh-1: 0 10px 24px -14px rgba(20, 24, 16, 0.55);
+  --sh-2: 0 14px 30px -14px rgba(20, 24, 16, 0.55);
+  --sh-float: 0 10px 28px rgba(38, 35, 30, 0.15);
+  --sh-sheet: 0 -8px 28px rgba(38, 35, 30, 0.2);
+  --sh-pop: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --sh-modal: 0 24px 80px rgba(15, 26, 48, 0.3);
+  --ring-1: 0 0 0 1px var(--acc);
+  --ring-2: 0 0 0 2px var(--acc);
+
+  /* touch target */
+  --tap: 44px;
+
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -29,7 +66,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    16px/1.5 system-ui,
+    var(--fs-m)/1.5 system-ui,
     -apple-system,
     "Segoe UI",
     Roboto,
@@ -54,87 +91,26 @@ h2,
 
 h1 {
   margin: 0;
-  font-size: 25px;
+  font-size: var(--fs-xl);
   line-height: 1.1;
   color: #fff;
 }
 
 h2 {
   margin: 24px 4px 8px;
-  font-size: 18px;
+  font-size: var(--fs-l);
   font-weight: 700;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px;
-  border-radius: 18px;
-  color: #fff;
-  background: linear-gradient(135deg, #0f1a30, #1d2b4a);
-  box-shadow: 0 6px 18px rgba(15, 26, 48, 0.28);
-}
-
-.top p {
-  margin: 6px 0 0;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 14px;
 }
 
 .badge {
   display: inline-block;
   margin-bottom: 8px;
   padding: 2px 10px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   background: #2358c9;
   color: #fff;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
-}
-
-.ring {
-  position: relative;
-  width: 84px;
-  height: 84px;
-  flex: none;
-}
-
-.ring svg {
-  width: 84px;
-  height: 84px;
-  transform: rotate(-90deg);
-}
-
-.ring circle {
-  fill: none;
-  stroke-width: 8;
-}
-
-.ring .bg {
-  stroke: rgba(255, 255, 255, 0.18);
-}
-
-.ring .fg {
-  stroke: #8fb04a;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.4s;
-}
-
-.ring b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font:
-    700 20px "Reem Kufi",
-    system-ui,
-    sans-serif;
-}
-
-.top.full .ring .fg {
-  stroke: #fbbf24;
 }
 
 @keyframes glow {
@@ -165,11 +141,11 @@ h2 {
   border: 1px solid var(--line);
   background: var(--sf);
   color: var(--ink);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   padding: 6px 0 0;
   min-height: 54px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -181,7 +157,7 @@ h2 {
 .strip button[aria-pressed="true"] {
   border-color: var(--acc);
   background: var(--soft);
-  box-shadow: 0 0 0 2px var(--acc);
+  box-shadow: var(--ring-2);
 }
 
 .strip i {
@@ -193,7 +169,7 @@ h2 {
 .box {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 4px 14px;
 }
 
@@ -214,7 +190,7 @@ h2 {
 .note {
   display: block;
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .note {
@@ -239,11 +215,11 @@ h2 {
 .chk {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   border: 2px solid var(--line);
   background: transparent;
   color: #fff;
-  font-size: 22px;
+  font-size: var(--fs-l);
   cursor: pointer;
   flex: none;
 }
@@ -261,12 +237,12 @@ h2 {
 
 .chip {
   min-height: 54px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   border: 2px solid var(--line);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   cursor: pointer;
   padding: 4px 0;
 }
@@ -282,7 +258,7 @@ h2 {
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--acct);
   color: #fff;
   font: inherit;
@@ -306,7 +282,7 @@ h2 {
   border: 0;
   background: transparent;
   color: var(--mute);
-  font-size: 22px;
+  font-size: var(--fs-l);
   cursor: pointer;
 }
 
@@ -317,11 +293,11 @@ input[type="text"],
 textarea,
 select {
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-m);
   color: var(--ink);
   background: var(--soft);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   padding: 8px 10px;
   min-height: 44px;
   max-width: 100%;
@@ -351,7 +327,7 @@ textarea {
 
 .bar {
   height: 10px;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--line);
   overflow: hidden;
   margin: 8px 0 4px;
@@ -374,19 +350,19 @@ textarea {
 .kpi div {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   padding: 10px 6px;
   text-align: center;
 }
 
 .kpi b {
   display: block;
-  font-size: 20px;
+  font-size: var(--fs-l);
   font-variant-numeric: tabular-nums;
 }
 
 .kpi span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -400,17 +376,17 @@ textarea {
 }
 
 .kpi.k4 b {
-  font-size: 17px;
+  font-size: var(--fs-m);
 }
 
 .kpi.k4 span {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   display: block;
   line-height: 1.25;
 }
 
 .big {
-  font-size: 30px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   display: block;
   line-height: 1.1;
@@ -431,20 +407,20 @@ textarea {
   padding: 10px 12px;
   border-left: 4px solid var(--acc);
   background: var(--sf);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 var(--r-s) var(--r-s) 0;
   font-weight: 600;
 }
 
 .banner {
   margin-top: 16px;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--r-m);
   color: #fff;
   background: linear-gradient(135deg, #1d4ed8, #2358c9);
 }
 
 .banner b {
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   opacity: 0.92;
 }
@@ -496,7 +472,7 @@ textarea {
 
 .tli .tt {
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-variant-numeric: tabular-nums;
   padding-top: 3px;
 }
@@ -530,7 +506,7 @@ textarea {
   font-style: normal;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: #fff;
   padding: 0;
   cursor: pointer;
@@ -547,7 +523,7 @@ textarea {
 .tli .tn small {
   display: block;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .s-done .dt i,
@@ -562,7 +538,7 @@ textarea {
   border: 0;
   background: none;
   color: var(--mute);
-  font-size: 20px;
+  font-size: var(--fs-l);
   cursor: pointer;
   position: relative;
 }
@@ -603,7 +579,7 @@ textarea {
   display: flex;
   justify-content: space-between;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   margin-top: 4px;
 }
 
@@ -617,11 +593,11 @@ textarea {
 .grid24 button {
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-s);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -634,7 +610,7 @@ textarea {
 
 .grid24 button[aria-pressed="true"] {
   border-color: var(--acc);
-  box-shadow: 0 0 0 2px var(--acc);
+  box-shadow: var(--ring-2);
 }
 
 .two {
@@ -647,7 +623,7 @@ textarea {
 .two button {
   min-height: 48px;
   border: 2px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -664,14 +640,14 @@ textarea {
 .card {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 16px;
   margin-top: 12px;
 }
 
 .qa {
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--fs-m);
   margin: 0 0 10px;
 }
 
@@ -682,7 +658,7 @@ textarea {
   border: 1px solid var(--line);
   background: var(--sf);
   color: var(--mute);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   font: inherit;
   cursor: pointer;
 }
@@ -714,11 +690,11 @@ a {
   gap: 2px;
   min-height: 52px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: none;
   color: var(--mute);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -793,7 +769,7 @@ a:focus-visible {
     width: 100%;
     transform: translateX(-50%);
     border: 1px solid var(--line);
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--r-m) var(--r-m) 0 0;
   }
 }
 
@@ -806,12 +782,12 @@ a:focus-visible {
 
 .chip b {
   display: block;
-  font-size: 16px;
+  font-size: var(--fs-m);
 }
 
 .chip small {
   display: block;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 500;
 }
 
@@ -827,7 +803,7 @@ a:focus-visible {
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   border: 1px solid var(--line);
   background: var(--sf);
   color: var(--mute);
@@ -853,7 +829,7 @@ a:focus-visible {
   text-align: left;
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 14px;
   cursor: pointer;
   color: var(--ink);
@@ -862,7 +838,7 @@ a:focus-visible {
 
 .sec b {
   display: block;
-  font-size: 16px;
+  font-size: var(--fs-m);
   margin-top: 8px;
 }
 
@@ -875,7 +851,7 @@ a:focus-visible {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--soft);
   color: var(--acct);
 }
@@ -909,7 +885,7 @@ a:focus-visible {
 .sbig small {
   display: block;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .sbars {
@@ -922,7 +898,7 @@ a:focus-visible {
 
 .sbars small {
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .glasses {
@@ -935,7 +911,7 @@ a:focus-visible {
 .gl {
   height: 50px;
   border: 2px solid var(--line);
-  border-radius: 6px 6px 14px 14px;
+  border-radius: var(--r-xs) var(--r-xs) var(--r-m) var(--r-m);
   background: var(--sf);
   cursor: pointer;
 }
@@ -955,7 +931,7 @@ a:focus-visible {
 .qc button {
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   border: 1px solid var(--line);
   background: var(--soft);
   font: inherit;
@@ -973,10 +949,10 @@ a:focus-visible {
 .stp button {
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   border: 1px solid var(--line);
   background: var(--soft);
-  font-size: 20px;
+  font-size: var(--fs-l);
   color: var(--ink);
   cursor: pointer;
 }
@@ -1004,9 +980,9 @@ a:focus-visible {
   width: min(92%, 440px);
   background: #0f1a30;
   color: #fff;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 12px 14px;
-  box-shadow: 0 8px 24px rgba(15, 26, 48, 0.4);
+  box-shadow: var(--sh-pop);
   display: flex;
   gap: 10px;
   align-items: center;
@@ -1019,7 +995,7 @@ a:focus-visible {
 
 .toast small {
   color: rgba(255, 255, 255, 0.82);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .toast .btn {
@@ -1033,7 +1009,7 @@ a:focus-visible {
   border: 0;
   background: none;
   color: #fff;
-  font-size: 22px;
+  font-size: var(--fs-l);
   width: 32px;
   height: 32px;
   cursor: pointer;
@@ -1049,7 +1025,7 @@ a:focus-visible {
 .dnav .btn {
   min-width: 44px;
   padding: 0 12px;
-  font-size: 20px;
+  font-size: var(--fs-l);
 }
 
 .dnav .btn[disabled],
@@ -1064,7 +1040,7 @@ a:focus-visible {
   font-weight: 700;
   padding: 10px 6px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--sf);
 }
 
@@ -1088,14 +1064,14 @@ a:focus-visible {
 
 .wnavr .btn {
   min-width: 44px;
-  font-size: 20px;
+  font-size: var(--fs-l);
 }
 
 .chipx {
   display: inline-block;
   padding: 2px 10px;
-  border-radius: 20px;
-  font-size: 12px;
+  border-radius: var(--r-l);
+  font-size: var(--fs-xs);
   font-weight: 700;
   background: var(--soft);
   color: var(--mute);
@@ -1107,7 +1083,7 @@ a:focus-visible {
 }
 
 .dl {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   margin-left: 4px;
 }
@@ -1147,7 +1123,7 @@ a:focus-visible {
 .col i {
   display: block;
   width: 100%;
-  border-radius: 8px 8px 3px 3px;
+  border-radius: var(--r-s) var(--r-s) 3px 3px;
   background: var(--acc);
   min-height: 4px;
 }
@@ -1162,12 +1138,12 @@ a:focus-visible {
 }
 
 .col span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
 .col small {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   min-height: 14px;
 }
@@ -1201,9 +1177,9 @@ a:focus-visible {
   display: inline-block;
   margin-top: 4px;
   padding: 2px 10px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   background: rgba(255, 255, 255, 0.14);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -1223,7 +1199,7 @@ a:focus-visible {
 }
 
 .ph b {
-  font-size: 16px;
+  font-size: var(--fs-m);
 }
 
 .ph small {
@@ -1242,7 +1218,7 @@ a:focus-visible {
   flex: 1;
   min-height: 48px;
   min-width: 110px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   border: 2px solid var(--line);
   background: var(--sf);
   font: inherit;
@@ -1260,7 +1236,7 @@ a:focus-visible {
 .sn {
   min-height: 48px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   border: 2px dashed #b8921a;
   background: var(--sf);
   font: inherit;
@@ -1289,11 +1265,11 @@ a:focus-visible {
   bottom: 0;
   z-index: 51;
   background: var(--sf);
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--r-l) var(--r-l) 0 0;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   max-width: 560px;
   margin: 0 auto;
-  box-shadow: 0 -8px 28px rgba(15, 26, 48, 0.25);
+  box-shadow: var(--sh-sheet);
   animation: fadein 0.18s ease-out;
 }
 
@@ -1303,7 +1279,7 @@ a:focus-visible {
   box-sizing: border-box;
   min-height: 46px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   padding: 0 12px;
   font: inherit;
   background: #fff;
@@ -1328,7 +1304,7 @@ button.tn {
   gap: 8px;
   margin: 2px 0;
   color: var(--acct);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
@@ -1382,7 +1358,7 @@ button.tn {
   height: 30px;
   border: 0;
   background: none;
-  font-size: 14px;
+  font-size: var(--fs-s);
   padding: 0;
   cursor: pointer;
   opacity: 0.7;
@@ -1396,7 +1372,7 @@ button.tn {
 }
 
 .pm {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   margin-inline-end: 6px;
   opacity: 0.7;
 }
@@ -1417,7 +1393,7 @@ button.tn {
 .pinl {
   display: block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--acc);
@@ -1441,7 +1417,7 @@ details.grp {
   padding: 0 4px;
   font-family: "Reem Kufi", system-ui, sans-serif;
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--fs-l);
 }
 
 .grp > summary::-webkit-details-marker {
@@ -1471,7 +1447,7 @@ details.grp {
 .sx > summary {
   min-height: 54px;
   padding: 0 6px;
-  font-size: 16px;
+  font-size: var(--fs-m);
   gap: 8px;
 }
 
@@ -1481,12 +1457,12 @@ details.grp {
 
 .sx-meta {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--mute);
   background: var(--soft);
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   white-space: nowrap;
 }
 
@@ -1496,7 +1472,7 @@ details.grp {
 
 .sx-v {
   margin: 10px 0 2px;
-  font-size: 14px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -1508,7 +1484,7 @@ details.grp {
 .akc {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   margin-top: 10px;
   overflow: hidden;
 }
@@ -1542,7 +1518,7 @@ details.grp {
   display: block;
   margin-top: 6px;
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .akf {
@@ -1558,42 +1534,10 @@ main {
   padding-top: 18px;
 }
 
-.top {
-  background: var(--sf);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(60, 48, 28, 0.06);
-  padding: 16px 18px;
-  border-radius: 20px;
-}
-
 h1 {
   color: var(--ink);
-  font-size: 23px;
+  font-size: var(--fs-l);
   font-weight: 600;
-}
-
-.top p {
-  color: var(--mute);
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-.ring .bg {
-  stroke: var(--line);
-}
-
-.ring .fg {
-  stroke: var(--acc);
-}
-
-.top.full .ring .fg {
-  stroke: var(--ok);
-}
-
-.ring b {
-  color: var(--ink);
-  font-size: 19px;
 }
 
 .wpill {
@@ -1604,7 +1548,7 @@ h1 {
 @keyframes glow {
   0%,
   100% {
-    box-shadow: 0 1px 2px rgba(60, 48, 28, 0.06);
+    box-shadow: var(--sh-0);
   }
 
   50% {
@@ -1616,7 +1560,7 @@ h1 {
 
 h2 {
   margin: 28px 4px 10px;
-  font-size: 17px;
+  font-size: var(--fs-m);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -1626,14 +1570,14 @@ h2 {
 .sec,
 .akc,
 .dlab {
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(60, 48, 28, 0.04);
+  border-radius: var(--r-m);
+  box-shadow: var(--sh-0);
 }
 
 .kpi div {
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 12px 6px;
-  box-shadow: 0 1px 2px rgba(60, 48, 28, 0.04);
+  box-shadow: var(--sh-0);
 }
 
 .kpi b {
@@ -1645,13 +1589,13 @@ h2 {
   color: var(--ink);
   border: 1px solid #cadde0;
   padding: 16px 18px;
-  border-radius: 18px;
+  border-radius: var(--r-l);
 }
 
 .banner b {
   color: var(--acct);
   opacity: 1;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1659,7 +1603,7 @@ h2 {
 
 .banner h2 {
   color: var(--ink);
-  font-size: 21px;
+  font-size: var(--fs-l);
   font-weight: 600;
   margin: 4px 0 0;
 }
@@ -1675,7 +1619,7 @@ h2 {
 }
 
 .btn {
-  border-radius: 12px;
+  border-radius: var(--r-m);
 }
 
 .btn.alt {
@@ -1690,7 +1634,7 @@ h2 {
 
 .tabs button {
   position: relative;
-  border-radius: 10px;
+  border-radius: var(--r-s);
 }
 
 .tabs button[aria-pressed="true"] {
@@ -1710,7 +1654,7 @@ h2 {
 
 .tl .tli.s-cur {
   background: rgba(44, 110, 127, 0.08);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   margin: 0 -8px;
   padding: 8px;
 }
@@ -1733,7 +1677,7 @@ h2 {
 }
 
 .sh {
-  box-shadow: 0 -8px 28px rgba(38, 35, 30, 0.2);
+  box-shadow: var(--sh-sheet);
 }
 
 .sin {
@@ -1742,7 +1686,7 @@ h2 {
 
 .toast {
   background: var(--basalt);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--sh-pop);
 }
 
 .toast .btn {
@@ -1751,11 +1695,11 @@ h2 {
 
 .verdict {
   font-weight: 500;
-  font-size: 15px;
+  font-size: var(--fs-m);
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-left: 3px solid var(--acc);
-  border-radius: 12px;
+  border-radius: var(--r-m);
 }
 
 button.tn,
@@ -1784,13 +1728,13 @@ button.tn,
 }
 
 .lrow b {
-  font-size: 17px;
+  font-size: var(--fs-m);
   font-weight: 600;
 }
 
 .lrow span {
   color: var(--mute);
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 .lsum .bar {
@@ -1812,11 +1756,11 @@ button.tn,
   gap: 4px;
   height: 48px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: none;
   color: var(--mute);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   cursor: pointer;
   padding: 4px 0;
 }
@@ -1841,7 +1785,7 @@ button.tn,
 .lleft {
   margin: 10px 0 0;
   color: var(--mute);
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 .ledger {
@@ -1871,13 +1815,13 @@ button.tn,
 
 .ln b {
   display: block;
-  font-size: 17px;
+  font-size: var(--fs-m);
   font-weight: 600;
 }
 
 .ln small {
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .lp {
@@ -1907,7 +1851,7 @@ button.tn,
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 14px;
+  font-size: var(--fs-s);
   font-weight: 700;
 }
 
@@ -1934,7 +1878,7 @@ button.tn,
 }
 
 .rv-h {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--mute);
   padding: 10px 0 2px;
@@ -1951,7 +1895,7 @@ button.tn,
   min-height: 54px;
   padding: 6px 4px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -1964,13 +1908,13 @@ button.tn,
 }
 
 .lgtab b {
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   line-height: 1.2;
 }
 
 .lgtab small {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -2000,21 +1944,21 @@ button.tn,
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: rgba(255, 255, 255, 0.78);
 }
 
 .pc-wb b {
   color: #fff;
   font:
-    600 17px "Reem Kufi",
+    600 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
 }
 
 .pc-wb em {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: #e6be62;
   margin-left: 6px;
 }
@@ -2037,7 +1981,7 @@ button.tn,
 
 .pl-bar {
   height: 6px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--line);
   overflow: hidden;
   margin: 6px 0 8px;
@@ -2054,16 +1998,16 @@ button.tn,
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   margin-bottom: 10px;
 }
 
 .pl-tg {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   padding: 2px 10px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   white-space: nowrap;
   background: var(--okbg);
   color: var(--ok);
@@ -2083,21 +2027,21 @@ button.tn,
 
 .pl-t {
   background: var(--soft);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   padding: 9px 11px;
   min-width: 0;
 }
 
 .pl-t b {
   display: block;
-  font-size: 17px;
+  font-size: var(--fs-m);
   font-weight: 700;
   color: var(--ink);
 }
 
 .pl-t span {
   display: block;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   margin-top: 2px;
 }
@@ -2106,7 +2050,7 @@ button.tn,
   margin: 10px 0 0;
   padding-top: 8px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .lb {
@@ -2124,7 +2068,7 @@ button.tn,
 }
 
 .lb h2 {
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   color: var(--mute);
   margin: 14px 0 2px;
@@ -2143,7 +2087,7 @@ button.tn,
 }
 
 .lb .ph b {
-  font-size: 15px;
+  font-size: var(--fs-m);
   font-weight: 600;
 }
 
@@ -2165,30 +2109,13 @@ button.tn,
   border-width: 1px;
   font-weight: 500;
   padding: 0 12px;
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 .lb .sn[aria-pressed="true"] {
   font-weight: 600;
-}
+}/* identity: ablaq courses + eight-point star */
 
-/* identity: ablaq courses + eight-point star */
-:root {
-  --bg: #edf0e4;
-  --sf: #f9faf5;
-  --ink: #222a1b;
-  --mute: #5e664f;
-  --line: #d5dbc6;
-  --soft: #e1e7d3;
-  --acc: #5e6b2a;
-  --acct: #4a5620;
-  --ok: #5e7f34;
-  --okbg: #e2ead0;
-  --warn: #d4912a;
-  --late: #a04a1e;
-  --basalt: #2a3321;
-  --ochre: #c98f1f;
-}
 
 body {
   font-family:
@@ -2204,23 +2131,8 @@ h2,
 .ln b,
 .lhead b,
 .kpi b,
-.top .eff,
 .banner h2 {
   font-family: "Reem Kufi", system-ui, sans-serif;
-}
-
-.top {
-  background: var(--sf);
-  border: 0;
-  border-bottom: 3px solid var(--basalt);
-  border-radius: 10px 10px 0 0;
-  box-shadow: none;
-}
-
-.top .eff {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--ink);
 }
 
 .hstar {
@@ -2230,7 +2142,7 @@ h2,
 }
 
 h1 {
-  font-size: 22px;
+  font-size: var(--fs-l);
   font-weight: 500;
 }
 
@@ -2243,7 +2155,7 @@ h1 {
 }
 
 .wx {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   font-weight: 500;
 }
@@ -2260,7 +2172,7 @@ h1 {
 .btn,
 .sin,
 .banner {
-  border-radius: 10px;
+  border-radius: var(--r-s);
   box-shadow: none;
 }
 
@@ -2283,7 +2195,7 @@ h1 {
   color: #e6be62;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 14px;
+  font-size: var(--fs-s);
   font-weight: 500;
 }
 
@@ -2338,13 +2250,13 @@ h1 {
 
 .lhead b {
   display: block;
-  font-size: 22px;
+  font-size: var(--fs-l);
   font-weight: 500;
 }
 
 .lhead span {
   color: var(--mute);
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 .wk button[aria-pressed="true"] {
@@ -2358,7 +2270,7 @@ h1 {
 
 .ledger {
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   overflow: hidden;
 }
 
@@ -2431,7 +2343,7 @@ h1 {
 
 .more5 button {
   padding: 0 2px;
-  font-size: 13px !important;
+  font-size: var(--fs-s) !important;
 }
 
 .mx {
@@ -2446,7 +2358,7 @@ h1 {
 }
 
 .mx-l {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mute);
@@ -2462,7 +2374,7 @@ h1 {
   min-height: 56px;
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -2472,13 +2384,13 @@ h1 {
 
 .mx-r b {
   display: block;
-  font-size: 15px;
+  font-size: var(--fs-m);
   font-weight: 600;
 }
 
 .mx-r small {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   margin-top: 2px;
 }
@@ -2486,7 +2398,7 @@ h1 {
 .mx-r::after {
   content: "\203A";
   color: var(--mute);
-  font-size: 20px;
+  font-size: var(--fs-l);
   line-height: 1;
 }
 
@@ -2512,13 +2424,13 @@ h1 {
   min-height: 132px;
   padding: 14px;
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--r-l);
   color: #fff;
   text-align: start;
   font: inherit;
   cursor: pointer;
   background: linear-gradient(150deg, var(--basalt) 0%, var(--acct) 165%);
-  box-shadow: 0 10px 24px -14px rgba(20, 24, 16, 0.55);
+  box-shadow: var(--sh-1);
 }
 
 .mh-t::after {
@@ -2539,7 +2451,7 @@ h1 {
 
 .mh-t b {
   display: block;
-  font-size: 16px;
+  font-size: var(--fs-m);
   font-weight: 600;
 }
 
@@ -2547,7 +2459,7 @@ h1 {
   display: block;
   margin-top: 3px;
   color: rgba(255, 255, 255, 0.8);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.35;
 }
 
@@ -2563,7 +2475,7 @@ h1 {
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -2589,12 +2501,12 @@ h1 {
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--sf);
   color: var(--mute);
   font: inherit;
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -2627,7 +2539,7 @@ h1 {
 
 .lb .qc button {
   padding: 0;
-  font-size: 14px;
+  font-size: var(--fs-s);
   min-height: 44px;
 }
 
@@ -2688,9 +2600,9 @@ h1 {
   gap: 6px;
   padding: 10px 4px;
   border: 2px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--sf);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--ink);
   min-height: 44px;
 }
@@ -2705,7 +2617,7 @@ h1 {
 
 .thm[aria-pressed="true"] {
   border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc);
+  box-shadow: var(--ring-1);
 }
 
 /* hero + overdue + suggestion + */
@@ -2715,10 +2627,10 @@ h1 {
   overflow: hidden;
   padding: 0;
   border: 0;
-  border-radius: 24px;
+  border-radius: var(--r-xl);
   color: #fff;
   background: linear-gradient(150deg, var(--basalt) 0%, var(--acct) 165%);
-  box-shadow: 0 14px 30px -14px rgba(20, 24, 16, 0.55);
+  box-shadow: var(--sh-2);
 }
 
 #top::before {
@@ -2755,7 +2667,7 @@ h1 {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: rgba(255, 255, 255, 0.78);
   letter-spacing: 0.02em;
 }
@@ -2763,9 +2675,9 @@ h1 {
 .hr-wx {
   background: rgba(255, 255, 255, 0.13);
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-weight: 500;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: #fff;
   white-space: nowrap;
 }
@@ -2788,7 +2700,7 @@ h1 {
   align-items: center;
   gap: 8px;
   color: #e6be62;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2820,7 +2732,7 @@ h1 {
 .hr-t {
   margin: 8px 0 0;
   font:
-    500 28px/1.15 "Reem Kufi",
+    500 var(--fs-xl)/1.15 "Reem Kufi",
     system-ui,
     sans-serif;
   color: #fff;
@@ -2834,7 +2746,7 @@ h1 {
 .hr-s {
   margin: 6px 0 0;
   color: rgba(255, 255, 255, 0.75);
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 .hr-ring {
@@ -2877,7 +2789,7 @@ h1 {
   align-items: center;
   justify-content: center;
   font:
-    600 21px/1 "Reem Kufi",
+    600 var(--fs-l)/1 "Reem Kufi",
     system-ui,
     sans-serif;
   color: #fff;
@@ -2885,7 +2797,7 @@ h1 {
 
 .hr-ring small {
   font:
-    600 9px/1 system-ui,
+    600 var(--fs-xs)/1 system-ui,
     sans-serif;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2898,7 +2810,7 @@ h1 {
   min-height: 46px;
   padding: 0 24px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: #fff;
   color: var(--basalt);
   font: inherit;
@@ -2911,7 +2823,7 @@ h1 {
   grid-template-columns: repeat(3, 1fr);
   margin-top: 16px;
   background: rgba(255, 255, 255, 0.09);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 10px 0;
 }
 
@@ -2927,14 +2839,14 @@ h1 {
 .hr-stats b {
   display: block;
   font:
-    600 18px/1.2 "Reem Kufi",
+    600 var(--fs-l)/1.2 "Reem Kufi",
     system-ui,
     sans-serif;
 }
 
 .hr-stats span {
   display: block;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   opacity: 0.72;
   margin-top: 2px;
 }
@@ -2942,7 +2854,7 @@ h1 {
 #top p.hr-s {
   color: rgba(255, 255, 255, 0.78);
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 #top p.hr-hint {
@@ -2951,13 +2863,13 @@ h1 {
 
 .hr-hint {
   margin: 12px 2px 0;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: #f3d99a;
 }
 
 #hsync {
   display: block;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   opacity: 0.7;
 }
 
@@ -2975,7 +2887,7 @@ h1 {
   margin-top: 14px;
   border: 1px solid rgba(212, 145, 42, 0.4);
   background: rgba(212, 145, 42, 0.1);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   padding: 12px 12px 4px;
 }
 
@@ -2988,7 +2900,7 @@ h1 {
 
 .od-h b {
   font:
-    600 16px "Reem Kufi",
+    600 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
   color: var(--late);
@@ -2997,9 +2909,9 @@ h1 {
 .od-n {
   background: var(--late);
   color: #fff;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   min-width: 22px;
   height: 22px;
   display: grid;
@@ -3014,10 +2926,10 @@ h1 {
   border: 1px solid var(--late);
   background: transparent;
   color: var(--late);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font: inherit;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -3041,7 +2953,7 @@ h1 {
   margin-inline-start: auto;
   font-style: normal;
   color: var(--late);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .od-r {
@@ -3078,25 +2990,25 @@ h1 {
 .od-t b {
   display: block;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-m);
   overflow-wrap: anywhere;
 }
 
 .od-t small {
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .od-mv {
   min-height: 36px;
   padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--late);
   color: #fff;
   font: inherit;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -3110,7 +3022,7 @@ h1 {
   color: var(--late);
   font: inherit;
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -3118,7 +3030,7 @@ h1 {
   border: 2px dashed var(--acc);
   background: var(--sf);
   color: var(--acct);
-  font-size: 18px;
+  font-size: var(--fs-l);
   font-weight: 700;
   line-height: 1;
 }
@@ -3133,7 +3045,7 @@ h1 {
 .arc-top div {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   padding: 12px;
   text-align: center;
 }
@@ -3141,14 +3053,14 @@ h1 {
 .arc-top b {
   display: block;
   font:
-    600 26px "Reem Kufi",
+    600 var(--fs-xl) "Reem Kufi",
     system-ui,
     sans-serif;
   color: var(--acct);
 }
 
 .arc-top span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -3157,7 +3069,7 @@ h1 {
   justify-content: space-between;
   align-items: center;
   margin: 16px 4px 6px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--mute);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3170,9 +3082,9 @@ h1 {
 
 .arc-d span {
   background: var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 1px 8px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .arc-r {
@@ -3182,7 +3094,7 @@ h1 {
   align-items: center;
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 10px 12px;
   margin-bottom: 6px;
 }
@@ -3195,7 +3107,7 @@ h1 {
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 700;
 }
 
@@ -3206,13 +3118,13 @@ h1 {
 .arc-t b {
   display: block;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-m);
   overflow-wrap: anywhere;
 }
 
 .arc-t small {
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .arc-u {
@@ -3224,7 +3136,7 @@ h1 {
 .lgd {
   display: block;
   font-weight: 500;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--acct);
 }
 
@@ -3232,7 +3144,7 @@ h1 {
   display: block;
   margin: 14px 2px 0;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   color: var(--acct);
   text-decoration: none;
@@ -3248,10 +3160,10 @@ h1 {
   overflow: hidden;
   margin: 0 0 20px;
   padding: 16px 18px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   color: #fff;
   background: linear-gradient(150deg, var(--basalt) 0%, var(--acct) 165%);
-  box-shadow: 0 10px 24px -14px rgba(20, 24, 16, 0.55);
+  box-shadow: var(--sh-1);
 }
 
 .pgc::before {
@@ -3294,7 +3206,7 @@ h1 {
 .pc-t {
   margin: 6px 0 0;
   font:
-    500 21px/1.2 "Reem Kufi",
+    500 var(--fs-l)/1.2 "Reem Kufi",
     system-ui,
     sans-serif;
   color: #fff;
@@ -3308,11 +3220,11 @@ h1 {
 .pgc p.pc-s {
   margin: 4px 0 0;
   color: rgba(255, 255, 255, 0.78);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .pgc .hr-k {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .pc-ring {
@@ -3353,7 +3265,7 @@ h1 {
   display: grid;
   place-items: center;
   font:
-    600 14px "Reem Kufi",
+    600 var(--fs-s) "Reem Kufi",
     system-ui,
     sans-serif;
   color: #fff;
@@ -3383,7 +3295,7 @@ h1 {
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
   font: inherit;
-  font-size: 18px;
+  font-size: var(--fs-l);
   line-height: 1;
   display: grid;
   place-items: center;
@@ -3407,13 +3319,13 @@ h1 {
 
 .pc-lab span {
   font:
-    600 15px/1.2 "Reem Kufi",
+    600 var(--fs-m)/1.2 "Reem Kufi",
     system-ui,
     sans-serif;
 }
 
 .pc-lab small {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #e6be62;
@@ -3435,7 +3347,7 @@ h1 {
 .pc-seg {
   display: flex;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -3443,11 +3355,11 @@ h1 {
   min-height: 30px;
   padding: 0 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: rgba(255, 255, 255, 0.75);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
 }
@@ -3466,12 +3378,12 @@ h1 {
   min-width: 34px;
   min-height: 30px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: transparent;
   color: #fff;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -3481,12 +3393,12 @@ h1 {
   z-index: 1;
   min-height: 24px;
   padding: 0 10px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   border: 1px solid rgba(230, 190, 98, 0.6);
   background: transparent;
   color: #e6be62;
   font: inherit;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3494,18 +3406,18 @@ h1 {
 }
 
 .pc-st b {
-  font-size: 16px;
+  font-size: var(--fs-m);
 }
 
 .pc-st span {
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 .wkc {
   margin-top: 14px;
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-l);
   padding: 14px;
 }
 
@@ -3519,14 +3431,14 @@ h1 {
 .wk-h b {
   display: block;
   font:
-    600 17px "Reem Kufi",
+    600 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
 }
 
 .wk-h small {
   color: var(--mute);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
 }
 
 .fold-h {
@@ -3541,7 +3453,7 @@ h1 {
   background: none;
   color: inherit;
   font:
-    700 18px "Reem Kufi",
+    700 var(--fs-l) "Reem Kufi",
     system-ui,
     sans-serif;
   text-align: start;
@@ -3552,14 +3464,14 @@ h1 {
   margin-inline-start: auto;
   color: var(--mute);
   font:
-    400 12.5px system-ui,
+    400 var(--fs-xs) system-ui,
     sans-serif;
 }
 
 .fold-h i {
   font-style: normal;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .fold-t {
@@ -3580,20 +3492,20 @@ h1 {
 .wk-h .fold-t b {
   display: inline;
   font:
-    600 17px "Reem Kufi",
+    600 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
 }
 
 .fold-t small {
   color: var(--mute);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
 }
 
 .fold-t i {
   font-style: normal;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   margin-inline-start: auto;
 }
 
@@ -3602,9 +3514,9 @@ h1 {
   padding: 0 14px;
   border: 1px solid var(--line);
   border-inline-start: 3px solid var(--fc);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--sf);
-  box-shadow: 0 1px 2px rgba(60, 48, 28, 0.04);
+  box-shadow: var(--sh-0);
 }
 
 .fd-h {
@@ -3624,7 +3536,7 @@ h1 {
 
 .fd-t {
   font:
-    600 17px "Reem Kufi",
+    600 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
   white-space: nowrap;
@@ -3634,7 +3546,7 @@ h1 {
   flex: 1;
   min-width: 0;
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3643,7 +3555,7 @@ h1 {
 .fd-c {
   font-style: normal;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .fd-b {
@@ -3659,7 +3571,7 @@ h1 {
 
 .wk-st div {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   padding: 8px 4px;
   text-align: center;
 }
@@ -3667,27 +3579,27 @@ h1 {
 .wk-st b {
   display: block;
   font:
-    600 17px "Reem Kufi",
+    600 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
 }
 
 .wk-st small {
   color: var(--mute);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
 }
 
 .wk-lb {
   display: block;
   color: var(--mute);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   margin: 10px 0 2px;
 }
 
 .wseg {
   display: inline-flex;
   background: var(--soft);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 3px;
 }
 
@@ -3695,11 +3607,11 @@ h1 {
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--mute);
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   min-height: 32px;
   cursor: pointer;
 }
@@ -3711,7 +3623,7 @@ h1 {
 
 .wk-bar {
   height: 6px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--soft);
   margin: 12px 0 10px;
   overflow: hidden;
@@ -3721,7 +3633,7 @@ h1 {
   display: block;
   height: 100%;
   background: var(--acc);
-  border-radius: 6px;
+  border-radius: var(--r-xs);
 }
 
 .wk-s {
@@ -3729,7 +3641,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -3744,7 +3656,7 @@ h1 {
 
 .wk-e {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -3768,13 +3680,13 @@ h1 {
 .wt-t b {
   display: block;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-m);
   overflow-wrap: anywhere;
 }
 
 .wt-t small {
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 .wt-t small.late {
@@ -3790,7 +3702,7 @@ h1 {
 .wt-p {
   border: 0;
   background: none;
-  font-size: 18px;
+  font-size: var(--fs-l);
   color: var(--line);
   min-width: 36px;
   min-height: 36px;
@@ -3816,7 +3728,7 @@ h1 {
   display: block;
   width: 8px;
   height: 30px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--acc);
   opacity: 0.35;
   margin: 0 auto;
@@ -3847,7 +3759,7 @@ h1 {
   padding: 0;
   border-radius: 50%;
   border-width: 2px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   line-height: 1;
 }
 
@@ -3863,7 +3775,7 @@ h1 {
 }
 
 .wt-t b {
-  font-size: 14.5px;
+  font-size: var(--fs-s);
   line-height: 1.3;
 }
 
@@ -3891,7 +3803,7 @@ h1 {
 
 .lgt {
   margin: 22px 4px 6px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3901,7 +3813,7 @@ h1 {
 .lgrp {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 0 14px;
 }
 
@@ -3930,13 +3842,13 @@ h1 {
 }
 
 .lsh .ln b {
-  font-size: 15px;
+  font-size: var(--fs-m);
   font-weight: 600;
 }
 
 .lsh .ln small {
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .lsx.done .ln b {
@@ -3951,7 +3863,7 @@ h1 {
 }
 
 .lgrp .lb h2 {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--mute);
   margin: 10px 0 0;
@@ -3967,11 +3879,11 @@ h1 {
   margin-top: 10px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--soft);
   color: var(--ink);
   font: inherit;
-  font-size: 13.5px;
+  font-size: var(--fs-s);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -3982,7 +3894,7 @@ h1 {
 
 .lgap i {
   font-style: normal;
-  font-size: 20px;
+  font-size: var(--fs-l);
   line-height: 1;
   color: var(--mute);
   transition: transform 0.2s ease;
@@ -4011,11 +3923,11 @@ h1 {
   min-height: 48px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -4071,7 +3983,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-m);
 }
 
 .sx > summary::-webkit-details-marker {
@@ -4110,11 +4022,11 @@ h1 {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -4177,7 +4089,7 @@ h1 {
   align-items: baseline;
   gap: 8px;
   padding-top: 14px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mute);
@@ -4190,7 +4102,7 @@ h1 {
 
 .mny-bv {
   font:
-    600 34px/1.1 "Reem Kufi",
+    600 var(--fs-xl)/1.1 "Reem Kufi",
     system-ui,
     sans-serif;
   margin-top: 6px;
@@ -4200,7 +4112,7 @@ h1 {
 
 .mny-bv small {
   font:
-    500 14px/1 system-ui,
+    500 var(--fs-s)/1 system-ui,
     sans-serif;
   color: var(--mute);
   margin-inline-start: 4px;
@@ -4229,7 +4141,7 @@ h1 {
   justify-content: space-between;
   margin-top: 12px;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: color-mix(in srgb, var(--late) 9%, var(--sf));
   border: 1px solid color-mix(in srgb, var(--late) 40%, transparent);
 }
@@ -4237,13 +4149,13 @@ h1 {
 .mny-warn b {
   display: block;
   color: var(--late);
-  font-size: 16px;
+  font-size: var(--fs-m);
 }
 
 .mny-warn small {
   display: block;
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
   line-height: 1.4;
   margin-top: 4px;
 }
@@ -4251,7 +4163,7 @@ h1 {
 .mny-warn .btn {
   flex: none;
   min-height: 40px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   padding: 0 12px;
   background: var(--late);
 }
@@ -4267,11 +4179,11 @@ h1 {
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--soft);
   color: var(--mute);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -4287,7 +4199,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   padding: 16px 4px 4px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -4297,7 +4209,7 @@ h1 {
 .mny-list {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 0 14px;
 }
 
@@ -4321,7 +4233,7 @@ h1 {
 .mny-tx b {
   display: block;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--fs-m);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4330,13 +4242,13 @@ h1 {
 .mny-tx small {
   display: block;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   margin-top: 2px;
 }
 
 .mny-am {
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--fs-m);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -4378,8 +4290,8 @@ h1 {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 12px 32px rgba(38, 35, 30, 0.16);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-float);
   z-index: 30;
 }
 
@@ -4391,7 +4303,7 @@ h1 {
   background: var(--sf);
   color: var(--ink);
   font: inherit;
-  font-size: 22px;
+  font-size: var(--fs-l);
   line-height: 1;
   cursor: pointer;
   display: grid;
@@ -4414,14 +4326,14 @@ h1 {
 
 .dk-now small {
   display: block;
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   color: var(--mute);
 }
 
 .dk-now b {
   display: block;
-  font-size: 16px;
+  font-size: var(--fs-m);
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -4478,9 +4390,9 @@ h1 {
   margin: 0 auto;
   max-width: 560px;
   background: var(--sf);
-  border-radius: 24px 24px 0 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
   padding: 12px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -10px 30px rgba(38, 35, 30, 0.2);
+  box-shadow: var(--sh-sheet);
   transform: translateY(102%);
   transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -4492,7 +4404,7 @@ h1 {
 .pgs-g {
   width: 40px;
   height: 4px;
-  border-radius: 9px;
+  border-radius: var(--r-s);
   background: var(--line);
   margin: 0 auto 12px;
 }
@@ -4505,11 +4417,11 @@ h1 {
 }
 
 .pgs-h b {
-  font-size: 17px;
+  font-size: var(--fs-m);
 }
 
 .pgs-h span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -4522,7 +4434,7 @@ h1 {
 .pgt {
   border: 1px solid var(--line);
   background: var(--bg);
-  border-radius: 18px;
+  border-radius: var(--r-l);
   padding: 12px 4px 10px;
   display: flex;
   flex-direction: column;
@@ -4531,7 +4443,7 @@ h1 {
   cursor: pointer;
   color: var(--mute);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   transition:
     transform 0.15s,
     border-color 0.2s;
@@ -4544,7 +4456,7 @@ h1 {
 .pgt-i {
   width: 44px;
   height: 44px;
-  border-radius: 15px;
+  border-radius: var(--r-m);
   display: grid;
   place-items: center;
   background: var(--sf);
@@ -4578,14 +4490,14 @@ h1 {
   gap: 12px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--bg);
 }
 
 .pgr-i {
   width: 40px;
   height: 40px;
-  border-radius: 13px;
+  border-radius: var(--r-m);
   display: grid;
   place-items: center;
   background: var(--sf);
@@ -4616,11 +4528,11 @@ h1 {
   min-width: 44px;
   min-height: 40px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
-  font-size: 18px;
+  font-size: var(--fs-l);
   cursor: pointer;
 }
 
@@ -4632,11 +4544,11 @@ h1 {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--sf);
   color: var(--acc);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
 }
@@ -4656,7 +4568,7 @@ h1 {
 .wk2 {
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   padding: 14px;
 }
 
@@ -4670,7 +4582,7 @@ h1 {
 
 .wk2h b {
   display: block;
-  font-size: 16px;
+  font-size: var(--fs-m);
   font-weight: 600;
   font-family: "Reem Kufi", system-ui, sans-serif;
 }
@@ -4678,7 +4590,7 @@ h1 {
 .wk2h small {
   display: block;
   color: var(--mute);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   margin-top: 1px;
 }
 
@@ -4698,7 +4610,7 @@ h1 {
 
 .wk2t {
   background: var(--soft);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   padding: 11px 4px 10px;
   text-align: center;
   min-width: 0;
@@ -4706,7 +4618,7 @@ h1 {
 
 .wk2t b {
   display: block;
-  font-size: 19px;
+  font-size: var(--fs-l);
   font-weight: 700;
   line-height: 1.15;
   color: var(--ink);
@@ -4714,14 +4626,14 @@ h1 {
 
 .wk2t span {
   display: block;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   margin-top: 3px;
 }
 
 .wk2t small {
   display: block;
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   margin-top: 1px;
   padding: 0 2px;
@@ -4764,7 +4676,7 @@ h1 {
   align-items: center;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
+  font-size: var(--fs-s);
 }
 
 .wk2r:last-child {
@@ -4779,7 +4691,7 @@ h1 {
 .wk2r em {
   margin-inline-start: auto;
   font-style: normal;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   white-space: nowrap;
 }
@@ -4808,7 +4720,7 @@ h1 {
   border: 1.5px solid var(--line);
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-style: normal;
   line-height: 1;
 }
@@ -4821,7 +4733,7 @@ h1 {
 
 .wk2n {
   margin: 12px 0 0;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -4859,7 +4771,7 @@ h1 {
   background: none;
   color: var(--acc);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
 }
@@ -4889,7 +4801,7 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -4913,7 +4825,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--fs-s);
   color: var(--ink);
 }
 
@@ -4969,8 +4881,8 @@ h1 {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line);
-  border-radius: 999px;
-  box-shadow: 0 8px 22px rgba(38, 35, 30, 0.14);
+  border-radius: var(--r-pill);
+  box-shadow: var(--sh-float);
 }
 
 .dk-ar .dk-a {
@@ -4978,13 +4890,13 @@ h1 {
   height: 36px;
   border: 0;
   background: none;
-  font-size: 22px;
+  font-size: var(--fs-l);
 }
 
 .dk-ar small {
   min-width: 34px;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.08em;
   color: var(--mute);
 }
@@ -5001,7 +4913,7 @@ h1 {
   margin: 0;
   width: min(78vw, 300px);
   max-width: none;
-  border-radius: 0 24px 24px 0;
+  border-radius: 0 var(--r-xl) var(--r-xl) 0;
   padding: calc(18px + env(safe-area-inset-top, 0px)) 14px
     calc(18px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
@@ -5024,15 +4936,15 @@ h1 {
   justify-content: flex-start;
   gap: 12px;
   padding: 8px 10px;
-  border-radius: 16px;
-  font-size: 15px;
+  border-radius: var(--r-m);
+  font-size: var(--fs-m);
   text-align: left;
 }
 
 .pgt-i {
   width: 38px;
   height: 38px;
-  border-radius: 13px;
+  border-radius: var(--r-m);
 }
 
 .pgt {
@@ -5075,13 +4987,13 @@ h1 {
   flex: none;
   width: 38px;
   height: 38px;
-  border-radius: 13px;
+  border-radius: var(--r-m);
   display: grid;
   place-items: center;
   background: var(--basalt);
   color: #e6be62;
   font:
-    500 17px "Reem Kufi",
+    500 var(--fs-m) "Reem Kufi",
     system-ui,
     sans-serif;
 }
@@ -5093,13 +5005,13 @@ h1 {
   line-height: 1.25;
 }
 .pga-n b {
-  font-size: 14px;
+  font-size: var(--fs-s);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .pga-n small {
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
   white-space: nowrap;
   overflow: hidden;
@@ -5109,12 +5021,12 @@ h1 {
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   border: 1px solid var(--line);
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
 }
@@ -5194,7 +5106,7 @@ h1 {
   align-self: flex-start;
   margin: 0;
   color: #e6be62;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5209,7 +5121,7 @@ h1 {
 .agx-t {
   margin: 14px 0 0;
   font:
-    500 32px/1.12 "Reem Kufi",
+    500 var(--fs-xl)/1.12 "Reem Kufi",
     system-ui,
     sans-serif;
   letter-spacing: -0.01em;
@@ -5219,7 +5131,7 @@ h1 {
 .agx-s {
   margin: 8px 0 0;
   color: rgba(255, 255, 255, 0.75);
-  font-size: 15px;
+  font-size: var(--fs-m);
 }
 .agx-f {
   margin: 26px 0 0;
@@ -5230,7 +5142,7 @@ h1 {
 .agx-f label {
   display: block;
   margin: 0 0 6px 2px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5240,12 +5152,12 @@ h1 {
   width: 100%;
   height: 52px;
   padding: 0 16px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-m);
   outline: 0;
   transition:
     border-color 0.2s,
@@ -5271,11 +5183,11 @@ h1 {
   height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: transparent;
   color: rgba(255, 255, 255, 0.72);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   cursor: pointer;
 }
@@ -5283,11 +5195,11 @@ h1 {
   margin-top: 2px;
   min-height: 52px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: #fff;
   color: var(--basalt);
   font: inherit;
-  font-size: 16px;
+  font-size: var(--fs-m);
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -5304,7 +5216,7 @@ h1 {
 .agx-m {
   min-height: 20px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--fs-s);
   line-height: 1.4;
   color: #f3c9a8;
 }
@@ -5322,7 +5234,7 @@ h1 {
   background: none;
   color: rgba(255, 255, 255, 0.78);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -5339,7 +5251,7 @@ h1 {
 .agx-n {
   margin: 14px 0 0;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.5);
 }
@@ -5382,10 +5294,10 @@ h1 {
   max-height: min(90dvh, 760px);
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: var(--r-xl);
   background: var(--sf);
   color: var(--ink);
-  box-shadow: 0 24px 80px rgba(15, 26, 48, 0.3);
+  box-shadow: var(--sh-modal);
 }
 .setupx::backdrop {
   background: rgba(15, 26, 48, 0.58);
@@ -5398,7 +5310,7 @@ h1 {
 .setup-k {
   margin: 0;
   color: var(--acct);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5406,7 +5318,7 @@ h1 {
 .setup-t {
   margin: 8px 0 0;
   font:
-    600 27px/1.15 "Reem Kufi",
+    600 var(--fs-xl)/1.15 "Reem Kufi",
     system-ui,
     sans-serif;
 }
@@ -5417,14 +5329,14 @@ h1 {
 .setup-core {
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--soft);
   font-weight: 600;
 }
 .setup-group {
   margin: 14px 0 2px;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5441,13 +5353,13 @@ h1 {
   min-height: 54px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--r-m);
   background: var(--sf);
   cursor: pointer;
 }
 .setup-opt:has(input:checked) {
   border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc);
+  box-shadow: var(--ring-1);
 }
 .setup-opt input {
   width: 20px;
@@ -5462,7 +5374,7 @@ h1 {
 .setup-opt small {
   display: block;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 400;
 }
 .setup-actions {
@@ -5498,7 +5410,7 @@ h1 {
   min-height: 62px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -5507,7 +5419,7 @@ h1 {
 }
 .lp-card.active {
   border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc);
+  box-shadow: var(--ring-1);
 }
 .lp-card span:first-child b,
 .lp-card span:first-child small {
@@ -5516,12 +5428,12 @@ h1 {
 .lp-card span:first-child small,
 .lp-card > small {
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .lp-meter {
   height: 7px;
   overflow: hidden;
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: var(--soft);
 }
 .lp-meter i {
@@ -5546,7 +5458,7 @@ h1 {
   display: grid;
   gap: 5px;
   color: var(--mute);
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 650;
 }
 .lp-form input,
@@ -5557,11 +5469,11 @@ h1 {
   min-height: 42px;
   padding: 9px 11px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 .lp-form textarea {
   resize: vertical;
@@ -5585,7 +5497,7 @@ h1 {
   margin-top: 10px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--sf);
 }
 .lp-week-edit {
@@ -5621,7 +5533,7 @@ h1 {
   min-height: 84px;
   padding: 10px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -5630,7 +5542,7 @@ h1 {
 }
 .lp-week.current {
   border-color: var(--acc);
-  box-shadow: 0 0 0 1px var(--acc);
+  box-shadow: var(--ring-1);
 }
 .lp-week.complete small {
   color: var(--acct);
@@ -5639,7 +5551,7 @@ h1 {
 .lp-week small,
 .lp-phase h3 small {
   color: var(--mute);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .lp-roadmap {
   display: grid;
@@ -5674,11 +5586,11 @@ h1 {
   padding: 0 14px;
   align-items: center;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--r-pill);
   background: transparent;
   color: var(--mute);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
   scroll-snap-align: start;
   cursor: pointer;
 }
@@ -5689,14 +5601,14 @@ h1 {
   white-space: nowrap;
 }
 .lp-chip small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   opacity: 0.8;
 }
 .lp-chip.active {
   border-color: var(--acc);
   background: var(--sf);
   color: var(--ink);
-  box-shadow: 0 0 0 1px var(--acc);
+  box-shadow: var(--ring-1);
 }
 .lp-link {
   flex: 0 0 auto;
@@ -5706,7 +5618,7 @@ h1 {
   background: none;
   color: var(--mute);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -5717,7 +5629,7 @@ h1 {
   gap: 2px;
   margin: 0 0 14px;
   padding: 3px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--soft);
 }
 .lp-seg-b {
@@ -5729,15 +5641,15 @@ h1 {
   padding: 0 6px;
   align-items: center;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--r-s);
   background: none;
   color: var(--mute);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 .lp-seg-b small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   opacity: 0.85;
 }
 .lp-seg-b[aria-pressed="true"] {
@@ -5749,7 +5661,7 @@ h1 {
 .lp-next {
   margin: 2px 0;
   padding: 4px 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--soft);
 }
 .lp-go {
@@ -5783,7 +5695,7 @@ h1 {
     padding: 20px;
   }
   .setup-t {
-    font-size: 24px;
+    font-size: var(--fs-xl);
   }
 }
 
@@ -5801,7 +5713,7 @@ h1 {
   min-height: 60px;
   padding: 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--sf);
   color: var(--ink);
   font: inherit;
@@ -5819,7 +5731,7 @@ h1 {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--soft);
   color: var(--acct);
 }
@@ -5843,20 +5755,17 @@ h1 {
 .sl-t small {
   display: block;
   color: var(--mute);
-  font-size: 13px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: var(--fs-s);
 }
 .sl-c {
   color: var(--mute);
-  font-size: 22px;
+  font-size: var(--fs-l);
   line-height: 1;
 }
 .pgc-s {
   margin-bottom: 14px;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: var(--r-m);
 }
 .pgc-s .pc-nav {
   margin: 0;
@@ -5871,7 +5780,7 @@ h1 {
 }
 .sset-h {
   margin: 18px 4px 8px;
-  font-size: 16px;
+  font-size: var(--fs-m);
 }
 .setpg > .sset-h:first-child,
 .setpg > .thms + .sset-h {
@@ -5908,10 +5817,10 @@ h1 {
   height: 34px;
   padding: 0 6px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--sf);
   color: var(--mute);
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 .dchips input:checked + span {
   background: var(--acct);
@@ -5942,13 +5851,13 @@ h1 {
   padding: 0;
 }
 .dayrow .dl {
-  font-size: 16px;
+  font-size: var(--fs-m);
   font-weight: 400;
 }
 
 .wk-d {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   margin-left: 6px;
   white-space: nowrap;
 }
@@ -5963,7 +5872,7 @@ h1 {
 
 .row b.wk-d {
   margin-left: 0;
-  font-size: 13px;
+  font-size: var(--fs-s);
 }
 
 .wk-n {
@@ -5987,7 +5896,7 @@ h1 {
   padding: 14px 14px 12px;
   background: var(--sf);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-m);
 }
 
 .wl-h {
@@ -5999,7 +5908,7 @@ h1 {
 
 .wl-k {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -6007,7 +5916,7 @@ h1 {
   display: block;
   margin-top: 2px;
   font-family: "Reem Kufi", system-ui, sans-serif;
-  font-size: 17px;
+  font-size: var(--fs-m);
   line-height: 1.25;
 }
 
@@ -6019,18 +5928,18 @@ h1 {
 .wl-m b {
   display: block;
   font-family: "Reem Kufi", system-ui, sans-serif;
-  font-size: 20px;
+  font-size: var(--fs-l);
   font-variant-numeric: tabular-nums;
 }
 
 .wl-m span {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
 .wl-p {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -6046,10 +5955,10 @@ h1 {
   flex: 1;
   text-align: center;
   padding: 7px 4px;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--soft);
   color: var(--mute);
-  font-size: 12.5px;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -6089,7 +5998,7 @@ h1 {
 
 .pw-lead {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -6106,15 +6015,15 @@ h1 {
 
 .pw-h + .pw-i {
   border-top-width: 1px;
-  border-radius: 14px 14px 0 0;
+  border-radius: var(--r-m) var(--r-m) 0 0;
 }
 
 .pw-i:last-child {
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 var(--r-m) var(--r-m);
 }
 
 .pw-h + .pw-i:last-child {
-  border-radius: 14px;
+  border-radius: var(--r-m);
 }
 
 .pw-i > summary {
@@ -6151,12 +6060,12 @@ h1 {
 .pw-n {
   font-family: "Reem Kufi", system-ui, sans-serif;
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--fs-m);
 }
 
 .pw-bar {
   height: 6px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--line);
   overflow: hidden;
 }
@@ -6172,13 +6081,13 @@ h1 {
 }
 
 .pw-p {
-  font-size: 14px;
+  font-size: var(--fs-s);
   font-variant-numeric: tabular-nums;
 }
 
 .pw-d {
   font-style: normal;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -6212,7 +6121,7 @@ h1 {
 
 .pw-ps {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   color: var(--mute);
 }
 
@@ -6223,12 +6132,12 @@ h1 {
   gap: 12px;
   padding: 8px 0;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: var(--fs-s);
 }
 
 .pw-r small {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
 
@@ -6239,7 +6148,7 @@ h1 {
 
 .in-h {
   margin: 16px 0 2px;
-  font-size: 13px;
+  font-size: var(--fs-s);
   font-weight: 600;
   color: var(--mute);
 }
@@ -6265,11 +6174,8 @@ h1 {
   .pw-i > summary::before {
     transition: rotate 0.2s;
   }
-}
+}/* ===== Design review pass (appended; supersedes earlier rules) ===== */
 
-/* ===== Design review pass (appended; supersedes earlier rules) ===== */
-:root{--fs-xs:12px;--fs-s:14px;--fs-m:16px;--fs-l:20px;--fs-xl:28px;--r-s:10px;--r-m:14px;--r-l:20px;
-  --line-strong:color-mix(in srgb,var(--ink) 48%,var(--sf))}
 /* labels: sentence case, no tracked caps */
 .banner b,.mx-g,.mx-l,.hr-k,.hr-ring small,.arc-d,.pc-lab small,.lgt,.mny-bh,.mny-day,.agx-f label,
 .pc-k,.pc-lab,.hk,.nx-k{text-transform:none;letter-spacing:.01em}

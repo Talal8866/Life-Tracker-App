@@ -73,7 +73,7 @@ function sections(ctx) {
     {
       id: "work",
       t: "Work schedule",
-      sum: jb.on ? days + " · " + jb.a + "–" + jb.b : "Off",
+      sum: jb.on ? days + " · " + jb.a + "–\u2060" + jb.b : "Off",
       on: ctx.areaOn("work"),
       view: vWork,
     },
