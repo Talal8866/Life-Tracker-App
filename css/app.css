@@ -964,7 +964,7 @@ a:focus-visible {
 
 #toasts {
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top, 0px));
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   left: 0;
   right: 0;
   z-index: 60;
@@ -1422,18 +1422,6 @@ details.grp {
 
 .grp > summary::-webkit-details-marker {
   display: none;
-}
-
-.grp > summary:after {
-  content: "\203A";
-  display: inline-block;
-  transform: rotate(90deg);
-  color: var(--mute);
-  transition: transform 0.15s;
-}
-
-.grp[open] > summary:after {
-  transform: rotate(-90deg);
 }
 
 .grp > .note {
@@ -3990,17 +3978,6 @@ h1 {
   display: none;
 }
 
-.sx > summary:after {
-  content: "\203A";
-  color: var(--mute);
-  transform: rotate(90deg);
-  transition: transform 0.15s;
-}
-
-.sx[open] > summary:after {
-  transform: rotate(-90deg);
-}
-
 .mny-kind {
   display: flex;
   width: 100%;
@@ -6028,7 +6005,7 @@ h1 {
 
 .pw-i > summary {
   display: grid;
-  grid-template-columns: 12px 52px minmax(0, 1fr) auto auto 14px;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto 12px 12px;
   align-items: center;
   gap: 10px;
   min-height: 52px;
@@ -6038,23 +6015,6 @@ h1 {
 
 .pw-i > summary::-webkit-details-marker {
   display: none;
-}
-
-.pw-i > summary::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-inline-end: 2px solid var(--mute);
-  border-bottom: 2px solid var(--mute);
-  rotate: -45deg;
-}
-
-.pw-i > summary:dir(rtl)::before {
-  rotate: 135deg;
-}
-
-.pw-i[open] > summary::before {
-  rotate: 45deg;
 }
 
 .pw-n {
@@ -6101,9 +6061,9 @@ h1 {
 }
 
 .pw-s {
-  grid-column: 6;
-  width: 10px;
-  height: 10px;
+  grid-column: 5;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--ok);
   overflow: hidden;
@@ -6116,7 +6076,7 @@ h1 {
 }
 
 .pw-b {
-  padding: 0 0 10px 22px;
+  padding: 0 0 10px 0;
 }
 
 .pw-ps {
@@ -6170,10 +6130,6 @@ h1 {
   .pw-i::details-content {
     transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
   }
-
-  .pw-i > summary::before {
-    transition: rotate 0.2s;
-  }
 }/* ===== Design review pass (appended; supersedes earlier rules) ===== */
 
 /* labels: sentence case, no tracked caps */
@@ -6207,3 +6163,51 @@ h1 {
   color: rgba(255, 255, 255, 0.8);
   white-space: nowrap;
 }
+
+/* ===== Disclosure: one chevron (trailing) for .grp, .sx and .pw-i ===== */
+:is(.grp, .sx, .pw-i) > summary { list-style: none; cursor: pointer; }
+:is(.grp, .sx, .pw-i) > summary::-webkit-details-marker { display: none; }
+:is(.grp, .sx, .pw-i) > summary::after {
+  content: "";
+  flex: none;
+  grid-column: 6;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: 4px;
+  border-inline-end: 2px solid var(--mute);
+  border-bottom: 2px solid var(--mute);
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+:is(.grp, .sx, .pw-i)[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.grp > summary, .sx > summary { min-height: 52px; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.grp, .sx, .pw-i) > summary::after { transition: rotate 0.2s, translate 0.2s; }
+}
+
+/* Pillars: status dot has three states and drives the bar colour */
+.pw-i.is-weak .pw-bar i,
+.pw-i.is-weak .pw-s { background: var(--late); }
+
+/* Log day strip: bars live in a fixed zone so labels share one baseline */
+.lsum .wk button {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: 24px auto;
+  justify-content: stretch;
+  justify-items: center;
+  align-content: end;
+  gap: 4px;
+  height: 56px;
+}
+.lsum .wk button i {
+  grid-row: 1;
+  align-self: end;
+  background: color-mix(in srgb, var(--acc) 40%, var(--line));
+}
+.lsum .wk button span { grid-row: 2; }
+.lsum .wk button[aria-pressed="true"] i { background: var(--ochre); }
+
+/* Week: report actions as an even grid, primary on its own row */
+.add.sx-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add.sx-foot .btn:first-child { grid-column: 1 / -1; }

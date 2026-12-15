@@ -1,5 +1,5 @@
 """Screenshot every route in all four themes at phone size, plus a computed-style fingerprint.
-Usage: python3 tests/e2e/themes.py OUTDIR [route,route,...] [--seed]
+Usage: [RICH=1] python3 tests/e2e/themes.py OUTDIR [route,route,...]  (RICH=1 seeds 8 weeks of history)
 Needs: pip install playwright && playwright install chromium"""
 import sys, os, json, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
@@ -19,7 +19,13 @@ srv = socketserver.TCPServer(("127.0.0.1", PORT), functools.partial(Quiet, direc
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/index.html" % PORT
 
+RICH = bool(os.environ.get("RICH"))
+sys.path.insert(0, os.path.dirname(__file__))
 def seed(pg, theme, extra=None):
+    if RICH:
+        import fixture
+        pg.evaluate("s=>localStorage.setItem('tracker-v1',JSON.stringify(s))", fixture.state(theme))
+        return
     pg.evaluate("""([t,x])=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');
       s.ui=s.ui||{}; s.ui.setupDone=1; s.ui.theme=t; if(x) Object.assign(s,x);
       localStorage.setItem('tracker-v1',JSON.stringify(s));}""", [theme, extra])

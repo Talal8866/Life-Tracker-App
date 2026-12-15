@@ -3957,7 +3957,7 @@ export function startApp() {
             sv = appState.state.ui && appState.state.ui[id],
             open = sv === undefined ? o === weak && !o.ok : !!sv;
           return (
-            '<details class="pw-i ' + (o.ok ? "is-ok" : "is-bh") + '" data-g="' + id + '"' + (open ? " open" : "") + ">" +
+            '<details class="pw-i ' + (o.ok ? "is-ok" : o.p < 60 ? "is-bh is-weak" : "is-bh") + '" data-g="' + id + '"' + (open ? " open" : "") + ">" +
             "<summary><span class=\"pw-n\">" + o.n + "</span>" +
             '<span class="pw-bar" aria-hidden="true"><i style="width:' + o.p + '%"></i></span>' +
             "<b class=\"pw-p\">" + o.p + "%</b>" +
