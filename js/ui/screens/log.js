@@ -6,8 +6,12 @@ export function vLog(ctx) {
     pe = ctx.pcT(k, "e"),
     pw = ctx.pcT(k, "w");
   var lft = list.filter(function (id) {
-    return pr[id][1] && pr[id][0] < pr[id][1] - 0.001;
+    return ctx.secLeft(pr, id);
   }).length;
+  if (ctx.LAUTO) {
+    ctx.LAUTO = false;
+    ctx.LGT = ctx.lgFirstOpen(list, pr);
+  }
   h += ctx.pcard({
     nav: ctx.dayNav(),
     k: k === ctx.iso(new Date()) ? "Today’s log" : ctx.arcDay(k),
@@ -113,9 +117,7 @@ export function vLog(ctx) {
         "</div></section>";
     });
     var nl = ids.filter(function (id) {
-      var p = pr[id],
-        q = p[1] ? Math.round((100 * p[0]) / p[1]) : 100;
-      return q < 100;
+      return ctx.secLeft(pr, id);
     }).length;
     h =
       h0 +

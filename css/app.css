@@ -6193,3 +6193,17 @@ h1 {
 #view .xd,#view .spb,#view .lp-link,#hero button{min-width:44px}
 #view .tl button{min-height:0}
 #view .tl .xd{min-height:44px;min-width:44px}
+
+/* Log/page-card ring: visible label under the ring */
+.pc-ring:has(.pc-rl) { margin-bottom: 18px; }
+.pc-rl {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}

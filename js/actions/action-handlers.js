@@ -269,6 +269,7 @@ export function createActionHandlers(ctx) {
     },
     day: function (i) {
       ctx.sel = i;
+      ctx.LAUTO = true;
     },
     tg: function (i, k) {
       var d = ctx.E(ctx.vd());
