@@ -903,7 +903,7 @@ a:focus-visible {
 
 .glasses {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
   gap: 8px;
   padding: 12px 0;
 }
@@ -6211,3 +6211,7 @@ h1 {
 /* Week: report actions as an even grid, primary on its own row */
 .add.sx-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .add.sx-foot .btn:first-child { grid-column: 1 / -1; }
+
+/* Money: definition note under the tiles */
+.mny-def { margin: 8px 2px 0; font-size: var(--fs-xs); line-height: 1.45; }
+.mny-def b { color: var(--ink); font-weight: 600; }

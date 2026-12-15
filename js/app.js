@@ -1664,7 +1664,7 @@ export function startApp() {
   }
   function subCard() {
     var t = iso(new Date());
-    if (sub === "money") return mTop();
+    if (sub === "money") return "";
     if (sub === "adhkar") {
       var L = ADK[AKL],
         c = (D(t).ak || {})[AKL] || [],
@@ -3167,7 +3167,9 @@ export function startApp() {
           (d.water || 0) +
           " of " +
           wn +
-          ' glasses</b><div class="glasses">' +
+          ' glasses</b><div class="glasses" style="--n:' +
+          (wn <= 6 ? wn : Math.ceil(wn / 2)) +
+          '">' +
           g +
           "</div></div>" +
           (LEDIT ? ieStrip("water", 1) : "") +
@@ -4414,13 +4416,14 @@ export function startApp() {
       '</span></div><button data-a="mm" data-i="1" aria-label="Later month">›</button></div>'
     );
   }
+  /* Savings: optional card shown after the budget (never the page lead). */
   function mTop() {
     var m = appState.state.money,
       bal = mBal(),
       cur = esc(m.cur);
     if (bal === null)
       return box(
-        "Savings balance",
+        "Track savings (optional)",
         row(
           "Savings now",
           "Enter what you have in savings today",
@@ -4429,26 +4432,13 @@ export function startApp() {
           '<div class="add"><button class="btn" data-a="setbal">Set balance</button></div>',
       );
     var g = m.goal || 0,
-      av = mAvg(),
-      s = mStats(MM),
-      pct = g > 0 ? Math.min(100, Math.round((bal / g) * 100)) : null,
-      cov = av && av.spend > 0 ? (bal / av.spend).toFixed(1) + " mo" : "—",
-      toG =
-        g <= 0
-          ? "No goal"
-          : bal >= g
-            ? "Reached"
-            : !av
-              ? "—"
-              : av.net > 0
-                ? Math.ceil((g - bal) / av.net) + " mo"
-                : "Save more";
+      pct = g > 0 ? Math.min(100, Math.round((bal / g) * 100)) : null;
     return pcard({
-      nav: moNav(),
+      k: "Savings",
       t: mf(bal) + " " + cur,
       s: g > 0 ? "Goal " + mf(g) + " " + cur : "",
       r: pct,
-      rl: "Savings goal",
+      rl: "Of goal",
     });
   }
   function mAdd() {
@@ -5129,6 +5119,8 @@ export function startApp() {
     lrnSec: { get: () => lrnSec },
     mAdd: { get: () => mAdd },
     mBal: { get: () => mBal },
+    mTop: { get: () => mTop },
+    moNav: { get: () => moNav },
     mStats: { get: () => mStats },
     mf: { get: () => mf },
     mins: { get: () => mins },
