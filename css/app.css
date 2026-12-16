@@ -6228,3 +6228,18 @@ h1 {
   position: absolute;
   inset: 0 -4px;
 }
+
+/* Section headers: no leaf icon. Title sits at the left edge, rule sits under it */
+.lsh {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.lsx .lb {
+  margin-inline-start: 2px;
+}
+
+.lgrp .lb {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+}
