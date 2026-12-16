@@ -17,11 +17,6 @@ export function vMoney(ctx) {
     month: "long",
     year: "numeric",
   });
-  if (ctx.mBal() === null)
-    h +=
-      '<div class="add" style="justify-content:space-between;align-items:center"><button class="btn alt" data-a="mm" data-i="-1">Earlier</button><b>' +
-      mn +
-      '</b><button class="btn alt" data-a="mm" data-i="1">Later</button></div>';
   var left = s.bud === null ? null : Math.round((s.bud - s.o) * 100) / 100,
     sx = "",
     cls = "",
@@ -47,26 +42,20 @@ export function vMoney(ctx) {
     cls = " late";
     sx = "Budget was " + f(s.bud);
   }
-  var bar =
-    s.bud > 0
-      ? '<div class="bar"><i style="width:' +
-        Math.min(100, Math.round((s.o / s.bud) * 100)) +
-        '%"></i></div>'
-      : "";
+  var used = s.bud > 0 ? Math.min(100, Math.round((s.o / s.bud) * 100)) : null;
+  h += ctx.pcard({
+    nav: ctx.moNav(),
+    t: big,
+    s: ctx.esc(sx),
+    r: used,
+    rl: "Spent",
+  });
   h +=
-    '<div class="box mny-bud" style="margin-top:12px"><div class="mny-bh"><span>Budget</span><span>' +
+    '<div class="box mny-bud"><div class="mny-bh"><span>Budget plan</span><span>' +
     (s.bud === null
       ? ""
       : "Income " + ctx.mf(s.i) + " − save " + ctx.mf(s.plan)) +
-    '</span></div><div class="mny-bv' +
-    cls +
-    '">' +
-    big +
-    "</div>" +
-    bar +
-    '<small class="mut">' +
-    ctx.esc(sx) +
-    '</small><div class="mny-in mny-tg"><span class="mut" style="flex:1">Save target</span><input type="number" id="mtar" class="num" inputmode="decimal" min="0" value="' +
+    '</span></div><div class="mny-in mny-tg"><span class="mut" style="flex:1">Save target</span><input type="number" id="mtar" class="num" inputmode="decimal" min="0" value="' +
     (s.plan || "") +
     '" aria-label="Save target this month"><button class="btn alt" data-a="settgt">Set</button></div></div>';
   var nt = [];
@@ -87,7 +76,8 @@ export function vMoney(ctx) {
     (s.free < 0 ? "late" : "") +
     '">' +
     ctx.mf(s.free) +
-    "</b><span>Free</span></div></div>";
+    "</b><span>Free</span></div></div>" +
+    '<p class="note mny-def"><b>Budget left</b> = income − save target − spent: the plan. <b>Free</b> = income − spent − saved + withdrawn: what is actually left. They match when you save exactly your target.</p>';
   if (s.free < 0)
     h +=
       '<div class="mny-warn"><div><b>Gap of ' +
@@ -97,6 +87,7 @@ export function vMoney(ctx) {
       '</small></div><button class="btn" data-a="fillgap" data-i="' +
       -s.free +
       '">Log as Withdraw</button></div>';
+  h += ctx.mTop();
   var ck = Object.keys(s.cat).sort(function (a, b) {
     return s.cat[b] - s.cat[a];
   });

@@ -1633,14 +1633,16 @@ export function startApp() {
             (C * (1 - Math.max(0, Math.min(100, o.r)) / 100)).toFixed(1) +
             '" transform="rotate(-90 28 28)"/></svg><b>' +
             o.r +
-            "%</b></div>";
+            "%</b>" +
+            (o.rl ? '<small class="pc-rl" aria-hidden="true">' + esc(o.rl) + "</small>" : "") +
+            "</div>";
     return (
       '<section class="pgc' +
       (o.r === 100 ? " full" : "") +
       '">' +
       (o.nav || "") +
       '<div class="pc-row"><div class="pc-txt">' +
-      (o.nav ? "" : '<span class="hr-k">' + o.k + "</span>") +
+      (o.nav || !o.k ? "" : '<span class="hr-k">' + o.k + "</span>") +
       '<div class="pc-t">' +
       o.t +
       "</div>" +
@@ -1662,7 +1664,7 @@ export function startApp() {
   }
   function subCard() {
     var t = iso(new Date());
-    if (sub === "money") return mTop();
+    if (sub === "money") return "";
     if (sub === "adhkar") {
       var L = ADK[AKL],
         c = (D(t).ak || {})[AKL] || [],
@@ -3165,7 +3167,9 @@ export function startApp() {
           (d.water || 0) +
           " of " +
           wn +
-          ' glasses</b><div class="glasses">' +
+          ' glasses</b><div class="glasses" style="--n:' +
+          (wn <= 6 ? wn : Math.ceil(wn / 2)) +
+          '">' +
           g +
           "</div></div>" +
           (LEDIT ? ieStrip("water", 1) : "") +
@@ -3480,6 +3484,23 @@ export function startApp() {
     ["Limits", ["screens"]],
   ];
   var LGT = null;
+  /* one definition of "section left": same rounding as the Done state */
+  function secLeft(pr, id) {
+    var p = pr[id];
+    return !!(p && p[1] && Math.round((100 * p[0]) / p[1]) < 100);
+  }
+  function lgTid(name) {
+    return "lg-" + name.toLowerCase().replace(/\W+/g, "-");
+  }
+  function lgFirstOpen(list, pr) {
+    for (var i = 0; i < LGRP.length; i++) {
+      var ids = LGRP[i][1].filter(function (id) {
+        return list.indexOf(id) >= 0;
+      });
+      if (ids.some(function (id) { return secLeft(pr, id); })) return lgTid(LGRP[i][0]);
+    }
+    return null;
+  }
   function lgStrip(list, pr) {
     var o = '<div class="lgtabs" role="group" aria-label="Log sections">';
     LGRP.forEach(function (g) {
@@ -3488,11 +3509,9 @@ export function startApp() {
       });
       if (!ids.length) return;
       var nl = ids.filter(function (id) {
-          var p = pr[id],
-            q = p[1] ? Math.round((100 * p[0]) / p[1]) : 100;
-          return q < 100;
+          return secLeft(pr, id);
         }).length,
-        tid = "lg-" + g[0].toLowerCase().replace(/\W+/g, "-"),
+        tid = lgTid(g[0]),
         on = LGT === tid;
       o +=
         '<button class="lgtab" data-a="lgtab" data-i="' +
@@ -3940,7 +3959,7 @@ export function startApp() {
             sv = appState.state.ui && appState.state.ui[id],
             open = sv === undefined ? o === weak && !o.ok : !!sv;
           return (
-            '<details class="pw-i ' + (o.ok ? "is-ok" : "is-bh") + '" data-g="' + id + '"' + (open ? " open" : "") + ">" +
+            '<details class="pw-i ' + (o.ok ? "is-ok" : o.p < 60 ? "is-bh is-weak" : "is-bh") + '" data-g="' + id + '"' + (open ? " open" : "") + ">" +
             "<summary><span class=\"pw-n\">" + o.n + "</span>" +
             '<span class="pw-bar" aria-hidden="true"><i style="width:' + o.p + '%"></i></span>' +
             "<b class=\"pw-p\">" + o.p + "%</b>" +
@@ -4397,13 +4416,14 @@ export function startApp() {
       '</span></div><button data-a="mm" data-i="1" aria-label="Later month">›</button></div>'
     );
   }
+  /* Savings: optional card shown after the budget (never the page lead). */
   function mTop() {
     var m = appState.state.money,
       bal = mBal(),
       cur = esc(m.cur);
     if (bal === null)
       return box(
-        "Savings balance",
+        "Track savings (optional)",
         row(
           "Savings now",
           "Enter what you have in savings today",
@@ -4412,26 +4432,13 @@ export function startApp() {
           '<div class="add"><button class="btn" data-a="setbal">Set balance</button></div>',
       );
     var g = m.goal || 0,
-      av = mAvg(),
-      s = mStats(MM),
-      pct = g > 0 ? Math.min(100, Math.round((bal / g) * 100)) : null,
-      cov = av && av.spend > 0 ? (bal / av.spend).toFixed(1) + " mo" : "—",
-      toG =
-        g <= 0
-          ? "No goal"
-          : bal >= g
-            ? "Reached"
-            : !av
-              ? "—"
-              : av.net > 0
-                ? Math.ceil((g - bal) / av.net) + " mo"
-                : "Save more";
+      pct = g > 0 ? Math.min(100, Math.round((bal / g) * 100)) : null;
     return pcard({
-      nav: moNav(),
+      k: "Savings",
       t: mf(bal) + " " + cur,
       s: g > 0 ? "Goal " + mf(g) + " " + cur : "",
       r: pct,
-      rl: "Savings goal",
+      rl: "Of goal",
     });
   }
   function mAdd() {
@@ -4598,6 +4605,7 @@ export function startApp() {
       return true;
     }
     if (TABS.indexOf(t) < 0) return false;
+    if (t === "log" && tab !== "log") LAUTO = true;
     tab = t;
     return true;
   }
@@ -5102,11 +5110,17 @@ export function startApp() {
     iso: { get: () => iso },
     items: { get: () => items },
     lgStrip: { get: () => lgStrip },
+    LAUTO: { get: () => LAUTO, set: (v) => { LAUTO = v; } },
+    LGT: { get: () => LGT, set: (v) => { LGT = v; } },
+    secLeft: { get: () => secLeft },
+    lgFirstOpen: { get: () => lgFirstOpen },
     lgg: { get: () => lgg },
     lrnNav: { get: () => lrnNav },
     lrnSec: { get: () => lrnSec },
     mAdd: { get: () => mAdd },
     mBal: { get: () => mBal },
+    mTop: { get: () => mTop },
+    moNav: { get: () => moNav },
     mStats: { get: () => mStats },
     mf: { get: () => mf },
     mins: { get: () => mins },

@@ -1,4 +1,5 @@
 export function createActionHandlers(ctx) {
+  var moneyUndo = null; /* last deleted money entry, for Undo */
   function savePlanFields() {
     var p = ctx.currentPlan(), title = ctx.val("lp-title");
     if (!p || !title) {
@@ -269,6 +270,7 @@ export function createActionHandlers(ctx) {
     },
     day: function (i) {
       ctx.sel = i;
+      ctx.LAUTO = true;
     },
     tg: function (i, k) {
       var d = ctx.E(ctx.vd());
@@ -926,7 +928,23 @@ export function createActionHandlers(ctx) {
       ctx.MK = "wd";
     },
     delm: function (i) {
-      ctx.S.money.log.splice(+i, 1);
+      var log = ctx.S.money.log,
+        e = log[+i];
+      if (!e) return false;
+      log.splice(+i, 1);
+      moneyUndo = { e: e, i: +i };
+      ctx.alertx(
+        "Entry deleted",
+        (e.n || e.c || "Entry") + " · " + e.a,
+        { a: "undom", i: "0", l: "Undo" },
+      );
+    },
+    undom: function () {
+      var u = moneyUndo;
+      moneyUndo = null;
+      if (!u) return false;
+      var log = ctx.S.money.log;
+      log.splice(Math.min(u.i, log.length), 0, u.e);
     },
     setm: function () {
       var m = ctx.S.money;
