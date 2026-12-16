@@ -6217,3 +6217,14 @@ h1 {
 /* Money: definition note under the tiles */
 .mny-def { margin: 8px 2px 0; font-size: var(--fs-xs); line-height: 1.45; }
 .mny-def b { color: var(--ink); font-weight: 600; }
+
+/* Hit area: Week columns reach 48px wide (half the 8px gap each side) with no visual change */
+.col {
+  position: relative;
+}
+
+.col::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
