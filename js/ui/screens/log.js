@@ -104,11 +104,7 @@ export function vLog(ctx) {
       h +=
         '<section class="lsx' +
         (dn ? " done" : "") +
-        '"><div class="lsh"><span class="ls-star">' +
-        (dn
-          ? ctx.star(100, 28, 0, "var(--basalt)", "none")
-          : ctx.star(q, 28, 2.6)) +
-        '</span><span class="ln"><b>' +
+        '"><div class="lsh"><span class="ln"><b>' +
         ctx.SECN[id] +
         "</b><small>" +
         (dn ? "Done" : (id === "focus" ? ctx.dur(left) : left) + " left") +
