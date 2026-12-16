@@ -3589,9 +3589,7 @@ export function startApp() {
     return (
       '<section class="lsx' +
       (done ? " done" : "") +
-      '"><div class="lsh"><span class="ls-star">' +
-      (done ? star(100, 28, 0, "var(--basalt)", "none") : star(pct, 28, 2.6)) +
-      '</span><span class="ln"><b>' +
+      '"><div class="lsh"><span class="ln"><b>' +
       name +
       "</b><small>" +
       meta +
