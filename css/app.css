@@ -6243,3 +6243,37 @@ h1 {
   margin-inline-start: 0;
   padding-inline-start: 0;
 }
+
+/* Hit areas: reach 44px without changing how anything looks */
+.pc-nav > button,
+.dk-ar .dk-a,
+.tl button.tn {
+  position: relative;
+}
+
+/* inset is measured inside the 1px border, so -1px -5px gives a 44 x 44 zone */
+.pc-nav > button::after {
+  content: "";
+  position: absolute;
+  inset: -1px -5px;
+}
+
+.dk-ar .dk-a::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.tl button.tn::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+
+.spb {
+  z-index: 1;
+}
+
+.spb::after {
+  inset: -7px 0;
+}
