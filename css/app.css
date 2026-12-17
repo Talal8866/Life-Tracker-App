@@ -6301,3 +6301,7 @@ select,
 .pc-nav > button {
   border-color: rgba(255, 255, 255, 0.42);
 }
+
+/* Star motif: page cards drop it (it sat on the stats row, e.g. "Recall due" on Learn).
+   The Now hero star is left as is: it is faint and clipped behind the stats row. */
+.pgc::before { display: none; }
