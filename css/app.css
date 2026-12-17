@@ -17,7 +17,7 @@
   --late: #a04a1e;
   --basalt: #2a3321;
   --ochre: #c98f1f;
-  --line-strong: color-mix(in srgb, var(--ink) 48%, var(--sf));
+  --line-strong: color-mix(in srgb, var(--ink) 58%, var(--sf));
 
   /* type scale */
   --fs-xs: 12px;
@@ -6276,4 +6276,28 @@ h1 {
 
 .spb::after {
   inset: -7px 0;
+}
+
+/* Control borders reach 3:1 on every surface in all four themes (--line-strong is now a 58% ink mix).
+   Appended: covers controls the earlier late block missed (typed inputs lost to input[type] specificity). */
+input[type="number"],
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="search"],
+input[type="email"],
+input[type="url"],
+input[type="password"],
+textarea,
+select,
+.lbtn:not(.pri),
+.lgap,
+.lp-chip:not(.active),
+.thm:not([aria-pressed="true"]),
+.tli:not(.gh) .dt button:not([aria-pressed="true"]) {
+  border-color: var(--line-strong);
+}
+
+.pc-nav > button {
+  border-color: rgba(255, 255, 255, 0.42);
 }
