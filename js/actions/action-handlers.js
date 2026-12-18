@@ -169,51 +169,44 @@ export function createActionHandlers(ctx) {
       });
     },
     iesave: function (i) {
-      var nm = ctx.val("ien");
-      ctx.S.lbl = ctx.S.lbl || {};
-      if (!ctx.NOREN[i]) {
-        if (nm && nm !== ctx.regName(i)) ctx.S.lbl[i] = nm.slice(0, 40);
-        else delete ctx.S.lbl[i];
-      }
-      if (i === "wake") {
-        ctx.S.set.wku = ctx.val("iet");
-        ctx.S.set.wkw = ctx.val("iet2");
-      } else if (ctx.TK[i]) {
-        var v = parseFloat(ctx.val("iet"));
-        if (isNaN(v) || v < 0 || (ctx.TREQ[i] && v <= 0)) {
-          ctx.alertx("Enter a valid target", "", null);
-          return false;
-        }
-        ctx.S.set[ctx.TK[i]] = v;
-      }
-      if (i === "q") {
-        ctx.S.set.qp = Math.max(0, parseInt(ctx.val("ieq"), 10) || 0);
-      }
-      ctx.EDID = "";
-    },
-    cxsave: function (i) {
-      var c = (ctx.S.cx || []).filter(function (x) {
-        return x.id === i;
-      })[0];
-      if (!c) return false;
-      var nm = ctx.val("ien");
+      var c = ctx.cxOf(i),
+        nm = (ctx.val("ien") || "").slice(0, 40),
+        ck = document.getElementById("iesc"),
+        on = !!(ck && ck.checked),
+        v;
       if (!nm) {
         ctx.alertx("Enter a name", "", null);
         return false;
       }
-      c.l = nm.slice(0, 40);
-      if (c.k === "c" || c.k === "n") {
-        var g = parseFloat(ctx.val("iet")) || 0;
-        c.tg = g > 0 ? g : 0;
+      if (c) {
+        if (c.k === "c" || c.k === "n") {
+          v = parseFloat(ctx.val("iet")) || 0;
+          c.tg = v > 0 ? v : 0;
+        }
+        c.l = nm;
+        c.sc = on ? 1 : 0;
+      } else {
+        if (ctx.TK[i]) {
+          v = parseFloat(ctx.val("iet"));
+          if (isNaN(v) || v < 0 || (ctx.TREQ[i] && v <= 0)) {
+            ctx.alertx("Enter a valid target", "", null);
+            return false;
+          }
+          ctx.S.set[ctx.TK[i]] = v;
+        }
+        if (i === "wake") {
+          ctx.S.set.wku = ctx.val("iet");
+          ctx.S.set.wkw = ctx.val("iet2");
+        }
+        if (i === "q") ctx.S.set.qp = Math.max(0, parseInt(ctx.val("ieq"), 10) || 0);
+        ctx.S.lbl = ctx.S.lbl || {};
+        if (nm !== ctx.edDef(i)) ctx.S.lbl[i] = nm;
+        else delete ctx.S.lbl[i];
+        ctx.S.nsc = ctx.S.nsc || {};
+        if (on) delete ctx.S.nsc[i];
+        else ctx.S.nsc[i] = 1;
       }
-      var ck = document.getElementById("iesc");
-      c.sc = ck && ck.checked ? 1 : 0;
       ctx.EDID = "";
-    },
-    cxdel: function (i) {
-      ctx.S.cx = ctx.S.cx.filter(function (c) {
-        return c.id !== i;
-      });
     },
     cxt: function (i, k) {
       var d = ctx.E(ctx.vd());
