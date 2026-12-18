@@ -3276,7 +3276,7 @@ export function startApp() {
     return "";
   }
   var LEDIT = false,
-    CXT = { y: "Yes or no", c: "Counter", n: "Number", s: "Scale 1 to 5" },
+    CXT = { y: "Yes or no", c: "Counter", n: "Number", s: "Scale 1 to 5", t: "Clock" },
     REG = regBuild();
   var EDID = "",
     TK = {
@@ -3445,6 +3445,12 @@ export function startApp() {
     var x = D(k).cx;
     return x ? x[c.id] : undefined;
   }
+  /* Clock inputs store minutes since midnight plus 1, so 0 still means "not logged". */
+  function cxClk(v) {
+    if (!(v > 0)) return "";
+    var m = (v - 1) % 1440;
+    return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2);
+  }
   function cxF(c, k) {
     var v = +cxV(c, k) || 0;
     if (c.k === "y") return v ? 1 : 0;
@@ -3458,6 +3464,18 @@ export function startApp() {
       i,
       h;
     if (c.k === "y") return row(l, "", tgl("cxt", c.id, null, v));
+    if (c.k === "t")
+      return row(
+        l,
+        "",
+        '<input type="time" data-c="cxtm" data-k="' +
+          c.id +
+          '" value="' +
+          cxClk(v) +
+          '" aria-label="' +
+          l +
+          '">',
+      );
     if (c.k === "c")
       return row(
         l,
@@ -3768,7 +3786,7 @@ export function startApp() {
         q.push(
           c.l +
             " " +
-            (c.k === "y"
+            (c.k === "y" || c.k === "t"
               ? a.dy + " days"
               : c.k === "s"
                 ? r1(a.s / a.dy) + " of 5"
