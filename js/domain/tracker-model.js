@@ -582,7 +582,13 @@ export function createTrackerModel({
       d = c.d,
       it = [];
     var A = function (l, v, w, id, t, b) {
-      if ((getState().hide && getState().hide[id]) || !bornOK(id, k)) return;
+      var key = /^sn\d+$/.test(id) ? "sn" : id;
+      if (
+        (getState().hide && getState().hide[key]) ||
+        (getState().nsc && getState().nsc[key]) ||
+        !bornOK(id, k)
+      )
+        return;
       it.push({
         l: l,
         v: Math.max(0, Math.min(1, +v || 0)),
@@ -760,16 +766,24 @@ export function createTrackerModel({
   function cats(k) {
     var c = ctx(k),
       hid = getState().hide || {},
+      nsc = getState().nsc || {},
       acc = { Faith: [0, 0], Body: [0, 0], Mind: [0, 0] },
       o = {};
     INP.forEach(function (e) {
-      if (!e.cat || hid[e.id] || !bornOK(e.id, k) || (e.on && !e.on(c))) return;
+      if (
+        !e.cat ||
+        hid[e.id] ||
+        nsc[e.id] ||
+        !bornOK(e.id, k) ||
+        (e.on && !e.on(c))
+      )
+        return;
       acc[e.cat][0] += Math.max(0, Math.min(1, +e.v(c) || 0));
       acc[e.cat][1]++;
     });
     (getState().cx || []).forEach(function (x) {
       var q = CXCAT[x.sec];
-      if (x.sc && q && bornOK("cx" + x.id, k)) {
+      if (x.sc && q && !hid["cx" + x.id] && bornOK("cx" + x.id, k)) {
         acc[q][0] += cxF(x, k);
         acc[q][1]++;
       }

@@ -42,6 +42,14 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 3. Read the new input in `ACT.sets` in `js/actions/action-handlers.js` with a fallback to the old value (`g`, `gn`, `gc`).
 4. New top-level state goes in `core`, per-day data on the day record.
 
+## Log input editing
+- One editor for every input on the Log page, built-in or manual: `ieStrip(id)` in `app.js`. Fields: Name, Target (only where the input has one), Count in score, Save, Cancel. Collapsed: Edit and Remove.
+- Every input row or group is wrapped in `HD(id, html)`: it appends the strip in edit mode and shows a Removed row with Restore when `S.hide[id]` is set. Manual inputs use the id `"cx" + c.id`, so they take the same path.
+- Ids: `wake meds ex pt sleep bed p0..p4 sn q am pm jm focus work water sp br mood calm pain jn phone games pz`. `sn` is all sunnah rak’at as one input. `work` is the whole Work box.
+- Saving is `ACT.iesave`. Names: `S.lbl[id]` (built-in) or `c.l` (manual). Count in score: `S.nsc[id] = 1` means off (built-in) or `c.sc` (manual). Targets: `TK` maps an id to its key in `S.set`. `edDef(id)` is the default name shown in the log.
+- Remove sets `S.hide[id]`. It affects the score (`items`, `cats`) and section progress (`secProg`). Count in score off affects the score only.
+- Test: `python3 tests/e2e/log_edit.py [shots_dir]`.
+
 ## Helpers worth knowing
 `row(l, sub, right)` list row, `pbox(title, inner, note)` titled box, `sbox` collapsible group (Money still uses it), `pcard(o)` hero page card, `esc()` HTML escape, `alertx()` toast.
 

@@ -84,6 +84,7 @@ export function createTrackerSchema({ defaults, iso, seedWorkTasks }) {
     o.dis = o.dis || {};
     o.adp = o.adp || {};
     o.hide = o.hide || {};
+    o.nsc = o.nsc || {};
     o.lbl = o.lbl || {};
     o.born = o.born || {};
     o.cx = o.cx || [];

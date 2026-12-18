@@ -2818,7 +2818,7 @@ export function startApp() {
       if (
         !e.pg ||
         (e.pon && !e.pon(c)) ||
-        (e.h && hid[e.id]) ||
+        hid[e.id] ||
         !bornOK(e.id, k)
       )
         return;
@@ -2829,7 +2829,7 @@ export function startApp() {
     });
     if (c.rest) P.focus = [1, 1];
     (appState.state.cx || []).forEach(function (c) {
-      if (P[c.sec] && bornOK("cx" + c.id, k)) {
+      if (P[c.sec] && !hid["cx" + c.id] && bornOK("cx" + c.id, k)) {
         P[c.sec][0] += cxF(c, k);
         P[c.sec][1] += 1;
       }
@@ -2909,6 +2909,8 @@ export function startApp() {
         pl = appState.state.set.job;
       return box(
         "Work",
+        HD(
+          "work",
         row("Mode", "", wSeg(k, w.m)) +
           row(
             "In",
@@ -2937,7 +2939,7 @@ export function startApp() {
               "</span>",
           ) +
           row(
-            "Worked",
+            NM("work"),
             w.i && !w.o && k <= iso(new Date()) && !wkEnded(k) ? "Running" : "",
             "<b>" + dshort(wkMin(k)) + "</b>",
           ) +
@@ -2957,22 +2959,25 @@ export function startApp() {
           '<div class="pad"><input type="text" class="wkn" data-c="wkn" maxlength="140" placeholder="One line on the day" aria-label="Work note" value="' +
           esc(w.n) +
           '"></div>',
+        ),
       );
     }
     if (id === "morning") {
       var ok = wakeOK(d, k);
       return box(
         "Morning",
-        row(
-          "Wake time",
+        HD(
+          "wake",
+          row(
+          NM("wake"),
           "Target " +
             fmt(target(k)) +
             (d.wake ? (ok ? ", on target" : ", late") : ""),
           '<span class="acts"><input type="time" data-c="wake" value="' +
             d.wake +
             '" aria-label="Wake time"><button class="btn alt" data-a="wnow">Now</button></span>',
-        ) +
-          (LEDIT ? ieStrip("wake", 1) : "") +
+        ),
+          ) +
           HD(
             "meds",
             row(LB("meds", "Medication"), "", tgl("tg", "meds", null, d.meds)),
@@ -3036,7 +3041,7 @@ export function startApp() {
           }),
           chip = function (u) {
             var c = s.sn[u.i];
-            return c > 0
+            return c > 0 && !(appState.state.hide && appState.state.hide.sn)
               ? '<button class="sn" data-a="sn" data-i="' +
                   u.i +
                   '" aria-pressed="' +
@@ -3048,9 +3053,10 @@ export function startApp() {
                   "</button>"
               : "";
           };
-        pcs +=
+        pcs += HD(
+          "p" + i,
           '<div class="pcard"><div class="ph"><b>' +
-          nm +
+          LB("p" + i, nm) +
           (i === 1 && parse(k).getDay() === 5 ? " / Jumu’ah" : "") +
           "</b><small>" +
           fmt(T2[i]) +
@@ -3064,15 +3070,27 @@ export function startApp() {
           (d.p[i] ? "✓ " : "") +
           "Fard</button>" +
           aft.map(chip).join("") +
-          "</div></div>";
+          "</div></div>",
+        );
       });
+      var hp = appState.state.hide || {};
       h =
         pcs +
-        '<div class="add" style="padding-bottom:4px"><button class="btn alt" data-a="all5">Mark all five fard</button></div><p class="note" style="margin:0 0 10px">Sunnah ' +
-        sdone +
-        " of " +
-        stot +
-        " rak’at.</p>";
+        ([0, 1, 2, 3, 4].every(function (z) {
+          return hp["p" + z];
+        })
+          ? ""
+          : '<div class="add" style="padding-bottom:4px"><button class="btn alt" data-a="all5">Mark all five fard</button></div>') +
+        HD(
+          "sn",
+          '<p class="note" style="margin:0 0 10px">' +
+            NM("sn") +
+            " " +
+            sdone +
+            " of " +
+            stot +
+            " rak’at.</p>",
+        );
       if (m.faith) {
         out2 = box(
           "Quran and adhkar",
@@ -3098,10 +3116,13 @@ export function startApp() {
               row(LB("pm", "Evening adhkar"), "", tgl("ad", null, 1, ad[1])),
             ) +
             (parse(k).getDay() === 5
-              ? row(
-                  "Jumu’ah and Surah Al-Kahf",
-                  "",
-                  tgl("tg", "jm", null, d.jm),
+              ? HD(
+                  "jm",
+                  row(
+                    LB("jm", "Jumu’ah and Surah Al-Kahf"),
+                    "",
+                    tgl("tg", "jm", null, d.jm),
+                  ),
                 )
               : ""),
         );
@@ -3112,19 +3133,22 @@ export function startApp() {
       if (isRest(k))
         return box(
           "Focus",
-          '<div class="pad mut">Rest day. No focus target today.</div>',
+          HD("focus", '<div class="pad mut">Rest day. No focus target today.</div>'),
         );
       var fs = d.fs || [];
       return box(
         "Focus",
+        HD(
+          "focus",
         '<div class="pad"><b>' +
+          NM("focus") +
+          ", " +
           fm +
           " of " +
           F +
           ' minutes</b><div class="bar"><i style="width:' +
           Math.min(100, Math.round((fm / F) * 100)) +
           '%"></i></div></div>' +
-          (LEDIT ? ieStrip("focus", 1) : "") +
           (fs.length
             ? fs
                 .map(function (x, j) {
@@ -3147,6 +3171,7 @@ export function startApp() {
             })
             .join("") +
           '</div></div><div class="add" style="padding-top:0"><input type="number" class="num" id="fsm" inputmode="numeric" placeholder="min" aria-label="Minutes"><button class="btn" data-a="addfs">Add custom</button></div>',
+        ),
       );
     }
     if (id === "body") {
@@ -3163,7 +3188,11 @@ export function startApp() {
           '"></button>';
       return box(
         "Body",
-        '<div class="pad"><b>Water, ' +
+        HD(
+          "water",
+        '<div class="pad"><b>' +
+          NM("water") +
+          ", " +
           (d.water || 0) +
           " of " +
           wn +
@@ -3171,8 +3200,8 @@ export function startApp() {
           (wn <= 6 ? wn : Math.ceil(wn / 2)) +
           '">' +
           g +
-          "</div></div>" +
-          (LEDIT ? ieStrip("water", 1) : "") +
+          "</div></div>",
+        ) +
           HD(
             "sp",
             row(LB("sp", "Home workout"), "", tgl("tg", "sp", null, d.sp)) +
@@ -3191,24 +3220,27 @@ export function startApp() {
       return box(
         "Mind",
         '<div class="pad">' +
-          scw("Mood", "mood", ["Low", "Down", "Okay", "Good", "Great"]) +
-          scw("Nervousness", "nv", [
-            "Calm",
-            "Light",
-            "Tense",
-            "High",
-            "Severe",
-          ]) +
-          scw("Neck and back pain", "pain", [
-            "None",
-            "Mild",
-            "Medium",
-            "High",
-            "Severe",
-          ]) +
-          '<label class="note" for="jn" style="margin:16px 0 6px"><b>Journal</b></label><textarea id="jn" data-c="jn" rows="5" maxlength="1500">' +
-          esc(d.jn || "") +
-          "</textarea></div>",
+          HD(
+            "mood",
+            scw(NM("mood"), "mood", ["Low", "Down", "Okay", "Good", "Great"]),
+          ) +
+          HD(
+            "calm",
+            scw(NM("calm"), "nv", ["Calm", "Light", "Tense", "High", "Severe"]),
+          ) +
+          HD(
+            "pain",
+            scw(NM("pain"), "pain", ["None", "Mild", "Medium", "High", "Severe"]),
+          ) +
+          HD(
+            "jn",
+            '<label class="note" for="jn" style="margin:16px 0 6px"><b>' +
+              NM("jn") +
+              '</b></label><textarea id="jn" data-c="jn" rows="5" maxlength="1500">' +
+              esc(d.jn || "") +
+              "</textarea>",
+          ) +
+          "</div>",
       );
     if (id === "screens")
       return box(
@@ -3270,26 +3302,64 @@ export function startApp() {
       focus: "min",
     },
     TREQ = { sleep: 1, phone: 1, games: 1, water: 1, focus: 1 },
-    NOREN = { wake: 1, water: 1, focus: 1 };
+    ED = {
+      wake: "Wake time",
+      meds: "Medication",
+      ex: "Home exercises",
+      pt: "Physical therapy today",
+      sleep: "Sleep last night",
+      bed: "Bedtime last night",
+      sn: "Sunnah",
+      jm: "Jumu’ah and Surah Al-Kahf",
+      q: "Quran read",
+      am: "Morning adhkar",
+      pm: "Evening adhkar",
+      focus: "Focus",
+      work: "Worked",
+      water: "Water",
+      sp: "Home workout",
+      br: "Breathing sessions",
+      mood: "Mood",
+      calm: "Nervousness",
+      pain: "Neck and back pain",
+      jn: "Journal",
+      phone: "Phone screen time",
+      games: "Games",
+      pz: "Chess puzzles",
+    };
   function LB(id, d) {
     return esc((appState.state.lbl && appState.state.lbl[id]) || d);
   }
-  function regName(id) {
-    var n = "";
-    Object.keys(REG).forEach(function (z) {
-      REG[z].forEach(function (r) {
-        if (r[0] === id) n = r[1];
-      });
-    });
-    return n;
+  function edDef(id) {
+    return /^p[0-4]$/.test(id) ? PN[+id.slice(1)] : ED[id] || id;
   }
-  function ieStrip(id, keep) {
+  function cxOf(id) {
+    var r = null;
+    (appState.state.cx || []).forEach(function (c) {
+      if ("cx" + c.id === id) r = c;
+    });
+    return r;
+  }
+  function edName(id) {
+    var c = cxOf(id);
+    return c
+      ? c.l
+      : (appState.state.lbl && appState.state.lbl[id]) || edDef(id);
+  }
+  function NM(id) {
+    return esc(edName(id));
+  }
+  function edOn(id) {
+    var c = cxOf(id);
+    return c ? !!c.sc : !(appState.state.nsc && appState.state.nsc[id]);
+  }
+  /* One editor for every input, built-in or manual: Name, Target (when it has one), Count in score, Remove. */
+  function ieStrip(id) {
     if (EDID === id) {
-      var f = "";
-      if (!NOREN[id])
-        f +=
+      var c = cxOf(id),
+        f =
           '<label class="ie-l">Name<input type="text" id="ien" maxlength="40" value="' +
-          esc((appState.state.lbl && appState.state.lbl[id]) || regName(id)) +
+          NM(id) +
           '" aria-label="Name"></label>';
       if (id === "wake")
         f +=
@@ -3306,11 +3376,20 @@ export function startApp() {
           '<input type="number" class="num" id="iet" inputmode="decimal" min="0" value="' +
           appState.state.set[TK[id]] +
           '" aria-label="Target"></label>';
+      else if (c && (c.k === "c" || c.k === "n"))
+        f +=
+          '<label class="ie-l">Target, 0 = none<input type="number" class="num" id="iet" inputmode="decimal" min="0" value="' +
+          (c.tg || 0) +
+          '" aria-label="Target"></label>';
       if (id === "q")
         f +=
           '<label class="ie-l">Pages per day, 0 = off<input type="number" class="num" id="ieq" inputmode="numeric" min="0" value="' +
           (appState.state.set.qp || 0) +
           '" aria-label="Pages target"></label>';
+      f +=
+        '<label class="ie-ck"><input type="checkbox" id="iesc"' +
+        (edOn(id) ? " checked" : "") +
+        "> Count in score</label>";
       return (
         '<div class="ie-f">' +
         f +
@@ -3324,11 +3403,9 @@ export function startApp() {
     return (
       '<div class="ie"><button data-a="ied" data-i="' +
       id +
-      '">Edit</button>' +
-      (keep
-        ? ""
-        : '<button data-a="hide" data-i="' + id + '">Remove</button>') +
-      "</div>"
+      '">Edit</button><button data-a="hide" data-i="' +
+      id +
+      '">Remove</button></div>'
     );
   }
   function HD(id, h) {
@@ -3336,44 +3413,11 @@ export function startApp() {
     if (!hid) return LEDIT ? h + ieStrip(id) : h;
     return LEDIT
       ? '<div class="row ie-off"><span>' +
-          LB(id, regName(id)) +
+          NM(id) +
           '<small>Removed</small></span><button class="btn alt" data-a="unhide" data-i="' +
           id +
           '">Restore</button></div>'
       : "";
-  }
-  function cxStrip(c) {
-    if (EDID === c.id) {
-      var f =
-        '<label class="ie-l">Name<input type="text" id="ien" maxlength="40" value="' +
-        esc(c.l) +
-        '" aria-label="Name"></label>';
-      if (c.k === "c" || c.k === "n")
-        f +=
-          '<label class="ie-l">Target, 0 = none<input type="number" class="num" id="iet" inputmode="decimal" min="0" value="' +
-          (c.tg || 0) +
-          '" aria-label="Target"></label>';
-      f +=
-        '<label class="ie-ck"><input type="checkbox" id="iesc"' +
-        (c.sc ? " checked" : "") +
-        "> Count in score</label>";
-      return (
-        '<div class="ie-f">' +
-        f +
-        '<div class="ie-b"><button class="btn" data-a="cxsave" data-i="' +
-        c.id +
-        '">Save</button><button class="btn alt" data-a="ied" data-i="' +
-        c.id +
-        '">Cancel</button></div></div>'
-      );
-    }
-    return (
-      '<div class="ie"><button data-a="ied" data-i="' +
-      c.id +
-      '">Edit</button><button data-a="cxdel" data-i="' +
-      c.id +
-      '">Delete</button></div>'
-    );
   }
   function cxAdd(id) {
     return box(
@@ -3458,18 +3502,15 @@ export function startApp() {
   }
   function secBody(id, k) {
     var h = secBody0(id, k),
-      cs = (appState.state.cx || []).filter(function (c) {
-        return c.sec === id;
-      });
-    if (cs.length)
-      h +=
-        '<div class="box">' +
-        cs
-          .map(function (c) {
-            return cxRow(c, k) + (LEDIT ? cxStrip(c) : "");
-          })
-          .join("") +
-        "</div>";
+      b = (appState.state.cx || [])
+        .filter(function (c) {
+          return c.sec === id;
+        })
+        .map(function (c) {
+          return HD("cx" + c.id, cxRow(c, k));
+        })
+        .join("");
+    if (b) h += '<div class="box">' + b + "</div>";
     if (LEDIT) h += cxAdd(id);
     return h;
   }
@@ -5619,12 +5660,6 @@ export function startApp() {
         MM = value;
       },
     },
-    NOREN: {
-      get: () => NOREN,
-      set: (value) => {
-        NOREN = value;
-      },
-    },
     NZ: {
       get: () => NZ,
       set: (value) => {
@@ -5785,7 +5820,8 @@ export function startApp() {
     pgShut: { get: () => pgShut },
     pushH: { get: () => pushH },
     refreshExt: { get: () => refreshExt },
-    regName: { get: () => regName },
+    edDef: { get: () => edDef },
+    cxOf: { get: () => cxOf },
     render: { get: () => render },
     reportMd: { get: () => reportMd },
     save: { get: () => save },
