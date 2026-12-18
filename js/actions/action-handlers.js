@@ -164,7 +164,7 @@ export function createActionHandlers(ctx) {
         sec: i,
         l: l,
         k: ctx.val("cxk-" + i) || "y",
-        tg: g > 0 ? g : 0,
+        tg: g > 0 && ctx.val("cxk-" + i) !== "t" ? g : 0,
         sc: ck && ck.checked ? 1 : 0,
       });
     },

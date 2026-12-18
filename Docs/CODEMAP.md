@@ -49,6 +49,7 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 - Saving is `ACT.iesave`. Names: `S.lbl[id]` (built-in) or `c.l` (manual). Count in score: `S.nsc[id] = 1` means off (built-in) or `c.sc` (manual). Targets: `TK` maps an id to its key in `S.set`. `edDef(id)` is the default name shown in the log.
 - Remove sets `S.hide[id]`. It affects the score (`items`, `cats`) and section progress (`secProg`). Count in score off affects the score only.
 - Test: `python3 tests/e2e/log_edit.py [shots_dir]`.
+- Manual input types (`CXT`): y yes/no, c counter, n number, s scale, t clock. Clock values are minutes since midnight + 1 (0 = not logged), set by `CHG.cxtm`, shown by `cxClk()`. Clock has no target. Test: `python3 tests/e2e/clock_input.py`.
 
 ## Helpers worth knowing
 `row(l, sub, right)` list row, `pbox(title, inner, note)` titled box, `sbox` collapsible group (Money still uses it), `pcard(o)` hero page card, `esc()` HTML escape, `alertx()` toast.
