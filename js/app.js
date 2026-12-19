@@ -3585,45 +3585,6 @@ export function startApp() {
     return LGT === id ? '<div class="lgbody">' + inner + "</div>" : "";
   }
 
-  function focusBox() {
-    var t = TM,
-      k = iso(new Date()),
-      e = telapsed(t),
-      tx = t.x || topics()[0],
-      pct = Math.min(
-        100,
-        Math.round(((fsum(D(k)) + e / 6e4) / fgoal(k)) * 100),
-      );
-    return box(
-      "Focus timer",
-      '<div class="pad"><select id="ftop" data-c="ftopic" aria-label="Topic" style="width:100%">' +
-        topics()
-          .concat(["Other study"])
-          .map(function (o) {
-            return (
-              "<option" +
-              (o === tx ? " selected" : "") +
-              ">" +
-              esc(o) +
-              "</option>"
-            );
-          })
-          .join("") +
-        '</select><div class="tnum" id="ftime" style="font-size:44px;text-align:center">' +
-        mmss(e) +
-        '</div><div class="bar"><i id="fbar" style="width:' +
-        pct +
-        '%"></i></div><p class="note" id="fnz" style="margin:8px 0 0"></p></div><div class="ctl"><button class="btn" data-a="' +
-        (t.on ? "fpause" : "fstart") +
-        '">' +
-        (t.on ? "Pause" : e > 0 ? "Resume" : "Start") +
-        "</button>" +
-        (e > 0
-          ? '<button class="btn alt" data-a="ffinish">Save</button><button class="btn alt" data-a="freset">Reset</button>'
-          : "") +
-        "</div>",
-    );
-  }
   var LRT = "week";
   function lrnNav() {
     var w = appState.state.learn.w,
@@ -5153,7 +5114,6 @@ export function startApp() {
     fdSec: { get: () => fdSec },
     fgoal: { get: () => fgoal },
     fmt: { get: () => fmt },
-    focusBox: { get: () => focusBox },
     fsum: { get: () => fsum },
     gapDays: { get: () => gapDays },
     gday: { get: () => gday },
@@ -5835,6 +5795,7 @@ export function startApp() {
     pushH: { get: () => pushH },
     refreshExt: { get: () => refreshExt },
     edDef: { get: () => edDef },
+    edName: { get: () => edName },
     cxOf: { get: () => cxOf },
     render: { get: () => render },
     reportMd: { get: () => reportMd },
@@ -5913,37 +5874,8 @@ export function startApp() {
     } else if (tab === "now" && !typing()) render();
   }
   setInterval(function () {
-    var a = document.getElementById("ftime"),
-      g = document.getElementById("gtime"),
-      t = TM;
-    if (a) {
-      var e = telapsed(t);
-      a.textContent = mmss(e);
-      var b = document.getElementById("fbar");
-      if (b)
-        b.style.width =
-          Math.min(
-            100,
-            Math.round(
-              ((fsum(D(iso(new Date()))) + e / 6e4) / fgoal(iso(new Date()))) *
-                100,
-            ),
-          ) + "%";
-    }
+    var g = document.getElementById("gtime");
     if (g) g.textContent = mmss(telapsed(appState.state.gt));
-    if (t.on && telapsed(t) >= 45 * 6e4 && NZ !== t.t0) {
-      NZ = t.t0;
-      snd("w");
-      if (appState.state.set.nt.on && appState.state.set.nt.focus)
-        alertx(
-          "Stand up",
-          "45 minutes of focus. Stretch your neck and back for 5 minutes.",
-          null,
-          null,
-        );
-      var n = document.getElementById("fnz");
-      if (n) n.textContent = "45 min. Stand up and stretch.";
-    }
   }, 1000);
   setInterval(tick, 30000);
   setInterval(ntick, 15000);

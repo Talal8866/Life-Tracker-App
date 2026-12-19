@@ -1,14 +1,30 @@
 export function createActionHandlers(ctx) {
-  var moneyUndo = null; /* last deleted money entry, for Undo */
-  var planUndo = null; /* last deleted timeline item, for Undo */
-  var learnUndo = null; /* learning plans before the last delete, for Undo */
+  var undoStore = {}; /* restore closures for Undo toasts, never synced */
+  var undoSeq = 0;
+  function offerUndo(title, body, label, restore) {
+    var id = String(++undoSeq);
+    undoStore[id] = restore;
+    delete undoStore[String(undoSeq - 6)];
+    ctx.alertx(title, body || "", { a: "undox", i: id, l: label || "Undo" }, null, true);
+  }
+  function planFind(k, match) {
+    /* state objects are replaced on render, so undo looks items up again */
+    var pl = ctx.E(k).plan;
+    for (var j = pl.length - 1; j >= 0; j--) if (match(pl[j])) return j;
+    return -1;
+  }
   function closeToast(el) {
     var t = el && el.closest ? el.closest(".toast") : null;
     if (t) t.remove();
   }
   function offerLearnUndo(before, title, name) {
-    learnUndo = before;
-    ctx.alertx(title, name || "", { a: "undol", i: "0", l: "Undo" }, null, true);
+    offerUndo(title, name, "Undo", function () {
+      var o = JSON.parse(before),
+        L = ctx.S.learn;
+      L.plans = o.plans;
+      L.activePlanId = o.activePlanId;
+      L.w = o.w;
+    });
   }
   function learnSnap() {
     var L = ctx.S.learn;
@@ -161,6 +177,9 @@ export function createActionHandlers(ctx) {
     },
     hide: function (i) {
       ctx.S.hide[i] = 1;
+      offerUndo("Removed from Log", ctx.edName(i), "Restore", function () {
+        delete ctx.S.hide[i];
+      });
     },
     unhide: function (i) {
       delete ctx.S.hide[i];
@@ -316,42 +335,15 @@ export function createActionHandlers(ctx) {
         d.plan[+i.slice(1)].d = 1;
       }
     },
-    fstart: function () {
-      var t = ctx.TM;
-      if (!t.on) {
-        if (!t.x) t.x = ctx.topics()[0];
-        t.on = 1;
-        t.t0 = Date.now();
-      }
-    },
-    fpause: function () {
-      var t = ctx.TM;
-      if (t.on) {
-        t.acc += Date.now() - t.t0;
-        t.on = 0;
-      }
-    },
-    ffinish: function () {
-      var t = ctx.TM,
-        m = Math.round(ctx.telapsed(t) / 6e4);
-      if (m >= 1) {
-        var n = new Date(Date.now() + 108e5);
-        ctx
-          .E(ctx.iso(new Date()))
-          .fs.push({
-            t: ctx.z(n.getUTCHours()) + ":" + ctx.z(n.getUTCMinutes()),
-            m: m,
-            x: t.x || "Focus",
-            w: ctx.S.learn.w,
-            lp: ctx.S.learn.activePlanId,
-          });
-        ctx.SND = "w";
-      }
-      ctx.TM = { on: 0, t0: 0, acc: 0, x: t.x };
-      ctx.NZ = 0;
-    },
     delfs: function (i) {
-      ctx.E(ctx.vd()).fs.splice(+i, 1);
+      var dk = ctx.vd(),
+        fs = ctx.E(dk).fs,
+        f = fs.splice(+i, 1)[0];
+      if (!f) return false;
+      offerUndo("Focus session deleted", f.m + " min" + (f.x ? " · " + f.x : ""), "Undo", function () {
+        var q = ctx.E(dk).fs;
+        q.splice(Math.min(+i, q.length), 0, f);
+      });
     },
     addfs: function () {
       var m = +ctx.val("fsm");
@@ -414,9 +406,18 @@ export function createActionHandlers(ctx) {
       d.pd = d.pd || {};
       d.pd[i] = d.pd[i] ? 0 : 1;
     },
-    pnx: function (i) {
-      ctx.S.pins = (ctx.S.pins || []).filter(function (q) {
-        return String(q.id) !== String(i);
+    pnx: function (i, k, el) {
+      closeToast(el);
+      var pins = ctx.S.pins || [],
+        at = -1;
+      pins.forEach(function (q, j) {
+        if (String(q.id) === String(i)) at = j;
+      });
+      if (at < 0) return false;
+      var pin = pins.splice(at, 1)[0];
+      offerUndo("Unpinned", pin.x || "", "Pin again", function () {
+        ctx.S.pins = ctx.S.pins || [];
+        ctx.S.pins.splice(Math.min(at, ctx.S.pins.length), 0, pin);
       });
     },
     delpl: function (i) {
@@ -425,16 +426,17 @@ export function createActionHandlers(ctx) {
         it = pl[+i];
       if (!it) return false;
       pl.splice(+i, 1);
-      planUndo = { k: k, i: +i, it: it };
-      ctx.alertx("Removed from timeline", it.x || "", { a: "undopl", i: "0", l: "Undo" }, null, true);
+      offerUndo("Removed from timeline", it.x || "", "Undo", function () {
+        var q = ctx.E(k).plan;
+        q.splice(Math.min(+i, q.length), 0, it);
+      });
     },
-    undopl: function (i, k, el) {
+    undox: function (i, k, el) {
       closeToast(el);
-      var u = planUndo;
-      planUndo = null;
-      if (!u) return false;
-      var pl = ctx.E(u.k).plan;
-      pl.splice(Math.min(u.i, pl.length), 0, u.it);
+      var f = undoStore[i];
+      delete undoStore[i];
+      if (!f) return false;
+      f();
     },
     sg: function (i) {
       var s = ctx.SG[+i];
@@ -469,6 +471,11 @@ export function createActionHandlers(ctx) {
       var k = ctx.iso(new Date());
       (ctx.S.dis[k] = ctx.S.dis[k] || []).push(s.key);
       ctx.adpAct("dx", s.key, k);
+      offerUndo("Suggestion hidden", s.x || "", "Show again", function () {
+        var q = ctx.S.dis[k] || [],
+          at = q.lastIndexOf(s.key);
+        if (at >= 0) q.splice(at, 1);
+      });
     },
     sgr: function () {
       ctx.S.dis[ctx.iso(new Date())] = [];
@@ -508,9 +515,16 @@ export function createActionHandlers(ctx) {
       if (t) t.p = t.p ? 0 : 1;
     },
     wtdel: function (i) {
-      var q = ctx.WT();
-      q.t = q.t.filter(function (x) {
-        return x.id !== +i;
+      var q = ctx.WT(),
+        at = -1;
+      q.t.forEach(function (x, j) {
+        if (x.id === +i) at = j;
+      });
+      if (at < 0) return false;
+      var t = q.t.splice(at, 1)[0];
+      offerUndo("Work task deleted", t.x || t.t || "", "Undo", function () {
+        var w = ctx.WT();
+        w.t.splice(Math.min(at, w.t.length), 0, t);
       });
     },
     wkgo: function (i) {
@@ -534,32 +548,75 @@ export function createActionHandlers(ctx) {
         };
       dd.plan.push(it);
       ctx.lgApply(it, dd);
+      var dk = ctx.iso(new Date());
+      offerUndo("Marked done", o.x || "", "Undo", function () {
+        var live = ctx.E(dk),
+          at = planFind(dk, function (q) {
+            return q.d === 1 && q.x === it.x && q.f === it.f && q.t === it.t;
+          });
+        if (at >= 0) {
+          ctx.lgUndo(live.plan[at], live);
+          live.plan.splice(at, 1);
+        }
+        ctx.S.od.splice(Math.min(+i, ctx.S.od.length), 0, o);
+      });
     },
     otd: function (i) {
       var o = (ctx.S.od || [])[+i];
       if (!o) return false;
       ctx.S.od.splice(+i, 1);
-      ctx
-        .E(ctx.iso(new Date()))
-        .plan.push({ t: ctx.odT(0), x: o.x, d: 0, f: o.k });
+      var mv = { t: ctx.odT(0), x: o.x, d: 0, f: o.k },
+        mk = ctx.iso(new Date());
+      ctx.E(mk).plan.push(mv);
+      offerUndo("Moved to today", o.x || "", "Back to overdue", function () {
+        var at = planFind(mk, function (q) {
+          return q.x === mv.x && q.f === mv.f && q.t === mv.t && !q.d;
+        });
+        if (at >= 0) ctx.E(mk).plan.splice(at, 1);
+        ctx.S.od.splice(Math.min(+i, ctx.S.od.length), 0, o);
+      });
     },
     otda: function () {
-      var d = ctx.E(ctx.iso(new Date()));
-      (ctx.S.od || []).forEach(function (o, j) {
-        d.plan.push({ t: ctx.odT(j), x: o.x, d: 0, f: o.k });
+      var ak = ctx.iso(new Date()),
+        d = ctx.E(ak),
+        old = (ctx.S.od || []).slice(),
+        added = [];
+      if (!old.length) return false;
+      old.forEach(function (o, j) {
+        var it = { t: ctx.odT(j), x: o.x, d: 0, f: o.k };
+        added.push(it);
+        d.plan.push(it);
       });
       ctx.S.od = [];
+      offerUndo(old.length + (old.length === 1 ? " item" : " items") + " moved to today", "", "Back to overdue", function () {
+        added.forEach(function (it) {
+          var at = planFind(ak, function (q) {
+            return q.x === it.x && q.f === it.f && q.t === it.t && !q.d;
+          });
+          if (at >= 0) ctx.E(ak).plan.splice(at, 1);
+        });
+        ctx.S.od = old.concat(ctx.S.od || []);
+      });
     },
     odx: function (i) {
       if (!(ctx.S.od || [])[+i]) return false;
-      ctx.S.od.splice(+i, 1);
+      var gone = ctx.S.od.splice(+i, 1)[0];
+      offerUndo("Dismissed", gone.x || "", "Undo", function () {
+        ctx.S.od.splice(Math.min(+i, ctx.S.od.length), 0, gone);
+      });
     },
     upt: function () {
       ctx.UP_OPEN = !ctx.UP_OPEN;
     },
     upx: function (i) {
       if (!(ctx.S.up || [])[+i]) return false;
-      ctx.S.up.splice(+i, 1);
+      var up = ctx.S.up.splice(+i, 1)[0];
+      offerUndo("Upcoming item removed", up.x || "", "Undo", function () {
+        ctx.S.up.splice(Math.min(+i, ctx.S.up.length), 0, up);
+        ctx.S.up.sort(function (a, b) {
+          return a.k + a.t < b.k + b.t ? -1 : a.k + a.t > b.k + b.t ? 1 : 0;
+        });
+      });
     },
     wkt: function () {
       ctx.WK_OPEN = !ctx.WK_OPEN;
@@ -582,6 +639,28 @@ export function createActionHandlers(ctx) {
       if (!p) return false;
       p.d = 0;
       ctx.lgUndo(p, d);
+      var snap = JSON.parse(JSON.stringify(p)),
+        past = k < ctx.iso(new Date());
+      offerUndo(past ? "Back in Overdue" : "Moved back to timeline", p.x || "", "Mark done again", function () {
+        var ld = ctx.E(k),
+          q = ld.plan[+i] && ld.plan[+i].x === snap.x ? ld.plan[+i] : null;
+        if (!q) {
+          var at = planFind(k, function (z) {
+            return z.x === snap.x && z.t === snap.t;
+          });
+          q = at >= 0 ? ld.plan[at] : null;
+        }
+        if (!q) {
+          /* carried to Overdue on render: take it out of there and put it back */
+          ctx.S.od = (ctx.S.od || []).filter(function (o) {
+            return !(o.x === snap.x && o.t === snap.t && o.k === (snap.f || k));
+          });
+          q = snap;
+          ld.plan.splice(Math.min(+i, ld.plan.length), 0, q);
+        }
+        q.d = 1;
+        ctx.lgApply(q, ld);
+      });
     },
     lgtab: function (i) {
       ctx.LGT = ctx.LGT === i ? null : i;
@@ -735,10 +814,6 @@ export function createActionHandlers(ctx) {
       ctx.dl("timeline-" + ctx.iso(new Date()) + ".ics", ctx.icsToday());
       return false;
     },
-    freset: function () {
-      ctx.TM = { on: 0, t0: 0, acc: 0, x: ctx.TM.x };
-      ctx.NZ = 0;
-    },
     addpl: function () {
       var tx = ctx.val("plx");
       if (!tx) return false;
@@ -748,7 +823,11 @@ export function createActionHandlers(ctx) {
       ctx.S.tasks[+i].d = ctx.S.tasks[+i].d ? 0 : 1;
     },
     deltk: function (i) {
-      ctx.S.tasks.splice(+i, 1);
+      var t = ctx.S.tasks.splice(+i, 1)[0];
+      if (!t) return false;
+      offerUndo("Task deleted", t.x || "", "Undo", function () {
+        ctx.S.tasks.splice(Math.min(+i, ctx.S.tasks.length), 0, t);
+      });
     },
     addtk: function () {
       var tx = ctx.val("tkx");
@@ -860,17 +939,6 @@ export function createActionHandlers(ctx) {
       ctx.LPWEDIT = "";
       offerLearnUndo(before, "Plan deleted", p.title);
     },
-    undol: function (i, k, el) {
-      closeToast(el);
-      var b = learnUndo;
-      learnUndo = null;
-      if (!b) return false;
-      var o = JSON.parse(b),
-        L = ctx.S.learn;
-      L.plans = o.plans;
-      L.activePlanId = o.activePlanId;
-      L.w = o.w;
-    },
     lrtab: function (i) {
       ctx.LRT = i;
     },
@@ -881,18 +949,6 @@ export function createActionHandlers(ctx) {
     },
     lfocus: function () {
       ctx.TM.x = ctx.topics()[0];
-      setTimeout(function () {
-        var e = document.getElementById("ftime");
-        if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
-      }, 80);
-    },
-    lstart: function (i) {
-      var t = ctx.TM, list = ctx.topics();
-      if (!t.on && !t.acc && list[+i]) t.x = list[+i];
-      if (!t.on) {
-        t.on = 1;
-        t.t0 = Date.now();
-      }
       setTimeout(function () {
         var e = document.getElementById("ftime");
         if (e) e.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -975,22 +1031,10 @@ export function createActionHandlers(ctx) {
         e = log[+i];
       if (!e) return false;
       log.splice(+i, 1);
-      moneyUndo = { e: e, i: +i };
-      ctx.alertx(
-        "Entry deleted",
-        (e.n || e.c || "Entry") + " · " + e.a,
-        { a: "undom", i: "0", l: "Undo" },
-        null,
-        true,
-      );
-    },
-    undom: function (i, k, el) {
-      closeToast(el);
-      var u = moneyUndo;
-      moneyUndo = null;
-      if (!u) return false;
-      var log = ctx.S.money.log;
-      log.splice(Math.min(u.i, log.length), 0, u.e);
+      offerUndo("Entry deleted", (e.n || e.c || "Entry") + " · " + e.a, "Undo", function () {
+        var q = ctx.S.money.log;
+        q.splice(Math.min(+i, q.length), 0, e);
+      });
     },
     setm: function () {
       var m = ctx.S.money;
