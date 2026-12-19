@@ -1,5 +1,19 @@
 export function createActionHandlers(ctx) {
   var moneyUndo = null; /* last deleted money entry, for Undo */
+  var planUndo = null; /* last deleted timeline item, for Undo */
+  var learnUndo = null; /* learning plans before the last delete, for Undo */
+  function closeToast(el) {
+    var t = el && el.closest ? el.closest(".toast") : null;
+    if (t) t.remove();
+  }
+  function offerLearnUndo(before, title, name) {
+    learnUndo = before;
+    ctx.alertx(title, name || "", { a: "undol", i: "0", l: "Undo" }, null, true);
+  }
+  function learnSnap() {
+    var L = ctx.S.learn;
+    return JSON.stringify({ plans: L.plans, activePlanId: L.activePlanId, w: L.w });
+  }
   function savePlanFields() {
     var p = ctx.currentPlan(), title = ctx.val("lp-title");
     if (!p || !title) {
@@ -406,7 +420,21 @@ export function createActionHandlers(ctx) {
       });
     },
     delpl: function (i) {
-      ctx.E(ctx.iso(new Date())).plan.splice(+i, 1);
+      var k = ctx.iso(new Date()),
+        pl = ctx.E(k).plan,
+        it = pl[+i];
+      if (!it) return false;
+      pl.splice(+i, 1);
+      planUndo = { k: k, i: +i, it: it };
+      ctx.alertx("Removed from timeline", it.x || "", { a: "undopl", i: "0", l: "Undo" }, null, true);
+    },
+    undopl: function (i, k, el) {
+      closeToast(el);
+      var u = planUndo;
+      planUndo = null;
+      if (!u) return false;
+      var pl = ctx.E(u.k).plan;
+      pl.splice(Math.min(u.i, pl.length), 0, u.it);
     },
     sg: function (i) {
       var s = ctx.SG[+i];
@@ -432,6 +460,8 @@ export function createActionHandlers(ctx) {
       )
         id++;
       ctx.S.pins.push({ id: id, t: s.t, x: s.x, sk: s.key });
+      if (typeof id === "number")
+        ctx.alertx("Pinned every day", s.x || "", { a: "pnx", i: String(id), l: "Unpin" }, null, true);
     },
     sgx: function (i) {
       var s = ctx.SG[+i];
@@ -766,7 +796,8 @@ export function createActionHandlers(ctx) {
     },
     lpphasedel: function (i) {
       var p = ctx.currentPlan(), phase = p && p.phases[+i];
-      if (!phase || !window.confirm("Delete this phase and its weeks?")) return false;
+      if (!phase) return false;
+      var before = learnSnap();
       var firstWeek = p.phases.slice(0, +i).reduce(function (n, item) { return n + item.weeks.length; }, 0),
         removed = phase.weeks.length;
       p.phases.splice(+i, 1);
@@ -774,6 +805,7 @@ export function createActionHandlers(ctx) {
       if (ctx.S.learn.w >= firstWeek) ctx.S.learn.w = Math.max(firstWeek, ctx.S.learn.w - removed);
       ctx.S.learn.w = Math.min(ctx.S.learn.w, Math.max(0, ctx.planWeeks().length - 1));
       p.currentWeek = ctx.S.learn.w;
+      offerLearnUndo(before, "Phase deleted", phase.title);
     },
     lpaddweek: function (i) {
       var p = ctx.currentPlan(), phase = p && p.phases[+i];
@@ -808,22 +840,36 @@ export function createActionHandlers(ctx) {
       var part = String(i).split(":"), p = ctx.currentPlan(),
         phase = p && p.phases[+part[0]],
         flatIndex = p ? p.phases.slice(0, +part[0]).reduce(function (n, item) { return n + item.weeks.length; }, 0) + +part[1] : -1;
-      if (!phase || !phase.weeks[+part[1]] || !window.confirm("Delete this week and its progress?")) return false;
+      if (!phase || !phase.weeks[+part[1]]) return false;
+      var before = learnSnap(), gone = phase.weeks[+part[1]];
       phase.weeks.splice(+part[1], 1);
       ctx.LPWEDIT = "";
       if (flatIndex < ctx.S.learn.w) ctx.S.learn.w--;
       ctx.S.learn.w = Math.min(ctx.S.learn.w, Math.max(0, ctx.planWeeks().length - 1));
       p.currentWeek = ctx.S.learn.w;
-      p.currentWeek = ctx.S.learn.w;
+      offerLearnUndo(before, "Week deleted", gone.title);
     },
     lpdelete: function () {
       var L = ctx.S.learn, p = ctx.currentPlan();
-      if (!p || L.plans.length < 2 || !window.confirm("Delete this learning plan and its progress?")) return false;
+      if (!p || L.plans.length < 2) return false;
+      var before = learnSnap();
       L.plans = L.plans.filter(function (plan) { return plan.id !== p.id; });
       L.activePlanId = L.plans[0].id;
       L.w = 0;
       ctx.LPMODE = "";
       ctx.LPWEDIT = "";
+      offerLearnUndo(before, "Plan deleted", p.title);
+    },
+    undol: function (i, k, el) {
+      closeToast(el);
+      var b = learnUndo;
+      learnUndo = null;
+      if (!b) return false;
+      var o = JSON.parse(b),
+        L = ctx.S.learn;
+      L.plans = o.plans;
+      L.activePlanId = o.activePlanId;
+      L.w = o.w;
     },
     lrtab: function (i) {
       ctx.LRT = i;
@@ -934,9 +980,12 @@ export function createActionHandlers(ctx) {
         "Entry deleted",
         (e.n || e.c || "Entry") + " · " + e.a,
         { a: "undom", i: "0", l: "Undo" },
+        null,
+        true,
       );
     },
-    undom: function () {
+    undom: function (i, k, el) {
+      closeToast(el);
       var u = moneyUndo;
       moneyUndo = null;
       if (!u) return false;

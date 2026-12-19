@@ -82,10 +82,12 @@ export function vWeek(ctx) {
       ctx.pcard({
         nav: ctx.wkNav(ws, cw, chip, saved && ws < cw),
         k: "This week",
-        t: "Nothing logged",
-        s: "Nothing was logged this week.",
+        t: ws === cw ? "Nothing logged yet" : "No days logged",
+        s: ws === cw ? "Log a day and your week builds here." : "Nothing was logged this week.",
       }) +
-      '<div class="add"><button class="btn alt" data-a="wview" data-i="reports">All reports</button></div>'
+      '<div class="add">' +
+      (ws === cw ? '<button class="btn" data-a="tab" data-i="log">Open today’s log</button>' : "") +
+      '<button class="btn alt" data-a="wview" data-i="reports">All reports</button></div>'
     );
   var pe = pv.has ? pv : null,
     R = r.rec || ctx.weekRec(ws),
