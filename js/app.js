@@ -275,13 +275,39 @@ export function startApp() {
 
   /* ---------- storage and live sync ---------- */
   var SYNC = "Saved on this device only",
-    PENDING = false;
+    PENDING = false,
+    SYNCBAD = false,
+    SYNCMAN = false;
   function stat(t) {
     SYNC = t;
     var e = document.getElementById("syncs");
     if (e) e.textContent = t;
     var h = document.getElementById("hsync");
     if (h) h.textContent = t === "Synced across your devices" || t === "Saved on this device only" ? "" : t;
+    syncToast(t);
+  }
+  /* one toast per sync failure episode, one when it recovers, one result after a manual Sync now */
+  function syncToast(t) {
+    if (/^Sync (paused|was refused)/.test(t)) {
+      if (!SYNCBAD || SYNCMAN)
+        notify(
+          "err",
+          /refused/.test(t) ? "Sync refused" : "Sync paused",
+          /refused/.test(t) ? "Saved on this device. Try signing in again." : "Saved on this device. Check your connection or VPN.",
+          { a: "acsync", i: 0, l: "Retry" },
+          "sync",
+        );
+      SYNCBAD = true;
+      SYNCMAN = false;
+    } else if (t === "Synced across your devices") {
+      if (SYNCBAD) notify("ok", "Back in sync", "", null, "sync");
+      else if (SYNCMAN) notify("ok", "Synced", "", null, "sync");
+      SYNCBAD = false;
+      SYNCMAN = false;
+    } else if (t === "Saved on this device only") {
+      SYNCBAD = false;
+      SYNCMAN = false;
+    }
   }
   function lsave() {
     persistence.saveState(appState.state);
@@ -349,6 +375,7 @@ export function startApp() {
     return firebaseSync.push();
   }
   function syncNow() {
+    SYNCMAN = true;
     return firebaseSync.syncNow();
   }
 
@@ -372,7 +399,15 @@ export function startApp() {
     stat("Saved on this device only");
     acNav();
     render();
-    if (msg) alertx(msg, "", null);
+    if (msg)
+      notify(
+        "err",
+        "Session expired",
+        "Sign in again to keep syncing.",
+        { a: "agin", i: 0, l: "Sign in" },
+        "auth",
+      );
+    else notify("ok", "Signed out", "Your data stays on this device.", null, "auth");
   }
   function acMsg(t) {
     var e = document.getElementById("acmsg");
@@ -456,6 +491,7 @@ export function startApp() {
           agMark();
           agClose();
           render();
+          notify("ok", isNew ? "Account created" : "Signed in", acName(), null, "auth");
         },
         function (e) {
           agFree(isNew);
@@ -5296,11 +5332,21 @@ export function startApp() {
     persistence.writeJson("tracker-notified", NTF);
     return true;
   }
-  function alertx(title, body, act, kind, quiet) {
+  function alertx(title, body, act, kind, quiet, opt) {
     var box = document.getElementById("toasts");
     if (!box) return;
+    opt = opt || {};
+    if (opt.key) {
+      var old = box.querySelectorAll(".toast");
+      for (var q = 0; q < old.length; q++)
+        if (old[q].getAttribute("data-key") === opt.key) old[q].remove();
+    }
+    var all = box.querySelectorAll(".toast");
+    for (var z = 0; z < all.length - 3; z++) all[z].remove();
     var el = document.createElement("div");
-    el.className = "toast";
+    el.className = "toast" + (opt.tone ? " t-" + opt.tone : "");
+    if (opt.key) el.setAttribute("data-key", opt.key);
+    if (opt.tone === "err") el.setAttribute("role", "alert");
     el.innerHTML =
       '<div style="flex:1"><b>' +
       esc(title) +
@@ -5320,12 +5366,17 @@ export function startApp() {
     box.appendChild(el);
     setTimeout(function () {
       if (el.parentNode) el.remove();
-    }, quiet ? 8000 : 20000);
+    }, opt.ms || (quiet ? 8000 : 20000));
     if (kind) snd(kind);
     try {
       if (!quiet && window.Notification && Notification.permission === "granted")
         new Notification(title, { body: body || "" });
     } catch (e) {}
+  }
+  /* App feedback toast: silent, no system notification. tone: ok | err | info. key replaces an older toast with the same key. */
+  function notify(tone, title, body, act, key) {
+    var ms = tone === "ok" ? 4000 : tone === "err" ? (act ? 12000 : 8000) : 6000;
+    alertx(title, body || "", act || null, null, true, { tone: tone, ms: ms, key: key || "" });
   }
   function ntick() {
     var nt = appState.state.set.nt;
@@ -5476,6 +5527,7 @@ export function startApp() {
     d.rc = (d.rc || 0) + 1;
   }
   function dl(name, data) {
+    var ok = false;
     try {
       var b = new Blob([data], { type: "application/octet-stream" }),
         u = URL.createObjectURL(b),
@@ -5488,7 +5540,11 @@ export function startApp() {
         document.body.removeChild(a);
         URL.revokeObjectURL(u);
       }, 1500);
+      ok = true;
     } catch (e) {}
+    if (ok) notify("ok", "File downloaded", name, null, "dl");
+    else notify("err", "Download failed", name, null, "dl");
+    return ok;
   }
   const actionContext = createAppContext({
     ADK: {
@@ -5757,6 +5813,7 @@ export function startApp() {
     agPw: { get: () => agPw },
     agSkip: { get: () => agSkip },
     alertx: { get: () => alertx },
+    notify: { get: () => notify },
     ansRc: { get: () => ansRc },
     applyTheme: { get: () => applyTheme },
     armed: {

@@ -33,7 +33,7 @@ export function createActionHandlers(ctx) {
   function savePlanFields() {
     var p = ctx.currentPlan(), title = ctx.val("lp-title");
     if (!p || !title) {
-      ctx.alertx("Enter a plan title", "", null);
+      ctx.notify("err", "Enter a plan title", "", null, "form");
       return false;
     }
     p.title = title.slice(0, 80);
@@ -208,7 +208,7 @@ export function createActionHandlers(ctx) {
         on = !!(ck && ck.checked),
         v;
       if (!nm) {
-        ctx.alertx("Enter a name", "", null);
+        ctx.notify("err", "Enter a name", "", null, "form");
         return false;
       }
       if (c) {
@@ -222,7 +222,7 @@ export function createActionHandlers(ctx) {
         if (ctx.TK[i]) {
           v = parseFloat(ctx.val("iet"));
           if (isNaN(v) || v < 0 || (ctx.TREQ[i] && v <= 0)) {
-            ctx.alertx("Enter a valid target", "", null);
+            ctx.notify("err", "Enter a valid target", "", null, "form");
             return false;
           }
           ctx.S.set[ctx.TK[i]] = v;
@@ -988,7 +988,7 @@ export function createActionHandlers(ctx) {
     settgt: function () {
       var v = parseFloat(ctx.val("mtar"));
       if (isNaN(v) || v < 0) {
-        ctx.alertx("Enter the save target", "", null);
+        ctx.notify("err", "Enter the save target", "", null, "form");
         return false;
       }
       ctx.S.money.tgm[ctx.MM] = Math.round(v * 100) / 100;
@@ -996,7 +996,7 @@ export function createActionHandlers(ctx) {
     setbal: function () {
       var v = parseFloat(ctx.val("mbal"));
       if (isNaN(v) || v < 0) {
-        ctx.alertx("Enter your savings amount", "", null);
+        ctx.notify("err", "Enter your savings amount", "", null, "form");
         return false;
       }
       ctx.S.money.anc = { a: Math.round(v * 100) / 100, at: Date.now() };
@@ -1004,7 +1004,7 @@ export function createActionHandlers(ctx) {
     addm: function () {
       var a = parseFloat(ctx.val("mamt"));
       if (!(a > 0)) {
-        ctx.alertx("Enter an amount", "", null);
+        ctx.notify("err", "Enter an amount", "", null, "form");
         return false;
       }
       var d = ctx.val("mdate") || ctx.defD();

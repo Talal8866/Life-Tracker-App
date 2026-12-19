@@ -31,10 +31,12 @@ export function createChangeHandlers(ctx) {
         x = Math.max(0, parseFloat(v) || 0),
         L = ctx.LIM[k];
       if (L && x > L) {
-        ctx.alertx(
+        ctx.notify(
+          "err",
           (ctx.IDL[k] || k) + ": max " + L,
           "Enter a realistic value.",
           null,
+          "form",
         );
         return;
       }
