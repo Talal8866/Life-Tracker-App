@@ -86,6 +86,9 @@ export function createTrackerModel({
     return "Quran " + p.join(", ");
   }
   function bedT(k) {
+    var s = getState().set;
+    if (s.bkw && wkOn(k)) return mins(s.bkw);
+    if (s.bku && !wkOn(k)) return mins(s.bku);
     return (
       (((target(k) - Math.round(getState().set.sleep * 60)) % 1440) + 1440) %
       1440

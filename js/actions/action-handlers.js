@@ -198,6 +198,10 @@ export function createActionHandlers(ctx) {
           ctx.S.set.wku = ctx.val("iet");
           ctx.S.set.wkw = ctx.val("iet2");
         }
+        if (i === "bed") {
+          ctx.S.set.bku = ctx.val("iet");
+          ctx.S.set.bkw = ctx.val("iet2");
+        }
         if (i === "q") ctx.S.set.qp = Math.max(0, parseInt(ctx.val("ieq"), 10) || 0);
         ctx.S.lbl = ctx.S.lbl || {};
         if (nm !== ctx.edDef(i)) ctx.S.lbl[i] = nm;
@@ -1006,6 +1010,8 @@ export function createActionHandlers(ctx) {
         pn: fe("spn", "pn", 0, 1, 1),
         wku: g("swk", o0.wku),
         wkw: g("swkw", o0.wkw),
+        bku: o0.bku,
+        bkw: o0.bkw,
         rest: q("srs") ? +q("srs").value : o0.rest,
         snd: gc("snd", o0.snd),
         mods: o0.mods,
