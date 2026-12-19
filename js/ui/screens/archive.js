@@ -12,18 +12,18 @@ export function vArchive(ctx) {
     h =
       ctx.pcard({
         k: "Archive",
-        t: W.length + L.length + " tasks completed",
-        st: [
+        t: W.length + L.length ? W.length + L.length + (W.length + L.length === 1 ? " task completed" : " tasks completed") : "Nothing completed yet",
+        st: W.length + L.length ? [
           [W.length, "Work"],
           [L.length, "Timeline"],
           [n7, "Last 7 days"],
-        ],
+        ] : null,
       }) + ctx.archTabs(W.length, L.length);
   if (ctx.ARCT === "work") return h + ctx.archWork(W);
   if (!L.length)
     return (
       h +
-      '<p class="note">Nothing yet. Tasks you add to the timeline and finish will collect here. Suggestions are not counted.</p>'
+      '<p class="note">Finish a task you added to the timeline and it lands here.</p>'
     );
   var sh = ctx.ARC_ALL ? L : L.slice(0, 40),
     cur = "";

@@ -5336,7 +5336,7 @@ export function startApp() {
     persistence.writeJson("tracker-notified", NTF);
     return true;
   }
-  function alertx(title, body, act, kind) {
+  function alertx(title, body, act, kind, quiet) {
     var box = document.getElementById("toasts");
     if (!box) return;
     var el = document.createElement("div");
@@ -5360,10 +5360,10 @@ export function startApp() {
     box.appendChild(el);
     setTimeout(function () {
       if (el.parentNode) el.remove();
-    }, 20000);
+    }, quiet ? 8000 : 20000);
     if (kind) snd(kind);
     try {
-      if (window.Notification && Notification.permission === "granted")
+      if (!quiet && window.Notification && Notification.permission === "granted")
         new Notification(title, { body: body || "" });
     } catch (e) {}
   }
