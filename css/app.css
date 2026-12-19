@@ -6210,3 +6210,16 @@ select,
 /* Star motif: page cards drop it (it sat on the stats row, e.g. "Recall due" on Learn).
    The Now hero star is left as is: it is faint and clipped behind the stats row. */
 .pgc::before { display: none; }
+
+/* Toast tones: a thin accent on the leading edge, same dark card in every theme */
+.toast.t-ok {
+  border-inline-start: 4px solid color-mix(in srgb, var(--ok) 60%, #fff);
+}
+
+.toast.t-err {
+  border-inline-start: 4px solid color-mix(in srgb, var(--late) 55%, #fff);
+}
+
+.toast.t-info {
+  border-inline-start: 4px solid color-mix(in srgb, var(--ochre) 70%, #fff);
+}

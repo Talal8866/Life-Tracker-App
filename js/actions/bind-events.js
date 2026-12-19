@@ -85,7 +85,7 @@ export function bindActionEvents(ctx, ACT, CHG) {
           Array.isArray(o.days) ||
           !o.set
         ) {
-          alert("This file is not a Life Tracker backup. Nothing was changed.");
+          ctx.notify("err", "Not a Life Tracker backup", "Nothing was changed.", null, "restore");
           return;
         }
         var ks = Object.keys(o.days).sort(),
@@ -107,6 +107,9 @@ export function bindActionEvents(ctx, ACT, CHG) {
         ctx.S = ctx.fix(o);
         ctx.save();
         ctx.render();
+        ctx.notify("ok", "Backup restored", ks.length + " days loaded.", null, "restore");
+      }).catch(function () {
+        ctx.notify("err", "Could not read the file", "Nothing was changed.", null, "restore");
       });
       t.value = "";
       return;
