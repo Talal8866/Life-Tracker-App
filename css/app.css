@@ -4741,6 +4741,13 @@ h1 {
   padding: 0 0 6px;
 }
 
+.ie-n {
+  margin-right: auto;
+  align-self: center;
+  font-size: var(--fs-s);
+  opacity: 0.65;
+}
+
 .ie button {
   min-height: 36px;
   padding: 0 12px;

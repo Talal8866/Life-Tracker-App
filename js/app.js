@@ -2943,19 +2943,6 @@ export function startApp() {
             w.i && !w.o && k <= iso(new Date()) && !wkEnded(k) ? "Running" : "",
             "<b>" + dshort(wkMin(k)) + "</b>",
           ) +
-          (w.dn.length
-            ? row(
-                "Tasks done",
-                esc(
-                  w.dn
-                    .map(function (z) {
-                      return z.x;
-                    })
-                    .join(", "),
-                ),
-                "<b>" + w.dn.length + "</b>",
-              )
-            : "") +
           '<div class="pad"><input type="text" class="wkn" data-c="wkn" maxlength="140" placeholder="One line on the day" aria-label="Work note" value="' +
           esc(w.n) +
           '"></div>',
@@ -3368,6 +3355,13 @@ export function startApp() {
           '" aria-label="Wake target days off"></label><label class="ie-l">Wake target, work days, blank = automatic<input type="time" id="iet2" value="' +
           esc(appState.state.set.wkw || "") +
           '" aria-label="Wake target work days"></label>';
+      else if (id === "bed")
+        f +=
+          '<label class="ie-l">Bedtime target, days off, blank = automatic<input type="time" id="iet" value="' +
+          esc(appState.state.set.bku || "") +
+          '" aria-label="Bedtime target days off"></label><label class="ie-l">Bedtime target, work days, blank = automatic<input type="time" id="iet2" value="' +
+          esc(appState.state.set.bkw || "") +
+          '" aria-label="Bedtime target work days"></label>';
       else if (TK[id])
         f +=
           '<label class="ie-l">Target, ' +
@@ -3401,7 +3395,9 @@ export function startApp() {
       );
     }
     return (
-      '<div class="ie"><button data-a="ied" data-i="' +
+      '<div class="ie"><span class="ie-n">' +
+      NM(id) +
+      '</span><button data-a="ied" data-i="' +
       id +
       '">Edit</button><button data-a="hide" data-i="' +
       id +
