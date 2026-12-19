@@ -90,7 +90,7 @@ export function vLearn(ctx) {
       for (var si = 0; si < 3; si++) if (!current.done[si]) { nextIndex = si; break; }
       var cards = [current.learn, current.practice, current.ship].map(function (step, index) {
         var line = ctx.row('<b>' + names[index] + '</b>', ctx.esc(step || "Add this step in Edit plan."), ctx.tgl("lt", null, index, current.done[index]));
-        return index === nextIndex ? '<div class="lp-next">' + line + '<div class="lp-go"><button class="btn" data-a="lstart" data-i="' + index + '">Start focus</button></div></div>' : line;
+        return index === nextIndex ? '<div class="lp-next">' + line + '</div>' : line;
       }).join("");
       if (current.resource && current.resource.title) {
         var href = safeUrl(current.resource.url);
@@ -99,7 +99,6 @@ export function vLearn(ctx) {
       var doneCount = current.done.filter(Boolean).length;
       body += ctx.lrnSec(doneCount === 3, Math.round(100 * doneCount / 3), "Steps", doneCount + " of 3 done", cards);
       if (doneCount === 3 && w < weeks.length - 1) body += '<div class="lp-foot"><button class="btn" data-a="lmv" data-i="1">Continue to week ' + (w + 2) + '</button></div>';
-      body += ctx.focusBox();
       body += '<div class="lp-foot"><button class="lp-link" data-a="lpweekedit" data-i="' + entry.phaseIndex + ':' + entry.weekIndex + '">Edit this week</button></div>';
     } else {
       var q = ctx.rcNext(), recallBody = '<p class="mut">Nothing due. Keep going with your current week.</p>';
