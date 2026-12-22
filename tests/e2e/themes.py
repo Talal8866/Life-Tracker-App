@@ -27,7 +27,7 @@ def seed(pg, theme, extra=None):
         pg.evaluate("s=>localStorage.setItem('tracker-v1',JSON.stringify(s))", fixture.state(theme))
         return
     pg.evaluate("""([t,x])=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');
-      s.ui=s.ui||{}; s.ui.setupDone=1; s.ui.theme=t; if(x) Object.assign(s,x);
+      s.ui=s.ui||{}; s.ui.setupDone=1; s.ui.lang='en'; s.ui.theme=t; if(x) Object.assign(s,x);
       localStorage.setItem('tracker-v1',JSON.stringify(s));}""", [theme, extra])
 
 def run(outdir, routes, extra=None):

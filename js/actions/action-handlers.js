@@ -159,6 +159,11 @@ export function createActionHandlers(ctx) {
         p.t = ctx.fmt(Math.min(1439, ctx.mins(ctx.val("sht") || p.t) + 30));
       }
     },
+    lang: function (i) {
+      ctx.S.ui = ctx.S.ui || {};
+      ctx.S.ui.lang = i;
+    },
+
     theme: function (i) {
       ctx.S.ui = ctx.S.ui || {};
       ctx.S.ui.theme = i;
