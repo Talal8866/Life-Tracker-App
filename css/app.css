@@ -6238,6 +6238,5 @@ html[dir="rtl"] .pgs{transform:translateX(102%);border-radius:var(--r-xl) 0 0 va
 html[dir="rtl"] .pgo.open .pgs{transform:none}
 html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 
-/* Title font: Reem Kufi in English, the body face in Arabic */
-:root{--ft:"Reem Kufi"}
-html[lang="ar"]{--ft:"IBM Plex Sans Arabic"}
+/* Title font, both languages */
+:root{--ft:"El Messiri"}
