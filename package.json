@@ -1,0 +1,14 @@
+{
+  "name": "life-tracker-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android shell for the Life Tracker web app (Capacitor + Health Connect). The web app itself has no build step.",
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
+    "@capgo/capacitor-health": "8.14.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}
