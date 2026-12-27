@@ -232,7 +232,50 @@ Suggestion learning|تعلّم الاقتراحات
 Week report saved|تم حفظ تقرير الأسبوع
 Track savings (optional)|تتبّع المدخرات (اختياري)
 Enter what you have in savings today|أدخل ما لديك من مدخرات اليوم
-USD left|USD متبقٍ`.split("\n").forEach(function (l) { var p = l.split("|"); D[p[0]] = p[1]; });
+USD left|USD متبقٍ
+Sync now|مزامنة الآن
+Permissions|الأذونات
+Activity|النشاط
+Heart|القلب
+Workouts|التمارين
+Quality|الجودة
+Our estimate|تقدير منّا
+Efficiency|الكفاءة
+Deep|عميق
+REM|حركة العين السريعة
+Light|خفيف
+Awake|مستيقظ
+Nap|قيلولة
+Steps|الخطوات
+Distance|المسافة
+Active calories|السعرات النشطة
+Total calories|إجمالي السعرات
+Average|المتوسط
+Range|النطاق
+Resting|الراحة
+Oxygen|الأكسجين
+Blood pressure|ضغط الدم
+Weight|الوزن
+Breathing|التنفس
+Last 7 days|آخر 7 أيام
+Day|اليوم
+Rest HR|نبض الراحة
+No data yet|لا توجد بيانات بعد
+Tap Sync now to load your data.|اضغط مزامنة الآن لتحميل بياناتك.
+Open the Android app to sync.|افتح تطبيق أندرويد للمزامنة.
+Sleep, steps, heart|النوم والخطوات والقلب
+sleep|النوم
+steps|الخطوات
+resting|الراحة
+Synced|تمت المزامنة
+Low|الأدنى
+readings|قراءات
+Walking|مشي
+Running|ركض
+Cycling|دراجة
+Strength|قوة
+Football|كرة قدم
+Workout|تمرين`.split("\n").forEach(function (l) { var p = l.split("|"); D[p[0]] = p[1]; });
 var W = {};
 "Sunday:الأحد,Monday:الاثنين,Tuesday:الثلاثاء,Wednesday:الأربعاء,Thursday:الخميس,Friday:الجمعة,Saturday:السبت,Sun:الأحد,Mon:الاثنين,Tue:الثلاثاء,Wed:الأربعاء,Thu:الخميس,Fri:الجمعة,Sat:السبت,January:كانون الثاني,February:شباط,March:آذار,April:نيسان,May:أيار,June:حزيران,July:تموز,August:آب,September:أيلول,October:تشرين الأول,November:تشرين الثاني,December:كانون الأول,Jan:كانون الثاني,Feb:شباط,Mar:آذار,Apr:نيسان,Jun:حزيران,Jul:تموز,Aug:آب,Sep:أيلول,Oct:تشرين الأول,Nov:تشرين الثاني,Dec:كانون الأول".split(",").forEach(function (x) { var p = x.split(":"); W[p[0]] = p[1]; });
 var WR = "(?:" + Object.keys(W).join("|") + ")";

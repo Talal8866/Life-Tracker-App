@@ -271,6 +271,23 @@ export function createActionHandlers(ctx) {
     akfs: function (i) {
       ctx.AKF = Math.max(18, Math.min(40, ctx.AKF + +i));
     },
+    hlday: function (i) {
+      ctx.hl.pick(String(i));
+    },
+    hlperm: function () {
+      ctx.health.settings();
+    },
+    hlsync: function () {
+      ctx.health.connect().then(function (r) {
+        if (!r.ok) {
+          ctx.notify("err", "Health Connect", r.why || "", null, "hl");
+          return;
+        }
+        return ctx.health.sync(30).then(function (s) {
+          if (!s.ok) ctx.notify("err", "Sync failed", s.why || "", null, "hl");
+        });
+      });
+    },
     akc: function (i, k, t) {
       var d = ctx.E(ctx.iso(new Date())),
         L = ctx.ADK[k],

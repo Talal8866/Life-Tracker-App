@@ -7,6 +7,7 @@ export function vMore(ctx) {
       archive: ctx.vArchive,
       money: ctx.vMoney,
       adhkar: ctx.vAdhkar,
+      health: ctx.vHealth,
       set: function () {
         return ctx.vSet();
       },

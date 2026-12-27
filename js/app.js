@@ -35,6 +35,8 @@ import { vReports as render_vReports } from "./ui/screens/reports.js";
 import { vMoney as render_vMoney } from "./ui/screens/money.js";
 import { vSet as render_vSet } from "./ui/screens/settings.js";
 import { vAdhkar as render_vAdhkar } from "./ui/screens/adhkar.js";
+import { createHealth } from "./services/health-connect.js";
+import { createHealthUi } from "./ui/screens/health.js";
 
 export function startApp() {
   const { blank, fix } = createTrackerSchema({
@@ -74,6 +76,7 @@ export function startApp() {
         : id === "money"
           ? areaOn("money")
           : id === "archive" ||
+            id === "health" ||
             id === "set" ||
             id === "now" ||
             id === "log" ||
@@ -1701,6 +1704,7 @@ export function startApp() {
   function subCard() {
     var t = iso(new Date());
     if (sub === "money") return "";
+    if (sub === "health") return hlUi.card({ pcard: pcard, iso: iso, esc: esc });
     if (sub === "adhkar") {
       var L = ADK[AKL],
         c = (D(t).ak || {})[AKL] || [],
@@ -4358,6 +4362,7 @@ export function startApp() {
     ["learn", "Learn"],
     ["archive", "Archive"],
     ["adhkar", "Adhkar"],
+    ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
   ];
@@ -4369,6 +4374,8 @@ export function startApp() {
     adhkar: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
     money:
       '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.8 0-3 .9-3 2.2 0 3 6 1.5 6 4.3 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/>',
+    health:
+      '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   };
@@ -4562,6 +4569,7 @@ export function startApp() {
         (AKL === "m" ? "Morning" : "Evening") + " · " + dn + " of " + L.length
       );
     }
+    if (id === "health") return hlUi.stat();
     if (id === "money") return moneyLeft();
     if (id === "learn") {
       var LN = 0,
@@ -4579,6 +4587,7 @@ export function startApp() {
       return (
         s[0] === "set" ||
         s[0] === "archive" ||
+        s[0] === "health" ||
         (s[0] === "learn" && areaOn("learn")) ||
         (s[0] === "adhkar" && areaOn("faith")) ||
         (s[0] === "money" && areaOn("money"))
@@ -4608,7 +4617,7 @@ export function startApp() {
   }
   var HS = [],
     SSEC = "",
-    SUBS = ["learn", "archive", "money", "adhkar", "set"],
+    SUBS = ["learn", "archive", "money", "adhkar", "health", "set"],
     TABS = ["now", "log", "week", "more"];
   function rk() {
     return tab + (tab === "more" ? "-" + sub : "");
@@ -4648,7 +4657,7 @@ export function startApp() {
       WVIEW = "week";
       return true;
     }
-    if (t === "adhkar" || t === "money" || t === "set") {
+    if (t === "adhkar" || t === "health" || t === "money" || t === "set") {
       tab = "more";
       sub = t;
       SSEC = t === "set" ? m[1] || "" : "";
@@ -4667,6 +4676,7 @@ export function startApp() {
     ["learn", "Learn"],
     ["archive", "Archive"],
     ["adhkar", "Adhkar"],
+    ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
   ];
@@ -5213,6 +5223,7 @@ export function startApp() {
     times: { get: () => times },
     upBanner: { get: () => upBanner },
     vAdhkar: { get: () => vAdhkar },
+    vHealth: { get: () => vHealth },
     vArchive: { get: () => vArchive },
     vLearn: { get: () => vLearn },
     vMoney: { get: () => vMoney },
@@ -5234,6 +5245,16 @@ export function startApp() {
     wlabel: { get: () => wlabel },
     workCard: { get: () => workCard },
   });
+  const healthSvc = createHealth({
+    getState: function () {
+      return appState.state;
+    },
+    save: save,
+    render: render,
+    iso: iso,
+  });
+  const hlUi = createHealthUi(healthSvc);
+  const vHealth = () => hlUi.view({ esc: esc });
   const vNow = (...args) => render_vNow(appContext, ...args);
   const vLog = (...args) => render_vLog(appContext, ...args);
   const vWeek = (...args) => render_vWeek(appContext, ...args);
@@ -5894,8 +5915,19 @@ export function startApp() {
     wtFind: { get: () => wtFind },
     wtToggle: { get: () => wtToggle },
     z: { get: () => z },
+    health: { get: () => healthSvc },
+    hl: { get: () => hlUi },
   });
   const ACT = createActionHandlers(actionContext);
+  /* refresh health data when the Android app opens or comes back, only after the first connect */
+  function hlAuto() {
+    var h = healthSvc.native() && appState.state.health;
+    if (h && h.last && Date.now() - h.last > 600000) healthSvc.sync();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") hlAuto();
+  });
+  setTimeout(hlAuto, 4000);
 
   const CHG = createChangeHandlers(actionContext);
   bindActionEvents(actionContext, ACT, CHG);
