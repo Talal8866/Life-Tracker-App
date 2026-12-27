@@ -85,7 +85,7 @@ h2,
 .tnum,
 .kpi b,
 .big {
-  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-family: var(--ft), system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
 
@@ -1415,7 +1415,7 @@ details.grp {
   align-items: center;
   justify-content: space-between;
   padding: 0 4px;
-  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-family: var(--ft), system-ui, sans-serif;
   font-weight: 700;
   font-size: var(--fs-l);
 }
@@ -1939,7 +1939,7 @@ button.tn,
 .pc-wb b {
   color: #fff;
   font:
-    600 var(--fs-m) "Reem Kufi",
+    600 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
 }
@@ -2120,7 +2120,7 @@ h2,
 .lhead b,
 .kpi b,
 .banner h2 {
-  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-family: var(--ft), system-ui, sans-serif;
 }
 
 .hstar {
@@ -2533,7 +2533,7 @@ h1 {
 
 .grp > summary,
 .sec-title {
-  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-family: var(--ft), system-ui, sans-serif;
 }
 
 :root[data-theme="rumman"] {
@@ -2720,7 +2720,7 @@ h1 {
 .hr-t {
   margin: 8px 0 0;
   font:
-    500 var(--fs-xl)/1.15 "Reem Kufi",
+    500 var(--fs-xl)/1.15 var(--ft),
     system-ui,
     sans-serif;
   color: #fff;
@@ -2777,7 +2777,7 @@ h1 {
   align-items: center;
   justify-content: center;
   font:
-    600 var(--fs-l)/1 "Reem Kufi",
+    600 var(--fs-l)/1 var(--ft),
     system-ui,
     sans-serif;
   color: #fff;
@@ -2827,7 +2827,7 @@ h1 {
 .hr-stats b {
   display: block;
   font:
-    600 var(--fs-l)/1.2 "Reem Kufi",
+    600 var(--fs-l)/1.2 var(--ft),
     system-ui,
     sans-serif;
 }
@@ -2888,7 +2888,7 @@ h1 {
 
 .od-h b {
   font:
-    600 var(--fs-m) "Reem Kufi",
+    600 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
   color: var(--late);
@@ -3041,7 +3041,7 @@ h1 {
 .arc-top b {
   display: block;
   font:
-    600 var(--fs-xl) "Reem Kufi",
+    600 var(--fs-xl) var(--ft),
     system-ui,
     sans-serif;
   color: var(--acct);
@@ -3194,7 +3194,7 @@ h1 {
 .pc-t {
   margin: 6px 0 0;
   font:
-    500 var(--fs-l)/1.2 "Reem Kufi",
+    500 var(--fs-l)/1.2 var(--ft),
     system-ui,
     sans-serif;
   color: #fff;
@@ -3253,7 +3253,7 @@ h1 {
   display: grid;
   place-items: center;
   font:
-    600 var(--fs-s) "Reem Kufi",
+    600 var(--fs-s) var(--ft),
     system-ui,
     sans-serif;
   color: #fff;
@@ -3307,7 +3307,7 @@ h1 {
 
 .pc-lab span {
   font:
-    600 var(--fs-m)/1.2 "Reem Kufi",
+    600 var(--fs-m)/1.2 var(--ft),
     system-ui,
     sans-serif;
 }
@@ -3419,7 +3419,7 @@ h1 {
 .wk-h b {
   display: block;
   font:
-    600 var(--fs-m) "Reem Kufi",
+    600 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
 }
@@ -3441,7 +3441,7 @@ h1 {
   background: none;
   color: inherit;
   font:
-    700 var(--fs-l) "Reem Kufi",
+    700 var(--fs-l) var(--ft),
     system-ui,
     sans-serif;
   text-align: start;
@@ -3480,7 +3480,7 @@ h1 {
 .wk-h .fold-t b {
   display: inline;
   font:
-    600 var(--fs-m) "Reem Kufi",
+    600 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
 }
@@ -3524,7 +3524,7 @@ h1 {
 
 .fd-t {
   font:
-    600 var(--fs-m) "Reem Kufi",
+    600 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
   white-space: nowrap;
@@ -3567,7 +3567,7 @@ h1 {
 .wk-st b {
   display: block;
   font:
-    600 var(--fs-m) "Reem Kufi",
+    600 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
 }
@@ -4079,7 +4079,7 @@ h1 {
 
 .mny-bv {
   font:
-    600 var(--fs-xl)/1.1 "Reem Kufi",
+    600 var(--fs-xl)/1.1 var(--ft),
     system-ui,
     sans-serif;
   margin-top: 6px;
@@ -4561,7 +4561,7 @@ h1 {
   display: block;
   font-size: var(--fs-m);
   font-weight: 600;
-  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-family: var(--ft), system-ui, sans-serif;
 }
 
 .wk2h small {
@@ -4977,7 +4977,7 @@ h1 {
   background: var(--basalt);
   color: #e6be62;
   font:
-    500 var(--fs-m) "Reem Kufi",
+    500 var(--fs-m) var(--ft),
     system-ui,
     sans-serif;
 }
@@ -5105,7 +5105,7 @@ h1 {
 .agx-t {
   margin: 14px 0 0;
   font:
-    500 var(--fs-xl)/1.12 "Reem Kufi",
+    500 var(--fs-xl)/1.12 var(--ft),
     system-ui,
     sans-serif;
   letter-spacing: -0.01em;
@@ -5302,7 +5302,7 @@ h1 {
 .setup-t {
   margin: 8px 0 0;
   font:
-    600 var(--fs-xl)/1.15 "Reem Kufi",
+    600 var(--fs-xl)/1.15 var(--ft),
     system-ui,
     sans-serif;
 }
@@ -5925,7 +5925,7 @@ h1 {
 }
 
 .pw-n {
-  font-family: "Reem Kufi", system-ui, sans-serif;
+  font-family: var(--ft), system-ui, sans-serif;
   font-weight: 700;
   font-size: var(--fs-m);
 }
@@ -6237,3 +6237,7 @@ html[dir="rtl"] .lp-chips{padding-left:18px;padding-right:2px}
 html[dir="rtl"] .pgs{transform:translateX(102%);border-radius:var(--r-xl) 0 0 var(--r-xl);box-shadow:-10px 0 30px rgba(38,35,30,.2)}
 html[dir="rtl"] .pgo.open .pgs{transform:none}
 html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
+
+/* Title font: Reem Kufi in English, the body face in Arabic */
+:root{--ft:"Reem Kufi"}
+html[lang="ar"]{--ft:"IBM Plex Sans Arabic"}
