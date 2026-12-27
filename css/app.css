@@ -6240,3 +6240,27 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 
 /* Title font, both languages */
 :root{--ft:"El Messiri"}
+
+/* ===== Health page ===== */
+.hl-bar { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; }
+.hl-bar small { margin-inline-start: auto; color: var(--mute); font-size: var(--fs-xs); }
+.hl-days { display: flex; gap: 6px; margin: 12px 0 4px; }
+.hl-d {
+  flex: 1; min-width: 0; padding: 6px 0; border: 1px solid var(--line); border-radius: var(--r-s);
+  background: var(--sf); color: var(--ink); font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.hl-d span { font-size: var(--fs-xs); color: var(--mute); }
+.hl-d b { font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.hl-d.on { background: var(--acc); border-color: var(--acc); color: var(--sf); }
+.hl-d.on span { color: var(--sf); opacity: 0.85; }
+.hl-c { margin-top: 12px; padding: 14px 16px; }
+.hl-c h3 { margin: 0 0 8px; font-size: var(--fs-s); color: var(--mute); font-weight: 600; }
+.hl-big { font-size: var(--fs-xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hl-sub { display: flex; gap: 6px; color: var(--mute); font-size: var(--fs-s); margin: 2px 0 8px; font-variant-numeric: tabular-nums; }
+.hl-r { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: var(--fs-s); }
+.hl-r span { color: var(--mute); }
+.hl-r b { justify-self: end; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.hl-r small { grid-column: 1 / -1; color: var(--mute); font-size: var(--fs-xs); }
+.hl-t { display: grid; grid-template-columns: 1.1fr 1fr 1fr 0.8fr; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
+.hl-th { color: var(--mute); font-size: var(--fs-xs); border-top: 0; }
