@@ -51,7 +51,7 @@ with sync_playwright() as p:
     pg.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
     pg.clock.set_fixed_time("%sT10:00:00+03:00" % TODAY)
     pg.goto(BASE)
-    pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');s.ui=s.ui||{};s.ui.setupDone=1;localStorage.setItem('tracker-v1',JSON.stringify(s));localStorage.setItem('tracker-agseen','1');}")
+    pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');s.ui=s.ui||{};s.ui.setupDone=1;s.ui.lang='en';localStorage.setItem('tracker-v1',JSON.stringify(s));localStorage.setItem('tracker-agseen','1');}")
     pg.goto(BASE + "#now"); pg.reload(); pg.wait_for_timeout(500)
 
     def fire(a, i="0", k=None):

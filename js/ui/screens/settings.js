@@ -148,6 +148,17 @@ function vLook(ctx) {
       );
     }).join("") +
     "</div>" +
+    ctx.pbox(
+      "Language",
+      '<div class="langx" data-noi18n>' +
+        [["ar", "العربية"], ["en", "English"]].map(function (x) {
+          return (
+            '<button data-a="lang" data-i="' + x[0] + '" lang="' + x[0] + '" aria-pressed="' +
+            (((ctx.S.ui && ctx.S.ui.lang) || "ar") === x[0]) + '">' + x[1] + "</button>"
+          );
+        }).join("") +
+        "</div>",
+    ) +
     ctx.pbox("Sound", chk(ctx, "Calm sounds", "snd", ctx.S.set.snd !== 0))
   );
 }

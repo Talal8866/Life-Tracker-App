@@ -11,7 +11,7 @@ srv = socketserver.TCPServer(("127.0.0.1", PORT), functools.partial(Quiet, direc
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/index.html" % PORT
 
-def run(hash_, out, theme=None):
+def run(hash_, out, theme=None, lang="en"):
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2).new_page()
@@ -20,9 +20,9 @@ def run(hash_, out, theme=None):
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.clock.set_fixed_time("2026-12-11T10:00:00+03:00")
         pg.goto(BASE)
-        pg.evaluate("""t=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');
-          s.ui=s.ui||{}; s.ui.setupDone=1; if(t) s.ui.theme=t;
-          localStorage.setItem('tracker-v1',JSON.stringify(s));}""", theme)
+        pg.evaluate("""([t,l])=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');
+          s.ui=s.ui||{}; s.ui.setupDone=1; s.ui.lang=l; if(t) s.ui.theme=t;
+          localStorage.setItem('tracker-v1',JSON.stringify(s));}""", [theme, lang])
         pg.goto(BASE + hash_); pg.reload(); pg.wait_for_timeout(600)
         pg.screenshot(path=out, full_page=True)
         print(out, "errors:", errs)

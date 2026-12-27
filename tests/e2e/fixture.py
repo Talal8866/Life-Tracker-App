@@ -44,7 +44,7 @@ money = {"cur": "USD", "budget": 0, "target": 0, "goal": 0, "anc": None, "tgm": 
 ]}
 
 def state(theme="zaytun", rich=True):
-    s = {"start": "2026-10-17", "ui": {"setupDone": 1, "theme": theme}, "set": {}}
+    s = {"start": "2026-10-17", "ui": {"setupDone": 1, "lang": "en", "theme": theme}, "set": {}}
     if rich:
         s["days"] = days
         s["money"] = money

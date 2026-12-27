@@ -15,7 +15,7 @@ TODAY, YEST = "2026-12-11", "2026-12-10"
 
 SEED = """([today,yest])=>{
  const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');
- s.ui=s.ui||{}; s.ui.setupDone=1;
+ s.ui=s.ui||{}; s.ui.setupDone=1;s.ui.lang='en';
  const base=JSON.parse(JSON.stringify(s.days[today]));
  const d=s.days[today];
  d.plan=[{t:'09:00',x:'Plan item A',d:0},{t:'10:00',x:'Plan item B',d:0}];
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e) + " @ " + (e.stack or "").split("\n")[1].strip()[:140]))
     pg.clock.set_fixed_time("%sT10:00:00+03:00" % TODAY)
     pg.goto(BASE)
-    pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');s.ui=s.ui||{};s.ui.setupDone=1;localStorage.setItem('tracker-v1',JSON.stringify(s));}")
+    pg.evaluate("()=>{const s=JSON.parse(localStorage.getItem('tracker-v1')||'{}');s.ui=s.ui||{};s.ui.setupDone=1;s.ui.lang='en';localStorage.setItem('tracker-v1',JSON.stringify(s));}")
     pg.goto(BASE + "#now"); pg.reload(); pg.wait_for_timeout(500)
 
     def fire(a, i="0", k=None):
