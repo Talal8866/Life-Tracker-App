@@ -90,25 +90,44 @@ export function createHealth({ getState, save, render, iso }) {
       if (v > 0) day(keyOf(s.startDate)).rh = r0(v);
     });
   }
-  async function readSpo2(P, from, to) {
-    (await aggregated(P, "oxygenSaturation", ["average", "min"], from, to)).forEach(function (s) {
-      var v = s.values || {};
-      if (v.average > 0) day(keyOf(s.startDate)).o2 = { a: r1(v.average), lo: r1(v.min) };
-    });
-  }
-  async function readAvgOnly(P, type, field, from, to) {
-    (await aggregated(P, type, ["average"], from, to)).forEach(function (s) {
-      var v = s.values && s.values.average != null ? s.values.average : s.value;
-      if (v > 0) day(keyOf(s.startDate))[field] = r1(v);
-    });
-  }
-
   async function samples(P, type, from, to, limit) {
     var r = await P.readSamples({
       dataType: type, startDate: from.toISOString(), endDate: to.toISOString(),
-      limit: limit || 1000, ascending: true,
+      limit: limit || 100000, ascending: true,
     });
     return (r && r.samples) || [];
+  }
+  /* Health Connect cannot aggregate these, so group the raw samples by day */
+  async function byDay(P, type, from, to) {
+    var by = {};
+    (await samples(P, type, from, to)).forEach(function (s) {
+      if (!(s.value > 0)) return;
+      var k = keyOf(s.startDate);
+      (by[k] = by[k] || []).push(s);
+    });
+    return by;
+  }
+  function mean(L) { return L.reduce(function (t, s) { return t + s.value; }, 0) / L.length; }
+  async function readSpo2(P, from, to) {
+    var by = await byDay(P, "oxygenSaturation", from, to);
+    Object.keys(by).forEach(function (k) {
+      var lo = by[k].reduce(function (m, s) { return Math.min(m, s.value); }, 100);
+      day(k).o2 = { a: r1(mean(by[k])), lo: r1(lo) };
+    });
+  }
+  async function readAvgOnly(P, type, field, from, to) {
+    var by = await byDay(P, type, from, to);
+    Object.keys(by).forEach(function (k) { day(k)[field] = r1(mean(by[k])); });
+  }
+  /* one source per day, never two apps added together: Gadgetbridge first */
+  async function readTotalCal(P, from, to) {
+    var by = await byDay(P, "totalCalories", from, to);
+    Object.keys(by).forEach(function (k) {
+      var src = {};
+      by[k].forEach(function (s) { var id = s.sourceId || ""; src[id] = (src[id] || 0) + s.value; });
+      var gb = Object.keys(src).filter(function (id) { return /gadgetbridge/i.test(id); })[0];
+      day(k).tc = r0(gb != null ? src[gb] : Math.max.apply(null, Object.values(src)));
+    });
   }
   async function readWeight(P, from, to) {
     (await samples(P, "weight", from, to, 500)).forEach(function (s) {
@@ -145,7 +164,7 @@ export function createHealth({ getState, save, render, iso }) {
     Object.keys(by).forEach(function (k) { day(k).ex = by[k]; });
   }
 
-  /* ----- sleep: collect every interval, group into sessions, key a session by its wake day ----- */
+  /* ----- sleep: collect every interval, group into sessions ----- */
   function sleepSessions(list) {
     var iv = [];
     list.forEach(function (s) {
@@ -170,40 +189,45 @@ export function createHealth({ getState, save, render, iso }) {
     return sessions;
   }
   function sessionStats(se) {
+    return sleepDay([se]);
+  }
+  function sleepDay(list) {
     var m = { asleep: 0, light: 0, deep: 0, rem: 0, awake: 0, inBed: 0 };
-    se.iv.forEach(function (x) { m[x.st] = (m[x.st] || 0) + (x.b - x.a) / 60000; });
+    var span = 0, se = list[0];
+    list.forEach(function (s) {
+      s.iv.forEach(function (x) { m[x.st] = (m[x.st] || 0) + (x.b - x.a) / 60000; });
+      span += (s.end - s.start) / 60000;
+      if (s.end - s.start > se.end - se.start) se = s; /* bed and wake times: longest block */
+    });
     var staged = m.light + m.deep + m.rem;
     var slept = staged + m.asleep;
-    var span = (se.end - se.start) / 60000;
     var hasStages = staged > 0;
     var eff = span > 0 ? Math.min(1, slept / span) : 0;
     /* our own estimate, not the watch's score: duration 50, deep+rem 30, efficiency 20 */
     var q = Math.min(slept / 450, 1) * 50 + Math.min(eff / 0.9, 1) * 20;
     q += hasStages ? Math.min((m.deep + m.rem) / Math.max(slept, 1) / 0.35, 1) * 30 : 15;
+    q = Math.min(q, Math.min(slept / 450, 1) * 100); /* short sleep caps the score */
     var b = new Date(se.start), w = new Date(se.end);
     return {
       bed: ("0" + b.getHours()).slice(-2) + ":" + ("0" + b.getMinutes()).slice(-2),
       wk: ("0" + w.getHours()).slice(-2) + ":" + ("0" + w.getMinutes()).slice(-2),
       m: r0(slept), sp: r0(span), de: r0(m.deep), re: r0(m.rem), li: r0(m.light),
-      aw: r0(m.awake), ef: r0(eff * 100), q: r0(q), g: hasStages ? 1 : 0,
+      aw: r0(m.awake), ef: r0(eff * 100), q: r0(q), g: hasStages ? 1 : 0, n: list.length,
     };
   }
+  /* A sleep day runs noon to noon, as in Gadgetbridge. Every block in it adds up. */
   async function readSleep(P, from, to) {
-    var list = await samples(P, "sleep", from, to, 2000);
-    var by = {};
+    var list = await samples(P, "sleep", new Date(from.getTime() - 36 * 3600000), to);
+    var first = keyOf(from), by = {};
     sleepSessions(list).forEach(function (se) {
       if ((se.end - se.start) / 60000 < 20) return;
-      var k = keyOf(se.end);
-      (by[k] = by[k] || []).push(se);
+      var k = keyOf((se.start + se.end) / 2 + 12 * 3600000);
+      if (k >= first) (by[k] = by[k] || []).push(se);
     });
-    Object.keys(by).forEach(function (k) {
-      var L = by[k].sort(function (a, b) { return (b.end - b.start) - (a.end - a.start); });
-      var main = sessionStats(L[0]);
-      var nap = 0;
-      L.slice(1).forEach(function (se) { nap += sessionStats(se).m; });
-      if (nap) main.nap = nap;
-      day(k).sl = main;
-    });
+    /* drop old values first: a block may have moved to another day */
+    var days = store().days;
+    Object.keys(days).forEach(function (k) { if (k >= first) delete days[k].sl; });
+    Object.keys(by).forEach(function (k) { day(k).sl = sleepDay(by[k]); });
   }
 
   /* ----- public ----- */
@@ -225,12 +249,10 @@ export function createHealth({ getState, save, render, iso }) {
       var n = Math.max(1, Math.min(days || (h.last ? 7 : 30), 90));
       var to = new Date();
       var from = stamp(new Date(Date.now() - (n - 1) * 86400000), 0, 0);
-      /* sleep for the first night needs the evening before */
-      var sFrom = new Date(from.getTime() - 12 * 3600000);
       await guard("steps", function () { return readSteps(P, from, to); });
       await guard("distance", function () { return readDistance(P, from, to); });
       await guard("calories", function () { return readCal(P, "calories", "ac", from, to); });
-      await guard("totalCalories", function () { return readCal(P, "totalCalories", "tc", from, to); });
+      await guard("totalCalories", function () { return readTotalCal(P, from, to); });
       await guard("heartRate", function () { return readHr(P, from, to); });
       await guard("restingHeartRate", function () { return readRest(P, from, to); });
       await guard("oxygenSaturation", function () { return readSpo2(P, from, to); });
@@ -238,7 +260,7 @@ export function createHealth({ getState, save, render, iso }) {
       await guard("respiratoryRate", function () { return readAvgOnly(P, "respiratoryRate", "rr", from, to); });
       await guard("weight", function () { return readWeight(P, from, to); });
       await guard("bloodPressure", function () { return readBp(P, from, to); });
-      await guard("sleep", function () { return readSleep(P, sFrom, to); });
+      await guard("sleep", function () { return readSleep(P, from, to); });
       await guard("workouts", function () { return readWorkouts(P, from, to); });
       h.last = Date.now();
       /* keep the synced state small: newest KEEP_DAYS days only */
