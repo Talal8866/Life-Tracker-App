@@ -265,8 +265,8 @@ export function createActionHandlers(ctx) {
       d.cx = d.cx || {};
       d.cx[k] = d.cx[k] === +i ? 0 : +i;
     },
-    aklist: function (i) {
-      ctx.AKL = i;
+    akopen: function (i) {
+      ctx.AKO = ctx.AKO === i ? "" : i;
     },
     akfs: function (i) {
       ctx.AKF = Math.max(18, Math.min(40, ctx.AKF + +i));
@@ -289,7 +289,7 @@ export function createActionHandlers(ctx) {
       });
     },
     akc: function (i, k, t) {
-      var d = ctx.E(ctx.iso(new Date())),
+      var d = ctx.E(ctx.vd()),
         L = ctx.ADK[k],
         a = (d.ak = d.ak || {}),
         c = (a[k] = a[k] || []),
@@ -304,7 +304,7 @@ export function createActionHandlers(ctx) {
         d.ad[k === "m" ? 0 : 1] = 1;
     },
     akr: function (i, k) {
-      var d = ctx.E(ctx.iso(new Date())),
+      var d = ctx.E(ctx.vd()),
         a = (d.ak = d.ak || {}),
         c = (a[k] = a[k] || []);
       var L = ctx.ADK[k],

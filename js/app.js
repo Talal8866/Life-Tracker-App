@@ -34,7 +34,7 @@ import { vLearn as render_vLearn } from "./ui/screens/learn.js";
 import { vReports as render_vReports } from "./ui/screens/reports.js";
 import { vMoney as render_vMoney } from "./ui/screens/money.js";
 import { vSet as render_vSet } from "./ui/screens/settings.js";
-import { vAdhkar as render_vAdhkar } from "./ui/screens/adhkar.js";
+import { adhkarPanel as render_adhkarPanel } from "./ui/screens/adhkar.js";
 import { createHealth } from "./services/health-connect.js";
 import { createHealthUi } from "./ui/screens/health.js";
 
@@ -71,11 +71,9 @@ export function startApp() {
   function areaPageOn(id) {
     return id === "learn"
       ? areaOn("learn")
-      : id === "adhkar"
-        ? areaOn("faith")
-        : id === "money"
-          ? areaOn("money")
-          : id === "archive" ||
+      : id === "money"
+        ? areaOn("money")
+        : id === "archive" ||
             id === "health" ||
             id === "set" ||
             id === "now" ||
@@ -108,7 +106,6 @@ export function startApp() {
       !on &&
       tab === "more" &&
       ((id === "learn" && sub === "learn") ||
-        (id === "faith" && sub === "adhkar") ||
         (id === "money" && sub === "money"))
     )
       sub = "home";
@@ -1705,24 +1702,6 @@ export function startApp() {
     var t = iso(new Date());
     if (sub === "money") return "";
     if (sub === "health") return hlUi.card({ pcard: pcard, iso: iso, esc: esc });
-    if (sub === "adhkar") {
-      var L = ADK[AKL],
-        c = (D(t).ak || {})[AKL] || [],
-        dn = L.filter(function (x, j) {
-          return (c[j] || 0) >= x[2];
-        }).length;
-      var ix0 = AKL === "m" ? 0 : 1,
-        tk0 = (D(t).ad || [0, 0])[ix0],
-        pp0 = Math.round((100 * dn) / L.length);
-      return pcard({
-        nav: akNav(),
-        k: "Adhkar",
-        t: dn + " of " + L.length + " done",
-        s: tk0 ? "Ticked in your Log" : "",
-        r: pp0,
-        rl: "Adhkar",
-      });
-    }
     return "";
   }
   /* ---------- work ---------- */
@@ -3134,14 +3113,10 @@ export function startApp() {
                 ? stp("Quran pages", "qp", 1, "Target " + s.qp, "pages")
                 : ""),
           ) +
-            HD(
-              "am",
-              row(LB("am", "Morning adhkar"), "", tgl("ad", null, 0, ad[0])),
-            ) +
-            HD(
-              "pm",
-              row(LB("pm", "Evening adhkar"), "", tgl("ad", null, 1, ad[1])),
-            ) +
+            HD("am", akRow("am", 0, "m", k, ad[0])) +
+            (AKO === "m" && !(appState.state.hide && appState.state.hide.am) ? adhkarPanel("m", k) : "") +
+            HD("pm", akRow("pm", 1, "e", k, ad[1])) +
+            (AKO === "e" && !(appState.state.hide && appState.state.hide.pm) ? adhkarPanel("e", k) : "") +
             (parse(k).getDay() === 5
               ? HD(
                   "jm",
@@ -4266,7 +4241,7 @@ export function startApp() {
     );
   }
 
-  var AKL = new Date().getHours() < 12 ? "m" : "e",
+  var AKO = "", /* adhkar list open in the Log: "", "m" or "e" */
     AKF = 24,
     AKS = {
       k: [
@@ -4348,20 +4323,31 @@ export function startApp() {
         AKS.t,
       ],
     };
-  function akNav() {
-    return (
-      '<div class="pc-nav pc-ak"><div class="pc-seg"><button data-a="aklist" data-i="m" aria-pressed="' +
-      (AKL === "m" ? "true" : "false") +
-      '">Morning</button><button data-a="aklist" data-i="e" aria-pressed="' +
-      (AKL === "e" ? "true" : "false") +
-      '">Evening</button></div><div class="pc-tx"><button data-a="akfs" data-i="-2" aria-label="Smaller text">A−</button><button data-a="akfs" data-i="2" aria-label="Larger text">A+</button></div></div>'
+  function akRow(id, ix, l, k, on) {
+    var L = ADK[l],
+      c = (D(k).ak || {})[l] || [],
+      dn = L.filter(function (x, j) {
+        return (c[j] || 0) >= x[2];
+      }).length,
+      open = AKO === l;
+    return row(
+      LB(id, l === "m" ? "Morning adhkar" : "Evening adhkar"),
+      dn ? dn + " of " + L.length : "",
+      '<span class="acts"><button class="btn alt" data-a="akopen" data-i="' +
+        l +
+        '" aria-expanded="' +
+        (open ? "true" : "false") +
+        '">' +
+        (open ? "Close" : "Read") +
+        "</button>" +
+        tgl("ad", null, ix, on) +
+        "</span>",
     );
   }
 
   var MSEC = [
     ["learn", "Learn"],
     ["archive", "Archive"],
-    ["adhkar", "Adhkar"],
     ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
@@ -4371,9 +4357,6 @@ export function startApp() {
       '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h13"/>',
     archive:
       '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
-    adhkar: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-    money:
-      '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.8 0-3 .9-3 2.2 0 3 6 1.5 6 4.3 0 1.3-1.3 2.2-3 2.2-1.5 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/>',
     health:
       '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
@@ -4559,16 +4542,6 @@ export function startApp() {
   }
   function moreStat(id) {
     var t = iso(new Date());
-    if (id === "adhkar") {
-      var L = ADK[AKL],
-        c = (D(t).ak || {})[AKL] || [],
-        dn = L.filter(function (x, j) {
-          return (c[j] || 0) >= x[2];
-        }).length;
-      return (
-        (AKL === "m" ? "Morning" : "Evening") + " · " + dn + " of " + L.length
-      );
-    }
     if (id === "health") return hlUi.stat();
     if (id === "money") return moneyLeft();
     if (id === "learn") {
@@ -4589,7 +4562,6 @@ export function startApp() {
         s[0] === "archive" ||
         s[0] === "health" ||
         (s[0] === "learn" && areaOn("learn")) ||
-        (s[0] === "adhkar" && areaOn("faith")) ||
         (s[0] === "money" && areaOn("money"))
       );
     });
@@ -4617,7 +4589,7 @@ export function startApp() {
   }
   var HS = [],
     SSEC = "",
-    SUBS = ["learn", "archive", "money", "adhkar", "health", "set"],
+    SUBS = ["learn", "archive", "money", "health", "set"],
     TABS = ["now", "log", "week", "more"];
   function rk() {
     return tab + (tab === "more" ? "-" + sub : "");
@@ -4627,6 +4599,14 @@ export function startApp() {
         .replace(/^#/, "")
         .split("-"),
       t = m[0] || "now";
+    /* old Adhkar links open the list inside Log > Faith */
+    if ((t === "adhkar" || (t === "more" && m[1] === "adhkar")) && areaOn("faith")) {
+      tab = "log";
+      LGT = "lg-faith";
+      LAUTO = false;
+      AKO = new Date().getHours() < 12 ? "m" : "e";
+      return true;
+    }
     if (!areaPageOn(t)) {
       tab = "more";
       sub = "home";
@@ -4657,7 +4637,7 @@ export function startApp() {
       WVIEW = "week";
       return true;
     }
-    if (t === "adhkar" || t === "health" || t === "money" || t === "set") {
+    if (t === "health" || t === "money" || t === "set") {
       tab = "more";
       sub = t;
       SSEC = t === "set" ? m[1] || "" : "";
@@ -4675,7 +4655,6 @@ export function startApp() {
     ["week", "Week"],
     ["learn", "Learn"],
     ["archive", "Archive"],
-    ["adhkar", "Adhkar"],
     ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
@@ -4997,10 +4976,10 @@ export function startApp() {
         AKF = value;
       },
     },
-    AKL: {
-      get: () => AKL,
+    AKO: {
+      get: () => AKO,
       set: (value) => {
-        AKL = value;
+        AKO = value;
       },
     },
     ARCT: {
@@ -5222,7 +5201,7 @@ export function startApp() {
     tgl: { get: () => tgl },
     times: { get: () => times },
     upBanner: { get: () => upBanner },
-    vAdhkar: { get: () => vAdhkar },
+    adhkarPanel: { get: () => adhkarPanel },
     vHealth: { get: () => vHealth },
     vArchive: { get: () => vArchive },
     vLearn: { get: () => vLearn },
@@ -5264,7 +5243,7 @@ export function startApp() {
   const vReports = (...args) => render_vReports(appContext, ...args);
   const vMoney = (...args) => render_vMoney(appContext, ...args);
   const vSet = (...args) => render_vSet(appContext, ...args);
-  const vAdhkar = (...args) => render_vAdhkar(appContext, ...args);
+  const adhkarPanel = (...args) => render_adhkarPanel(appContext, ...args);
   const screens = createScreenRegistry({
     now: vNow,
     log: vLog,
@@ -5580,10 +5559,10 @@ export function startApp() {
         AKF = value;
       },
     },
-    AKL: {
-      get: () => AKL,
+    AKO: {
+      get: () => AKO,
       set: (value) => {
-        AKL = value;
+        AKO = value;
       },
     },
     ARCT: {

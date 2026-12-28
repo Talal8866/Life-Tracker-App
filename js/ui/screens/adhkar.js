@@ -1,17 +1,12 @@
-export function vAdhkar(ctx) {
-  var d = ctx.D(ctx.iso(new Date())),
-    a = d.ak || {},
-    L = ctx.ADK[ctx.AKL],
-    c = a[ctx.AKL] || [],
-    ix = ctx.AKL === "m" ? 0 : 1,
-    dn = L.filter(function (x, j) {
-      return (c[j] || 0) >= x[2];
-    }).length,
-    pp = Math.round((100 * dn) / L.length);
+/** Counter cards for one adhkar list ("m" or "e") on day k, shown inside Log > Faith. */
+export function adhkarPanel(ctx, l, k) {
+  var L = ctx.ADK[l],
+    c = (ctx.D(k).ak || {})[l] || [];
   var h =
-    '<div style="--akfs:' +
+    '<div class="akp" style="--akfs:' +
     ctx.AKF +
     'px">' +
+    '<div class="akp-t"><button class="btn alt" data-a="akfs" data-i="-2" aria-label="Smaller text">A−</button><button class="btn alt" data-a="akfs" data-i="2" aria-label="Larger text">A+</button></div>' +
     L.map(function (x, j) {
       var v = c[j] || 0,
         done = v >= x[2];
@@ -21,7 +16,7 @@ export function vAdhkar(ctx) {
         '"><button class="akm" data-a="akc" data-i="' +
         j +
         '" data-k="' +
-        ctx.AKL +
+        l +
         '" aria-label="Count"><div class="ar" lang="ar" dir="rtl">' +
         x[0] +
         "</div><small>" +
@@ -38,19 +33,16 @@ export function vAdhkar(ctx) {
           ? '<button class="btn alt" data-a="akc" data-s="10" data-i="' +
             j +
             '" data-k="' +
-            ctx.AKL +
+            l +
             '">+10</button>'
           : "") +
         '<button class="del" data-a="akr" data-i="' +
         j +
         '" data-k="' +
-        ctx.AKL +
+        l +
         '" aria-label="Reset this card">\u21BA</button></span></div></div>'
       );
     }).join("") +
     "</div>";
-  return (
-    h +
-    '<p class="note" style="margin-top:14px">Arabic typed from memory. Verify before relying on it.</p>'
-  );
+  return h.replace(/<\/div>$/, '<p class="note">Arabic typed from memory. Verify before relying on it.</p><button class="btn alt akp-x" data-a="akopen" data-i="' + l + '">Close</button></div>');
 }
