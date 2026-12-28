@@ -25,7 +25,9 @@ export function createHealthUi(health) {
   function selected() {
     var ks = keysDesc();
     if (pickKey && days()[pickKey]) return pickKey;
-    return ks[0] || "";
+    /* afternoon sleep is filed under tomorrow: still open on today */
+    var n = new Date(), today = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
+    return ks.filter(function (k) { return k <= today; })[0] || ks[0] || "";
   }
   function pick(k) { pickKey = k; }
 
@@ -48,7 +50,6 @@ export function createHealthUi(health) {
       h += row("Deep", dur(s.de)) + row("REM", dur(s.re)) + row("Light", dur(s.li));
     }
     h += row("Awake", dur(s.aw));
-    if (s.nap) h += row("Nap", dur(s.nap));
     return h;
   }
   function activityBody(d) {
@@ -98,7 +99,7 @@ export function createHealthUi(health) {
       var d = days()[k], dt = new Date(k + "T12:00:00");
       h += '<div class="hl-t"><span><span>' + WD[dt.getDay()] + "</span> " + dt.getDate() + "</span><span>" +
         (d.sl ? dur(d.sl.m) : "\u2014") + "</span><span>" + (d.st != null ? num(d.st) : "\u2014") +
-        "</span><span>" + (d.rh || (d.hr ? d.hr.a : "\u2014")) + "</span></div>";
+        "</span><span>" + (d.rh || "\u2014") + "</span></div>";
     });
     return box("Last 7 days", h);
   }
