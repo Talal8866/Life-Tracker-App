@@ -4,7 +4,6 @@ export function vMore(ctx) {
     ctx.subCard() +
     {
       learn: ctx.vLearn,
-      archive: ctx.vArchive,
       money: ctx.vMoney,
       health: ctx.vHealth,
       set: function () {

@@ -29,7 +29,6 @@ import { vLog as render_vLog } from "./ui/screens/log.js";
 import { vWeek as render_vWeek } from "./ui/screens/week.js";
 import { createWeekInsights } from "./domain/week-insights.js";
 import { vMore as render_vMore } from "./ui/screens/more.js";
-import { vArchive as render_vArchive } from "./ui/screens/archive.js";
 import { vLearn as render_vLearn } from "./ui/screens/learn.js";
 import { vReports as render_vReports } from "./ui/screens/reports.js";
 import { vMoney as render_vMoney } from "./ui/screens/money.js";
@@ -73,8 +72,7 @@ export function startApp() {
       ? areaOn("learn")
       : id === "money"
         ? areaOn("money")
-        : id === "archive" ||
-            id === "health" ||
+        : id === "health" ||
             id === "set" ||
             id === "now" ||
             id === "log" ||
@@ -1998,7 +1996,8 @@ export function startApp() {
             month: "short",
           });
   }
-  var ARCT = "work";
+  var DN_OPEN = false,
+    WD_OPEN = false;
   function wkDoneList() {
     var o = [];
     Object.keys(appState.state.days)
@@ -2008,65 +2007,71 @@ export function startApp() {
         var d = appState.state.days[k];
         if (d && d.wk && d.wk.dn)
           d.wk.dn.forEach(function (z) {
-            o.push({ k: k, x: z.x });
+            o.push({ k: k, i: z.i, x: z.x });
           });
       });
     return o;
   }
-  function archTabs(wn, ln) {
-    return (
-      '<div class="lgtabs" role="group" aria-label="Archive sections">' +
-      [
-        ["work", "Work", wn],
-        ["tl", "Timeline", ln],
-      ]
-        .map(function (q) {
-          return (
-            '<button class="lgtab" data-a="arct" data-i="' +
-            q[0] +
-            '" aria-pressed="' +
-            (ARCT === q[0] ? "true" : "false") +
-            '"><b>' +
-            q[1] +
-            "</b><small>" +
-            cnt(q[2], "item") +
-            "</small></button>"
-          );
-        })
-        .join("") +
-      "</div>"
-    );
-  }
-  function archWork(W) {
-    if (!W.length)
-      return '<p class="note">Work tasks you tick off will collect here.</p>';
+  function doneRows(L, work) {
     var h = "",
       cur = "",
-      sw = ARC_ALL ? W : W.slice(0, 40);
-    sw.forEach(function (o) {
+      sh = ARC_ALL ? L : L.slice(0, 8);
+    sh.forEach(function (o) {
       if (o.k !== cur) {
         cur = o.k;
-        var n = W.filter(function (z) {
-          return z.k === cur;
-        }).length;
         h +=
           '<div class="arc-d"><b>' +
           arcDay(cur) +
           "</b><span>" +
-          n +
+          L.filter(function (z) {
+            return z.k === cur;
+          }).length +
           "</span></div>";
       }
+      var t = work ? wtFind(o.i) : null,
+        sub = work ? "" : (o.t || "") + (o.lg ? " · Logged in Log" : ""),
+        undo = !work
+          ? 'data-a="arr" data-k="' + o.k + '" data-i="' + o.i + '"'
+          : t && t.st && t.dd === o.k
+            ? 'data-a="wtdn" data-i="' + o.i + '"'
+            : "";
       h +=
-        '<div class="arc-r"><span class="arc-c">✓</span><div class="arc-t"><b>' +
+        '<div class="arc-r"><span class="arc-c">✓</span><div class="arc-t"><b dir="auto">' +
         esc(o.x) +
-        "</b></div></div>";
+        "</b>" +
+        (sub ? "<small>" + esc(sub) + "</small>" : "") +
+        "</div>" +
+        (undo ? '<button class="od-mv arc-u" ' + undo + ">Undo</button>" : "") +
+        "</div>";
     });
-    if (W.length > 40)
+    if (L.length > 8)
       h +=
         '<button class="od-more" data-a="arm">' +
-        (ARC_ALL ? "Show less" : "Show " + (W.length - 40) + " older") +
+        (ARC_ALL ? "Show less" : "Show " + (L.length - 8) + " older") +
         "</button>";
     return h;
+  }
+  function doneSec(a, open, title, L, work) {
+    if (!L.length) return "";
+    var td = iso(new Date()),
+      n = L.filter(function (o) {
+        return o.k === td;
+      }).length;
+    return fdSec(
+      "var(--acc)",
+      a,
+      open,
+      title,
+      n ? n + " today" : cnt(L.length, "item"),
+      doneRows(L, work),
+    );
+  }
+  function doneBox() {
+    return doneSec("dnt", DN_OPEN, "Done", arcList(), false);
+  }
+  function workDoneBox() {
+    if (!areaOn("work")) return "";
+    return doneSec("wdt", WD_OPEN, "Done work tasks", wkDoneList(), true);
   }
 
   function dshort(m) {
@@ -4347,7 +4352,6 @@ export function startApp() {
 
   var MSEC = [
     ["learn", "Learn"],
-    ["archive", "Archive"],
     ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
@@ -4355,8 +4359,6 @@ export function startApp() {
   var MIC = {
     learn:
       '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h13"/>',
-    archive:
-      '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
     health:
       '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
@@ -4551,15 +4553,12 @@ export function startApp() {
       for (j2 = 0; j2 < total; j2++) if (wdone(j2)) LN++;
       return LN + " of " + total + " weeks done";
     }
-    if (id === "archive")
-      return arcList().length + " timeline · " + wkDoneList().length + " work";
     return "Targets and alerts";
   }
   function enabledMore() {
     return MSEC.filter(function (s) {
       return (
         s[0] === "set" ||
-        s[0] === "archive" ||
         s[0] === "health" ||
         (s[0] === "learn" && areaOn("learn")) ||
         (s[0] === "money" && areaOn("money"))
@@ -4589,7 +4588,7 @@ export function startApp() {
   }
   var HS = [],
     SSEC = "",
-    SUBS = ["learn", "archive", "money", "health", "set"],
+    SUBS = ["learn", "money", "health", "set"],
     TABS = ["now", "log", "week", "more"];
   function rk() {
     return tab + (tab === "more" ? "-" + sub : "");
@@ -4607,6 +4606,22 @@ export function startApp() {
       AKO = new Date().getHours() < 12 ? "m" : "e";
       return true;
     }
+    /* old Archive links open the Done lists that replaced the page */
+    var old = t === "more" ? m[1] : t;
+    if (old === "archive" || old === "work") {
+      var done = old === "work" ? "wdt" : "dnt";
+      tab = old === "work" ? "log" : "now";
+      if (old === "work") {
+        WD_OPEN = true;
+        LGT = "lg-start";
+        LAUTO = false;
+      } else DN_OPEN = true;
+      setTimeout(function () {
+        var e = document.querySelector('[data-a="' + done + '"]');
+        if (e) e.scrollIntoView({ block: "center" });
+      }, 80);
+      return true;
+    }
     if (!areaPageOn(t)) {
       tab = "more";
       sub = "home";
@@ -4614,7 +4629,7 @@ export function startApp() {
     }
     if (t === "more") {
       tab = "more";
-      var sx = { work: "archive", conn: "set" }[m[1]] || m[1];
+      var sx = { conn: "set" }[m[1]] || m[1];
       sub =
         sx === "home" || (areaPageOn(sx) && SUBS.indexOf(sx) >= 0)
           ? sx
@@ -4622,14 +4637,9 @@ export function startApp() {
       SSEC = sub === "set" ? (m[1] === "conn" ? "conn" : m[2] || "") : "";
       return true;
     }
-    if (t === "learn" || t === "archive") {
+    if (t === "learn") {
       tab = "more";
       sub = t;
-      return true;
-    }
-    if (t === "work") {
-      tab = "more";
-      sub = "archive";
       return true;
     }
     if (t === "week") {
@@ -4654,7 +4664,6 @@ export function startApp() {
     ["log", "Log"],
     ["week", "Week"],
     ["learn", "Learn"],
-    ["archive", "Archive"],
     ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
@@ -4982,10 +4991,16 @@ export function startApp() {
         AKO = value;
       },
     },
-    ARCT: {
-      get: () => ARCT,
+    DN_OPEN: {
+      get: () => DN_OPEN,
       set: (value) => {
-        ARCT = value;
+        DN_OPEN = value;
+      },
+    },
+    WD_OPEN: {
+      get: () => WD_OPEN,
+      set: (value) => {
+        WD_OPEN = value;
       },
     },
     ARC_ALL: {
@@ -5124,8 +5139,8 @@ export function startApp() {
     adpView: { get: () => adpView },
     arcDay: { get: () => arcDay },
     arcList: { get: () => arcList },
-    archTabs: { get: () => archTabs },
-    archWork: { get: () => archWork },
+    doneBox: { get: () => doneBox },
+    workDoneBox: { get: () => workDoneBox },
     areaOn: { get: () => areaOn },
     areaSettings: { get: () => areaSettings },
     box: { get: () => box },
@@ -5203,7 +5218,6 @@ export function startApp() {
     upBanner: { get: () => upBanner },
     adhkarPanel: { get: () => adhkarPanel },
     vHealth: { get: () => vHealth },
-    vArchive: { get: () => vArchive },
     vLearn: { get: () => vLearn },
     vMoney: { get: () => vMoney },
     vReports: { get: () => vReports },
@@ -5238,7 +5252,6 @@ export function startApp() {
   const vLog = (...args) => render_vLog(appContext, ...args);
   const vWeek = (...args) => render_vWeek(appContext, ...args);
   const vMore = (...args) => render_vMore(appContext, ...args);
-  const vArchive = (...args) => render_vArchive(appContext, ...args);
   const vLearn = (...args) => render_vLearn(appContext, ...args);
   const vReports = (...args) => render_vReports(appContext, ...args);
   const vMoney = (...args) => render_vMoney(appContext, ...args);
@@ -5565,10 +5578,16 @@ export function startApp() {
         AKO = value;
       },
     },
-    ARCT: {
-      get: () => ARCT,
+    DN_OPEN: {
+      get: () => DN_OPEN,
       set: (value) => {
-        ARCT = value;
+        DN_OPEN = value;
+      },
+    },
+    WD_OPEN: {
+      get: () => WD_OPEN,
+      set: (value) => {
+        WD_OPEN = value;
       },
     },
     ARC_ALL: {

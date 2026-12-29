@@ -287,6 +287,7 @@ export function vNow(ctx) {
     tlo + " open",
     tlb,
   );
+  h += ctx.doneBox();
 
   return h;
 }

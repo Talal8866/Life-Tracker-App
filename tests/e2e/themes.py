@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PORT = 8766
 THEMES = ["zaytun", "rumman", "fayrouz", "lazuward"]
-ROUTES = ["#now", "#log", "#week", "#learn", "#archive", "#money", "#set"]
+ROUTES = ["#now", "#log", "#week", "#learn", "#money", "#set"]
 PROBE = ["#top", ".top", ".ring", ".ring b", "body", "h1", ".pgc", ".chk", ".chip"]
 PROPS = ["backgroundColor", "color", "borderRadius", "borderBottomWidth", "borderTopWidth",
          "boxShadow", "padding", "fontSize", "fontFamily", "minHeight", "width", "height"]
