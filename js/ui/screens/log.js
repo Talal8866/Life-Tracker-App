@@ -93,7 +93,10 @@ export function vLog(ctx) {
     var ids = g[1].filter(function (id) {
       return list.indexOf(id) >= 0;
     });
-    if (!ids.length) return;
+    if (!ids.length) {
+      if (g[0] === "Start") h += ctx.workDoneBox();
+      return;
+    }
     var h0 = h;
     h = "";
     ids.forEach(function (id) {
@@ -112,6 +115,7 @@ export function vLog(ctx) {
         ctx.secBody(id, k).replace("<h2>" + ctx.SECN[id] + "</h2>", "") +
         "</div></section>";
     });
+    if (g[0] === "Start") h += ctx.workDoneBox();
     var nl = ids.filter(function (id) {
       return ctx.secLeft(pr, id);
     }).length;

@@ -9,6 +9,7 @@ Spent USD|المصروف USD
 At work|في العمل
 Work|العمل
 Done|تم
+Done work tasks|مهام العمل المنجزة
 Today’s timeline|جدول اليوم
 Home|المنزل
 Office|المكتب
@@ -289,6 +290,8 @@ var R = [
   [/^Sunnah (\d+) of (\d+)$/, "السنن $1 من $2"],
   [/^(\d+) of (\d+)$/, "$1 من $2"],
   [/^(\d+) open$/, "$1 مفتوح"],
+  [/^(\d+) today$/, "$1 اليوم"],
+  [/^Show (\d+) older$/, "عرض $1 أقدم"],
   [/^(\d+) left$/, "بقي $1"],
   [/^(\d+) sections? left$/, "أقسام متبقية: $1"],
   [/^(\d+) overdue$/, "متأخرة: $1"],

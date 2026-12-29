@@ -417,8 +417,11 @@ export function createActionHandlers(ctx) {
         }
       }
     },
-    arct: function (i) {
-      ctx.ARCT = i;
+    dnt: function () {
+      ctx.DN_OPEN = !ctx.DN_OPEN;
+    },
+    wdt: function () {
+      ctx.WD_OPEN = !ctx.WD_OPEN;
     },
     wtall: function () {
       ctx.WTALL = !ctx.WTALL;
