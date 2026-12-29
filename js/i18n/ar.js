@@ -169,6 +169,7 @@ Outlook not connected|Outlook غير متصل
 Outlook connected|Outlook متصل
 Back to settings|العودة للإعدادات
 Count|عدّ
+Read|قراءة
 Reset this card|تصفير البطاقة
 Smaller text|تصغير الخط
 Larger text|تكبير الخط

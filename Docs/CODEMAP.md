@@ -32,7 +32,8 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 - Do not add other event wiring.
 
 ## Routing
-- Hash routes: `#now`, `#log`, `#week`, `#learn`, `#archive`, `#adhkar`, `#money`, `#set`, `#more-set-<section>`. Parsed in `goto()`; the `hashchange` listener at the end of `startApp()` calls `goto()` then `render()`.
+- Hash routes: `#now`, `#log`, `#week`, `#learn`, `#archive`, `#money`, `#set`, `#more-set-<section>`. Parsed in `goto()`; the `hashchange` listener at the end of `startApp()` calls `goto()` then `render()`.
+- Adhkar has no page: the lists open inside Log > Faith (`akRow` in `app.js`, `ui/screens/adhkar.js`). `#adhkar` opens the Log there.
 - Settings sections: `look`, `areas`, `targets`, `prayers`, `work`, `alerts`, `conn`, `data`. Open with `ACT.sso`, go back with `ACT.ssb`. Both set `location.hash`.
 - Pages and the dock: the `PG` array and `pgNav()`. Pages for turned-off areas are hidden by `areaPageOn()`.
 

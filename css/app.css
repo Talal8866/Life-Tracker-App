@@ -6264,3 +6264,8 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .hl-r small { grid-column: 1 / -1; color: var(--mute); font-size: var(--fs-xs); }
 .hl-t { display: grid; grid-template-columns: 1.1fr 1fr 1fr 0.8fr; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line); font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .hl-th { color: var(--mute); font-size: var(--fs-xs); border-top: 0; }
+
+/* adhkar inside Log > Faith */
+.akp{padding:0 0 10px}
+.akp-x{display:block;margin:8px auto 0}
+.akp-t{display:flex;justify-content:flex-end;gap:8px}
