@@ -4370,7 +4370,9 @@ export function startApp() {
   var MK = "out",
     MCAT = "Food",
     DR = { a: "", n: "", d: "" },
-    MF = "all";
+    MF = "all",
+    MW = {},
+    ME = null;
   function mf(n) {
     return (Math.round(n * 100) / 100).toLocaleString("en-US");
   }
@@ -4454,30 +4456,19 @@ export function startApp() {
       '</span></div><button data-a="mm" data-i="1" aria-label="Later month">›</button></div>'
     );
   }
-  /* Savings: optional card shown after the budget (never the page lead). */
+  /* Savings: one compact row. */
   function mTop() {
     var m = appState.state.money,
       bal = mBal(),
-      cur = esc(m.cur);
-    if (bal === null)
-      return box(
-        "Track savings (optional)",
-        row(
-          "Savings now",
-          "Enter what you have in savings today",
-          '<input type="number" id="mbal" class="num" inputmode="decimal" aria-label="Savings now">',
-        ) +
-          '<div class="add"><button class="btn" data-a="setbal">Set balance</button></div>',
-      );
-    var g = m.goal || 0,
-      pct = g > 0 ? Math.min(100, Math.round((bal / g) * 100)) : null;
-    return pcard({
-      k: "Savings",
-      t: mf(bal) + " " + cur,
-      s: g > 0 ? "Goal " + mf(g) + " " + cur : "",
-      r: pct,
-      rl: "Of goal",
-    });
+      g = m.goal || 0;
+    if (bal === null) return "";
+    return (
+      '<div class="mny-sav"><div><span>Savings</span><b dir="ltr">' +
+      mf(bal) + (g > 0 ? " / " + mf(g) : "") + " " + esc(m.cur) +
+      "</b></div>" +
+      (g > 0 ? '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, Math.round((bal / g) * 100))) + '%"></i></div>' : "") +
+      "</div>"
+    );
   }
   function mAdd() {
     var K = [
@@ -5066,6 +5057,18 @@ export function startApp() {
         LRT = value;
       },
     },
+    MW: {
+      get: () => MW,
+      set: (value) => {
+        MW = value;
+      },
+    },
+    ME: {
+      get: () => ME,
+      set: (value) => {
+        ME = value;
+      },
+    },
     MF: {
       get: () => MF,
       set: (value) => {
@@ -5175,6 +5178,7 @@ export function startApp() {
     lgg: { get: () => lgg },
     lrnNav: { get: () => lrnNav },
     lrnSec: { get: () => lrnSec },
+    CATS: { get: () => CATS },
     mAdd: { get: () => mAdd },
     mBal: { get: () => mBal },
     mTop: { get: () => mTop },
@@ -5697,6 +5701,19 @@ export function startApp() {
       get: () => MCAT,
       set: (value) => {
         MCAT = value;
+      },
+    },
+    mStats: { get: () => mStats },
+    MW: {
+      get: () => MW,
+      set: (value) => {
+        MW = value;
+      },
+    },
+    ME: {
+      get: () => ME,
+      set: (value) => {
+        ME = value;
       },
     },
     MF: {

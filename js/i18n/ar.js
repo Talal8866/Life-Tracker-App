@@ -1,6 +1,18 @@
 /* English -> Arabic. One "english|arabic" pair per line. */
 var D = {};
-`All clear|لا شيء متبقٍ
+`Of goal|من الهدف
+Log income to get a budget|سجّل الدخل لتظهر الميزانية
+Log as Withdraw|سجّلها كسحب
+Same spending as last month|المصروف مساوٍ للشهر الماضي
+Set aside from this month's income|يُقتطع من دخل هذا الشهر
+Savings balance|رصيد المدخرات
+Update balance|تحديث الرصيد
+Changing it restarts the count from now|تغييره يبدأ العدّ من الآن
+Total you are aiming for|المبلغ الذي تسعى إليه
+Withdrawal logged|سُجّل السحب
+To savings|إلى المدخرات
+From savings|من المدخرات
+All clear|لا شيء متبقٍ
 Nothing left on today’s timeline|لم يبقَ شيء في جدول اليوم
 effort|الجهد
 Effort|الجهد
@@ -303,6 +315,12 @@ var WR = "(?:" + Object.keys(W).join("|") + ")";
 var DATE = new RegExp("^(?:\\d{1,2} |" + WR + "(?:, | |$)|to )+(?:\\d{4})?$");
 var R = [
   [/^Now (.+)$/, "الآن $1"],
+  [/^(\S+) over$/, "$1 زيادة"],
+  [/^(\S+) spent$/, "$1 مصروف"],
+  [/^Budget was (\S+) (\S+)$/, "الميزانية كانت $1 $2"],
+  [/^Based on (\S+) income$/, "بحسب دخل $1"],
+  [/^Gap of (\S+) (\S+)$/, "عجز $1 $2"],
+  [/^(\S+) (\S+) (more|less) than last month( by this day)?$/, function (m, a, c, w, t) { return a + " " + c + (w === "more" ? " أكثر" : " أقل") + " من الشهر الماضي" + (t ? " حتى هذا اليوم" : ""); }],
   [/^Target (.+), on target$/, "الهدف $1، ضمن الهدف"],
   [/^Target (.+)$/, "الهدف $1"],
   [/^Planned (.+)$/, "المقرر $1"],

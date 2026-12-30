@@ -1001,6 +1001,9 @@ export function createActionHandlers(ctx) {
       ctx.MM = ctx
         .iso(new Date(+ctx.MM.slice(0, 4), +ctx.MM.slice(5, 7) - 1 + +i, 1))
         .slice(0, 7);
+      ctx.MF = "all";
+      ctx.ME = null;
+      ctx.MW = {};
     },
     mkind: function (i) {
       ctx.keepDR();
@@ -1009,14 +1012,6 @@ export function createActionHandlers(ctx) {
     mcat: function (i) {
       ctx.keepDR();
       ctx.MCAT = i;
-    },
-    settgt: function () {
-      var v = parseFloat(ctx.val("mtar"));
-      if (isNaN(v) || v < 0) {
-        ctx.notify("err", "Enter the save target", "", null, "form");
-        return false;
-      }
-      ctx.S.money.tgm[ctx.MM] = Math.round(v * 100) / 100;
     },
     setbal: function () {
       var v = parseFloat(ctx.val("mbal"));
@@ -1045,16 +1040,66 @@ export function createActionHandlers(ctx) {
       ctx.DR = { a: "", n: "", d: "" };
     },
     mfilter: function (i) {
-      ctx.MF = i;
+      ctx.keepDR();
+      ctx.MF = ctx.MF === i ? "all" : i;
+      ctx.ME = null;
+    },
+    mwk: function (i, k, el) {
+      ctx.keepDR();
+      ctx.MW[i] = el.getAttribute("aria-expanded") !== "true";
+      ctx.ME = null;
+    },
+    medit: function (i) {
+      ctx.keepDR();
+      ctx.ME = ctx.S.money.log[+i] || null;
+    },
+    mcancel: function () {
+      ctx.keepDR();
+      ctx.ME = null;
+    },
+    msave: function () {
+      var e = ctx.ME,
+        a = parseFloat(ctx.val("eamt"));
+      if (!e || ctx.S.money.log.indexOf(e) < 0) {
+        ctx.ME = null;
+        return;
+      }
+      if (!(a > 0)) {
+        ctx.notify("err", "Enter an amount", "", null, "form");
+        return false;
+      }
+      var d = ctx.val("edate"),
+        t = ctx.iso(new Date());
+      if (d && d.slice(0, 7) === e.d.slice(0, 7) && d <= t) e.d = d;
+      e.a = Math.round(a * 100) / 100;
+      e.n = ctx.val("enote");
+      if (e.k === "out") e.c = ctx.val("ecat") || e.c;
+      ctx.keepDR();
+      ctx.ME = null;
     },
     fillgap: function (i) {
-      ctx.DR = { a: String(Math.abs(+i)), n: "", d: "" };
-      ctx.MK = "wd";
+      var w = {
+        d: ctx.defD(),
+        k: "wd",
+        a: Math.round(Math.abs(+i) * 100) / 100,
+        c: "",
+        n: "",
+        t: Date.now(),
+      };
+      ctx.keepDR();
+      ctx.S.money.log.push(w);
+      offerUndo("Withdrawal logged", String(w.a), "Undo", function () {
+        var q = ctx.S.money.log,
+          x = q.indexOf(w);
+        if (x >= 0) q.splice(x, 1);
+      });
     },
     delm: function (i) {
       var log = ctx.S.money.log,
         e = log[+i];
       if (!e) return false;
+      ctx.keepDR();
+      ctx.ME = null;
       log.splice(+i, 1);
       offerUndo("Entry deleted", (e.n || e.c || "Entry") + " · " + e.a, "Undo", function () {
         var q = ctx.S.money.log;
@@ -1065,6 +1110,9 @@ export function createActionHandlers(ctx) {
       var m = ctx.S.money;
       m.cur = ctx.val("mcur") || "USD";
       m.goal = parseFloat(ctx.val("mgoal")) || 0;
+      var v = parseFloat(ctx.val("mtar")) || 0;
+      if (v >= 0 && v !== ctx.mStats(ctx.MM).plan)
+        m.tgm[ctx.MM] = Math.round(v * 100) / 100;
     },
     csv: function () {
       ctx.dl(
