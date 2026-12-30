@@ -113,13 +113,15 @@ export function vMoney(ctx) {
       short(w.lo) + " to " + short(w.hi) + "</span><b>" + ctx.mf(w.sum) + "</b></button>";
     if (!open) return;
     var day = "";
+    list += '<div class="mny-open">';
     w.list.forEach(function (o) {
       var e = o.e;
       if (e.d !== day) {
+        if (day) list += "</div></div>";
         day = e.d;
-        list += '<div class="mny-day"><span>' +
-          ctx.parse(e.d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) +
-          "</span><span>" + (w.days[day] ? ctx.mf(w.days[day]) : "") + "</span></div>";
+        var dd = ctx.parse(e.d);
+        list += '<div class="mny-d"><div class="mny-dt"><b>' + dd.getDate() + "</b><span>" +
+          dd.toLocaleDateString("en-GB", { weekday: "short" }) + '</span></div><div class="mny-di">';
       }
       if (ctx.ME === e) {
         list += editor(ctx, e, ym, dim);
@@ -130,6 +132,7 @@ export function vMoney(ctx) {
         (e.n ? "<span data-noi18n>" + ctx.esc(e.n) + "</span><small>" + ctx.esc(cat) + "</small>" : "<span>" + ctx.esc(cat) + "</span>") +
         "</span><b>" + TS[e.k] + ctx.mf(e.a) + "</b></button>";
     });
+    list += "</div></div></div>";
   });
   if (!rec.length) list = '<p class="note">Nothing here for this month yet.</p>';
   h += "<h2>Entries</h2>" +
