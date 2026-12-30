@@ -145,7 +145,19 @@ export function startApp() {
     ["fayrouz", "Fayrouz", "#E8F1EF", "#138A86"],
     ["lazuward", "Lazuward", "#EBEEF6", "#2F4F9E"],
   ];
-  function applyTheme() {
+  /* Text size is per device: its own key, never synced. */
+function textSize() {
+  var n = 100;
+  try { n = +localStorage.getItem("tracker-ts") || 100; } catch (e) {}
+  return [80, 85, 90, 95, 100, 105, 110].indexOf(n) < 0 ? 100 : n;
+}
+function applyTextSize() {
+  var p = textSize() / 100;
+  [["xs", 12], ["s", 14], ["m", 16], ["l", 20], ["xl", 28]].forEach(function (x) {
+    document.documentElement.style.setProperty("--fs-" + x[0], x[1] * p + "px");
+  });
+}
+function applyTheme() {
     var t = appState.state.ui && appState.state.ui.theme;
     if (
       !THEMES.some(function (x) {
@@ -154,6 +166,7 @@ export function startApp() {
     )
       t = "zaytun";
     document.documentElement.setAttribute("data-theme", t);
+    applyTextSize();
   }
   applyTheme();
   var D,
@@ -4246,7 +4259,9 @@ export function startApp() {
   }
 
   var AKO = "", /* adhkar list open in the Log: "", "m" or "e" */
-    AKF = 24,
+    AKF = (function () {
+      try { return Math.max(18, Math.min(40, +localStorage.getItem("tracker-akfs") || 24)); } catch (e) { return 24; }
+    })(),
     AKS = {
       k: [
         "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
@@ -4969,6 +4984,8 @@ export function startApp() {
     weekDays: weekDays, buildReport: buildReport,
   });
   const appContext = createAppContext({
+    textSize: { get: () => textSize },
+    applyTextSize: { get: () => applyTextSize },
     ADK: {
       get: () => ADK,
       set: (value) => {
@@ -5572,6 +5589,8 @@ export function startApp() {
     return ok;
   }
   const actionContext = createAppContext({
+    textSize: { get: () => textSize },
+    applyTextSize: { get: () => applyTextSize },
     ADK: {
       get: () => ADK,
       set: (value) => {
