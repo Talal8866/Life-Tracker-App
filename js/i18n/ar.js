@@ -236,6 +236,25 @@ Track savings (optional)|تتبّع المدخرات (اختياري)
 Enter what you have in savings today|أدخل ما لديك من مدخرات اليوم
 USD left|USD متبقٍ
 Sync now|مزامنة الآن
+Watch|الساعة
+No data|لا بيانات
+Distance, km|المسافة، كم
+Active calories|السعرات النشطة
+Resting heart rate|نبض الراحة
+HRV, ms|تغير النبض، مللي ثانية
+Oxygen %|الأكسجين %
+Blood pressure|ضغط الدم
+Weight, kg|الوزن، كغ
+Breathing / min|التنفس بالدقيقة
+In bed|في السرير
+Deep|عميق
+Awake|مستيقظ
+Heart range|مدى النبض
+7-day average|معدل ٧ أيام
+Permissions|الأذونات
+Sync from the Android app|زامن من تطبيق أندرويد
+Count steps in score|احتساب الخطوات في النتيجة
+Daily steps target|هدف الخطوات اليومي
 Permissions|الأذونات
 Activity|النشاط
 Heart|القلب

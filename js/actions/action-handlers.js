@@ -271,8 +271,8 @@ export function createActionHandlers(ctx) {
     akfs: function (i) {
       ctx.AKF = Math.max(18, Math.min(40, ctx.AKF + +i));
     },
-    hlday: function (i) {
-      ctx.hl.pick(String(i));
+    hwt: function () {
+      ctx.hl.toggle();
     },
     hlperm: function () {
       ctx.health.settings();
@@ -1132,6 +1132,8 @@ export function createActionHandlers(ctx) {
         bkw: o0.bkw,
         rest: q("srs") ? +q("srs").value : o0.rest,
         snd: gc("snd", o0.snd),
+        hsc: gc("hsc", o0.hsc || 0),
+        steps: fe("sst", "steps", 8000),
         mods: o0.mods,
         po: ["pf", "pd", "pa", "pm", "pi"].map(function (id, i) {
           return q(id) ? +q(id).value || 0 : (o0.po || [])[i] || 0;

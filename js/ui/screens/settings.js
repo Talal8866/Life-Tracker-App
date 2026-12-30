@@ -169,9 +169,12 @@ function vTargets(ctx) {
   var h = ctx.tgRows(ctx.S.set, num),
     cut = h.indexOf('<div class="row"><span>Wake time, days off'),
     rest = h.indexOf('<div class="row"><span>Rest day');
-  if (cut < 0 || rest < 0) return '<div class="box">' + h + "</div>";
+  var w =
+    chk(ctx, "Count steps in score", "hsc", ctx.S.set.hsc) +
+    num("Daily steps target", "sst", ctx.S.set.steps || 8000);
+  if (cut < 0 || rest < 0) return '<div class="box">' + h + w + "</div>";
   return (
-    '<div class="box">' + h.slice(0, cut) + "</div>" +
+    '<div class="box">' + h.slice(0, cut) + w + "</div>" +
     ctx.pbox("Daily rhythm", h.slice(cut))
   );
 }

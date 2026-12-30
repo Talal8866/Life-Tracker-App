@@ -14,7 +14,7 @@ var GAP_MIN = 90; /* sleep pieces further apart than this are separate sessions 
 function r1(n) { return Math.round(n * 10) / 10; }
 function r0(n) { return Math.round(n); }
 
-export function createHealth({ getState, save, render, iso }) {
+export function createHealth({ getState, save, render, iso, after }) {
   var busy = false;
 
   function plugin() {
@@ -265,6 +265,7 @@ export function createHealth({ getState, save, render, iso }) {
       h.last = Date.now();
       /* keep the synced state small: newest KEEP_DAYS days only */
       Object.keys(h.days).sort().slice(0, -KEEP_DAYS).forEach(function (k) { delete h.days[k]; });
+      if (after) after(getState());
       save();
       render();
       return { ok: true, errors: Object.keys(h.err).length };
