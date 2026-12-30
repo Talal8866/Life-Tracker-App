@@ -6257,3 +6257,27 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .hw-i { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: var(--fs-s); font-variant-numeric: tabular-nums; }
 .hw-s { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding: 10px 0; }
 .hw-s small { margin-inline-start: auto; }
+
+/* Money page */
+.mny-gap,.mny-sav{background:var(--sf);border:1px solid var(--line);border-radius:var(--r-m);padding:10px 14px;margin-top:10px}
+.mny-gap{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mny-late,#a0491c);font-weight:600}
+.mny-sav>div:first-child{display:flex;justify-content:space-between;gap:10px}
+.mny-sav .bar{margin:8px 0 0}
+.mny-cmp{margin:8px 4px 0;font-size:var(--fs-s);color:var(--mute)}
+.mny-cat,.mny-wk,.mny-r{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+.mny-cat{padding:11px 14px}
+.mny-cat:last-child,.mny-list>:last-child{border-bottom:0}
+.mny-cat>span{width:34%}
+.mny-cat .bar{flex:1;margin:0}
+.mny-cat>b{min-width:52px;text-align:end}
+.mny-cat[aria-pressed="true"]{background:var(--line)}
+.mny-wk{justify-content:space-between;font-weight:600}
+.mny-wk[aria-expanded="false"]{color:var(--mute)}
+.mny-r{justify-content:space-between;min-height:44px;padding:8px 0}
+.mny-r>span{display:flex;align-items:baseline;gap:8px;min-width:0;overflow-wrap:anywhere}
+.mny-r small{color:var(--mute);font-size:var(--fs-xs)}
+.mny-r>b{white-space:nowrap}
+.mny-r.in>b,.mny-r.sv>b,.mny-r.wd>b{color:#5a7a2a}
+.mny-ed{padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.mny-act{display:flex;gap:8px;margin-top:10px}
+.mny-clear{margin:0 0 8px;background:var(--sf);border:1px solid var(--line-strong);border-radius:99px;padding:6px 12px;font:inherit;color:var(--ink)}
