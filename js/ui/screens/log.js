@@ -95,6 +95,7 @@ export function vLog(ctx) {
     });
     if (!ids.length) {
       if (g[0] === "Start") h += ctx.workDoneBox();
+      if (g[0] === "Body and mind") h += ctx.watchBox(k);
       return;
     }
     var h0 = h;
@@ -116,6 +117,7 @@ export function vLog(ctx) {
         "</div></section>";
     });
     if (g[0] === "Start") h += ctx.workDoneBox();
+    if (g[0] === "Body and mind") h += ctx.watchBox(k);
     var nl = ids.filter(function (id) {
       return ctx.secLeft(pr, id);
     }).length;

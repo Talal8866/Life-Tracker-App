@@ -613,6 +613,11 @@ export function createTrackerModel({
     (getState().cx || []).forEach(function (x) {
       if (x.sc && sectionOn(x.sec)) A(x.l, cxF(x, k), 3, "cx" + x.id);
     });
+    /* optional: watch steps against a target, only on days that have a step count */
+    var hs = getState().set,
+      hd = ((getState().health || {}).days || {})[k],
+      st = d.hw && d.hw.st != null ? d.hw.st : hd && hd.st;
+    if (hs.hsc && st != null) A("Steps", st / (hs.steps || 8000), 5, "steps");
     return it;
   }
   function pcOf(it) {

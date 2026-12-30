@@ -17,6 +17,16 @@ export function createChangeHandlers(ctx) {
       d.cx = d.cx || {};
       d.cx[t.dataset.k] = Math.max(0, parseFloat(v) || 0);
     },
+    hw: function (v, t) {
+      var d = ctx.E(ctx.vd()),
+        k = t.dataset.k,
+        x = String(v).trim(),
+        ok = k === "bp" ? /^\d{2,3}\/\d{2,3}$/.test(x) : parseFloat(x) >= 0;
+      d.hw = d.hw || {};
+      /* blank or unreadable goes back to the watch value */
+      if (ok) d.hw[k] = k === "bp" ? x : parseFloat(x);
+      else delete d.hw[k];
+    },
     cxtm: function (v, t) {
       var d = ctx.E(ctx.vd()),
         m = /^(\d\d):(\d\d)$/.exec(v || "");

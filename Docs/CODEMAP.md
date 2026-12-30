@@ -34,6 +34,7 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 ## Routing
 - Hash routes: `#now`, `#log`, `#week`, `#learn`, `#money`, `#set`, `#more-set-<section>`. Parsed in `goto()`; the `hashchange` listener at the end of `startApp()` calls `goto()` then `render()`.
 - Archive has no page: done timeline items are the `doneBox()` row on Now, done work tasks are `workDoneBox()` inside the Start group in Log, after the Work box. `#archive` and `#work` open them.
+- Health has no page: the collapsed Watch row (`ui/screens/health.js`) sits in Log > Body and mind. `#health` and `#more-health` open it. `domain/health-fill.js` copies sleep, bed, wake and home workout into the day after a sync; typed values win (`day.hk`), edited watch values live in `day.hw`.
 - Adhkar has no page: the lists open inside Log > Faith (`akRow` in `app.js`, `ui/screens/adhkar.js`). `#adhkar` opens the Log there.
 - Settings sections: `look`, `areas`, `targets`, `prayers`, `work`, `alerts`, `conn`, `data`. Open with `ACT.sso`, go back with `ACT.ssb`. Both set `location.hash`.
 - Pages and the dock: the `PG` array and `pgNav()`. Pages for turned-off areas are hidden by `areaPageOn()`.

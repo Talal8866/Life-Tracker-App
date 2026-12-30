@@ -5,7 +5,6 @@ export function vMore(ctx) {
     {
       learn: ctx.vLearn,
       money: ctx.vMoney,
-      health: ctx.vHealth,
       set: function () {
         return ctx.vSet();
       },

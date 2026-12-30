@@ -36,6 +36,7 @@ import { vSet as render_vSet } from "./ui/screens/settings.js";
 import { adhkarPanel as render_adhkarPanel } from "./ui/screens/adhkar.js";
 import { createHealth } from "./services/health-connect.js";
 import { createHealthUi } from "./ui/screens/health.js";
+import { fillFromWatch } from "./domain/health-fill.js";
 
 export function startApp() {
   const { blank, fix } = createTrackerSchema({
@@ -72,8 +73,7 @@ export function startApp() {
       ? areaOn("learn")
       : id === "money"
         ? areaOn("money")
-        : id === "health" ||
-            id === "set" ||
+        : id === "set" ||
             id === "now" ||
             id === "log" ||
             id === "week" ||
@@ -1699,7 +1699,6 @@ export function startApp() {
   function subCard() {
     var t = iso(new Date());
     if (sub === "money") return "";
-    if (sub === "health") return hlUi.card({ pcard: pcard, iso: iso, esc: esc });
     return "";
   }
   /* ---------- work ---------- */
@@ -4352,15 +4351,12 @@ export function startApp() {
 
   var MSEC = [
     ["learn", "Learn"],
-    ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
   ];
   var MIC = {
     learn:
       '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h13"/>',
-    health:
-      '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>',
     set: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   };
@@ -4544,7 +4540,6 @@ export function startApp() {
   }
   function moreStat(id) {
     var t = iso(new Date());
-    if (id === "health") return hlUi.stat();
     if (id === "money") return moneyLeft();
     if (id === "learn") {
       var LN = 0,
@@ -4559,7 +4554,6 @@ export function startApp() {
     return MSEC.filter(function (s) {
       return (
         s[0] === "set" ||
-        s[0] === "health" ||
         (s[0] === "learn" && areaOn("learn")) ||
         (s[0] === "money" && areaOn("money"))
       );
@@ -4588,7 +4582,7 @@ export function startApp() {
   }
   var HS = [],
     SSEC = "",
-    SUBS = ["learn", "money", "health", "set"],
+    SUBS = ["learn", "money", "set"],
     TABS = ["now", "log", "week", "more"];
   function rk() {
     return tab + (tab === "more" ? "-" + sub : "");
@@ -4622,6 +4616,18 @@ export function startApp() {
       }, 80);
       return true;
     }
+    /* old Health links open the Watch row in Log > Body and mind */
+    if (old === "health") {
+      tab = "log";
+      LGT = "lg-body-and-mind";
+      LAUTO = false;
+      hlUi.open();
+      setTimeout(function () {
+        var e = document.querySelector('[data-a="hwt"]');
+        if (e) e.scrollIntoView({ block: "center" });
+      }, 80);
+      return true;
+    }
     if (!areaPageOn(t)) {
       tab = "more";
       sub = "home";
@@ -4647,7 +4653,7 @@ export function startApp() {
       WVIEW = "week";
       return true;
     }
-    if (t === "health" || t === "money" || t === "set") {
+    if (t === "money" || t === "set") {
       tab = "more";
       sub = t;
       SSEC = t === "set" ? m[1] || "" : "";
@@ -4664,7 +4670,6 @@ export function startApp() {
     ["log", "Log"],
     ["week", "Week"],
     ["learn", "Learn"],
-    ["health", "Health"],
     ["money", "Money"],
     ["set", "Settings"],
   ];
@@ -5217,7 +5222,7 @@ export function startApp() {
     times: { get: () => times },
     upBanner: { get: () => upBanner },
     adhkarPanel: { get: () => adhkarPanel },
-    vHealth: { get: () => vHealth },
+    watchBox: { get: () => watchBox },
     vLearn: { get: () => vLearn },
     vMoney: { get: () => vMoney },
     vReports: { get: () => vReports },
@@ -5245,9 +5250,12 @@ export function startApp() {
     save: save,
     render: render,
     iso: iso,
+    after: function (S) {
+      fillFromWatch(S, E, iso(new Date()));
+    },
   });
   const hlUi = createHealthUi(healthSvc);
-  const vHealth = () => hlUi.view({ esc: esc });
+  const watchBox = (k) => hlUi.box({ esc: esc, k: k, day: D(k), days: healthSvc.store().days });
   const vNow = (...args) => render_vNow(appContext, ...args);
   const vLog = (...args) => render_vLog(appContext, ...args);
   const vWeek = (...args) => render_vWeek(appContext, ...args);
