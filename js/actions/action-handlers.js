@@ -164,6 +164,11 @@ export function createActionHandlers(ctx) {
       ctx.S.ui.lang = i;
     },
 
+    tsize: function (i) {
+      try { localStorage.setItem("tracker-ts", i); } catch (e) {}
+      ctx.applyTextSize();
+    },
+
     theme: function (i) {
       ctx.S.ui = ctx.S.ui || {};
       ctx.S.ui.theme = i;
@@ -270,6 +275,7 @@ export function createActionHandlers(ctx) {
     },
     akfs: function (i) {
       ctx.AKF = Math.max(18, Math.min(40, ctx.AKF + +i));
+      try { localStorage.setItem("tracker-akfs", ctx.AKF); } catch (e) {}
     },
     hwt: function () {
       ctx.hl.toggle();

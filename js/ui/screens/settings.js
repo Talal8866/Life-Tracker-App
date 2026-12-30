@@ -149,6 +149,14 @@ function vLook(ctx) {
     }).join("") +
     "</div>" +
     ctx.pbox(
+      "Text size",
+      '<div class="tsz" dir="ltr">' +
+        [80, 85, 90, 95, 100, 105, 110].map(function (n) {
+          return '<button data-a="tsize" data-i="' + n + '" aria-pressed="' + (ctx.textSize() === n) + '">' + n + "</button>";
+        }).join("") +
+        "</div>",
+    ) +
+    ctx.pbox(
       "Language",
       '<div class="langx" data-noi18n>' +
         [["ar", "العربية"], ["en", "English"]].map(function (x) {

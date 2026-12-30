@@ -195,6 +195,7 @@ Fayrouz|فيروز
 Lazuward|لازورد
 Sound|الصوت
 Calm sounds|أصوات هادئة
+Text size|حجم الخط
 sounds on|الصوت مفعّل
 sounds off|الصوت متوقف
 Areas|الأقسام

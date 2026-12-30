@@ -6292,3 +6292,7 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .mny-ed{padding:4px 0 12px;border-bottom:1px solid var(--line)}
 .mny-act{display:flex;gap:8px;margin-top:10px}
 .mny-clear{margin:0 0 8px;background:var(--sf);border:1px solid var(--line-strong);border-radius:99px;padding:6px 12px;font:inherit;color:var(--ink)}
+
+.tsz{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.tsz button{min-height:44px;padding:0;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px}
+.tsz button[aria-pressed=true]{border-width:3px;font-weight:700}
