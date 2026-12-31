@@ -46,6 +46,10 @@ export function createActionHandlers(ctx) {
     return true;
   }
   return {
+    setupAccount: function () {
+      ctx.agOpen("in");
+      return false;
+    },
     setupDone: function () {
       return ctx.finishSetup();
     },
@@ -162,6 +166,9 @@ export function createActionHandlers(ctx) {
     lang: function (i) {
       ctx.S.ui = ctx.S.ui || {};
       ctx.S.ui.lang = i;
+      document.querySelectorAll('#setupx [data-a="lang"]').forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.i === i);
+      });
     },
 
     tsize: function (i) {

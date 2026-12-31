@@ -6296,3 +6296,12 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .tsz{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .tsz button{min-height:44px;padding:0;border:1px solid currentColor;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px}
 .tsz button[aria-pressed=true]{border-width:3px;font-weight:700}
+
+/* setup: language and account on top, main actions pinned to the bottom */
+.setupx .setup-in { padding: 16px 20px 0; overflow: visible; }
+.setup-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.setup-top .langx { padding: 0; }
+.setup-top .langx button { flex: none; padding: 0 12px; }
+.setup-top .setup-skip { margin: 0; }
+.setup-foot { position: sticky; bottom: 0; background: var(--sf); padding-bottom: 12px; }
+.setup-foot .setup-actions { margin-top: 0; padding-top: 12px; }

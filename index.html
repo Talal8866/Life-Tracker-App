@@ -23,6 +23,10 @@
   </main>
   <dialog class="setupx" id="setupx" closedby="none" aria-labelledby="setup-t">
     <div class="setup-in">
+      <div class="setup-top">
+        <div class="langx" data-noi18n><button data-a="lang" data-i="ar" lang="ar">العربية</button><button data-a="lang" data-i="en" lang="en">English</button></div>
+        <button class="setup-skip" data-a="setupAccount">I already have an account</button>
+      </div>
       <p class="setup-k">Life Tracker · Quick setup</p>
       <h1 class="setup-t" id="setup-t">What would you like to track?</h1>
       <p class="setup-s">Start with the essentials. Add or remove any area later in Settings.</p>
@@ -34,8 +38,10 @@
         <label class="setup-opt"><input type="checkbox" data-setup-area="money"><span>Money<small>Income, spending, and savings</small></span></label>
         <label class="setup-opt"><input type="checkbox" data-setup-area="digital"><span>Screen time<small>Phone and games tracking</small></span></label>
       </div>
+      <div class="setup-foot">
       <div class="setup-actions"><button class="btn" data-a="setupDone">Get started</button></div>
       <button class="setup-skip" data-a="setupSkip">Keep only the essentials</button>
+      </div>
     </div>
   </dialog>
   <dialog class="agx" id="agx" closedby="none" aria-labelledby="agx-t"></dialog>
