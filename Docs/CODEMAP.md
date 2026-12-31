@@ -54,7 +54,7 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 - Ids: `wake meds ex pt sleep bed p0..p4 sn q am pm jm focus work water sp br mood calm pain jn phone games pz`. `sn` is all sunnah rak’at as one input. `work` is the whole Work box.
 - Saving is `ACT.iesave`. Names: `S.lbl[id]` (built-in) or `c.l` (manual). Count in score: `S.nsc[id] = 1` means off (built-in) or `c.sc` (manual). Targets: `TK` maps an id to its key in `S.set`. `edDef(id)` is the default name shown in the log.
 - Remove sets `S.hide[id]`. It affects the score (`items`, `cats`) and section progress (`secProg`). Count in score off affects the score only.
-- Test: `python3 tests/e2e/log_edit.py [shots_dir]`.
+- Since Jan 2027 the editors live only in Settings > Inputs and targets (`inputsView()` in `app.js`); the Log has no edit mode. Test: `python3 tests/e2e/log_edit.py [shots_dir]`.
 - Manual input types (`CXT`): y yes/no, c counter, n number, s scale, t clock. Clock values are minutes since midnight + 1 (0 = not logged), set by `CHG.cxtm`, shown by `cxClk()`. Clock has no target. Test: `python3 tests/e2e/clock_input.py`.
 
 ## Log rules

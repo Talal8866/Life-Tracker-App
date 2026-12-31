@@ -3436,6 +3436,13 @@ function applyTheme() {
           '" aria-label="Bedtime target days off"></label><label class="ie-l">Bedtime target, work days, blank = automatic<input type="time" id="iet2" value="' +
           esc(appState.state.set.bkw || "") +
           '" aria-label="Bedtime target work days"></label>';
+      else if (id === "focus")
+        f +=
+          '<label class="ie-l">Target, days off<input type="number" class="num" id="iet" inputmode="numeric" min="0" value="' +
+          appState.state.set.focus +
+          '" aria-label="Target days off"></label><label class="ie-l">Target, work days<input type="number" class="num" id="iet2" inputmode="numeric" min="0" value="' +
+          (appState.state.set.job.jf || 120) +
+          '" aria-label="Target work days"></label>';
       else if (TK[id] && !(id === "q" && appState.state.set.qp > 0))
         f +=
           '<label class="ie-l">Target, ' +
@@ -3471,6 +3478,7 @@ function applyTheme() {
     return (
       '<div class="ie"><span class="ie-n">' +
       NM(id) +
+      tgText(id) +
       '</span><button data-a="ied" data-i="' +
       id +
       '">Edit</button><button data-a="hide" data-i="' +
@@ -3488,6 +3496,46 @@ function applyTheme() {
           id +
           '">Restore</button></div>'
       : "";
+  }
+  /* The one place to control inputs: every editor lives here, the Log only logs. */
+  function inputsView() {
+    var s = appState.state.set,
+      G = [
+        ["Body", "body", ["morning", "body"], "wake bed sleep meds water pain ex pt sp br"],
+        ["Faith", "faith", ["faith"], "p0 p1 p2 p3 p4 sn q am pm jm"],
+        ["Work", "focus", ["work", "focus"], "work focus"],
+        ["Mind", "mind", ["mind", "screens"], "mood calm jn phone games pz"],
+      ],
+      h = "";
+    LEDIT = true;
+    G.forEach(function (g) {
+      if (g[0] === "Faith" && !s.mods.faith) return;
+      var ids = g[3].split(" ").filter(function (id) {
+        if (id === "work") return areaOn("work");
+        if (/^(phone|games|pz)$/.test(id)) return !!s.mods.digital;
+        return true;
+      });
+      (appState.state.cx || []).forEach(function (c) {
+        if (g[2].indexOf(c.sec) >= 0) ids.push("cx" + c.id);
+      });
+      h +=
+        box(g[0], ids.map(function (id) { return HD(id, ""); }).join("")) +
+        '<details class="addx"><summary class="btn alt">Add input</summary>' + cxAdd(g[1]) + "</details>";
+    });
+    LEDIT = false;
+    return h;
+  }
+  function tgText(id) {
+    var s = appState.state.set,
+      c = cxOf(id),
+      t = c ? (c.k === "c" || c.k === "n" ? c.tg : 0) : TK[id] ? s[TK[id]] : 0,
+      u = c ? "" : TU[id];
+    if (id === "q" && s.qp > 0) {
+      t = s.qp;
+      u = "pages";
+    }
+    if (id === "focus" && s.job.on) t = t + " / " + (s.job.jf || 120);
+    return t || t > 0 ? "<small>" + t + (u ? " " + u : "") + "</small>" : "";
   }
   function cxAdd(id) {
     return box(
@@ -4061,79 +4109,6 @@ function applyTheme() {
     );
   }
 
-  var TGR = [
-    ["water", "swa", "Water, glasses", "water"],
-    ["sleep", "ssl", "Sleep, hours", "sleep"],
-    ["phone", "sph", "Phone limit, min", "phone"],
-    ["games", "sgm", "Games limit, min", "games"],
-    ["focus", "sfc", "Focus per day, min", "focus"],
-    ["sp", "swm", "Home workout, min", "wm", "0 = any length counts"],
-    ["q", "sqm", "Quran, min per day", "qm", "0 = no minutes target"],
-    ["q", "sqp", "Quran, pages per day", "qp", "0 = pages not tracked"],
-    ["br", "sbn", "Breathing sessions per day", "bn", "0 = one session counts"],
-    ["pz", "spn", "Chess puzzles per day", "pn", "0 = any amount counts"],
-  ];
-  function tgRows(s, f) {
-    var m = s.mods || {},
-      h = "";
-    TGR.forEach(function (t) {
-      var id = t[0];
-      if (hidn(id)) return;
-      if ((id === "phone" || id === "games" || id === "pz") && !m.digital)
-        return;
-      if (id === "q" && !m.faith) return;
-      h += f(t[2], t[1], s[t[3]], t[4]);
-    });
-    h +=
-      row(
-        "Wake time, days off",
-        "Blank = automatic",
-        '<input type="time" id="swk" value="' +
-          esc(s.wku || "") +
-          '" aria-label="Wake time days off">',
-      ) +
-      row(
-        "Wake time, work days",
-        "Blank = from work start and commute",
-        '<input type="time" id="swkw" value="' +
-          esc(s.wkw || "") +
-          '" aria-label="Wake time work days">',
-      );
-    (appState.state.cx || []).forEach(function (c) {
-      if (c.k === "c" || c.k === "n")
-        h += row(
-          esc(c.l),
-          "0 = none",
-          '<input type="number" class="num" id="cxt-' +
-            c.id +
-            '" value="' +
-            (c.tg || 0) +
-            '" min="0" inputmode="decimal" aria-label="' +
-            esc(c.l) +
-            ' target">',
-        );
-    });
-    return (
-      h +
-      row(
-        "Rest day",
-        "No focus target that day",
-        '<select id="srs" aria-label="Rest day">' +
-          DN.map(function (n, i) {
-            return (
-              '<option value="' +
-              i +
-              '"' +
-              (s.rest === i ? " selected" : "") +
-              ">" +
-              n +
-              "</option>"
-            );
-          }).join("") +
-          "</select>",
-      )
-    );
-  }
   function adpView() {
     var k = iso(new Date()),
       DT = { j: "job days", f: "Fridays", o: "off days" },
@@ -5222,6 +5197,7 @@ function applyTheme() {
     },
     acUI: { get: () => acUI },
     adpView: { get: () => adpView },
+    inputsView: { get: () => inputsView },
     arcDay: { get: () => arcDay },
     arcList: { get: () => arcList },
     doneBox: { get: () => doneBox },
@@ -5298,7 +5274,6 @@ function applyTheme() {
     subCard: { get: () => subCard },
     suggest: { get: () => suggest },
     telapsed: { get: () => telapsed },
-    tgRows: { get: () => tgRows },
     tgl: { get: () => tgl },
     times: { get: () => times },
     upBanner: { get: () => upBanner },
@@ -5978,6 +5953,7 @@ function applyTheme() {
     edDef: { get: () => edDef },
     edName: { get: () => edName },
     cxOf: { get: () => cxOf },
+    inputsView: { get: () => inputsView },
     render: { get: () => render },
     reportMd: { get: () => reportMd },
     save: { get: () => save },

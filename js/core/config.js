@@ -34,7 +34,7 @@ export const DS = {
   qp: 0,
   pn: 5,
   wku: "",
-  rest: 0,
+  rest: 5,
   snd: 1,
   nt: { on: 1, pl: 1, prayer: 1, focus: 1, evening: 1, water: 0, lead: 0 },
   job: {

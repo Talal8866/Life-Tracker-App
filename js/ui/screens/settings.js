@@ -53,14 +53,8 @@ function sections(ctx) {
     },
     {
       id: "targets",
-      t: "Daily targets",
-      sum:
-        "Sleep " +
-        s.sleep +
-        "h · Water " +
-        s.water +
-        " · Focus " +
-        hm(s.focus),
+      t: "Inputs and targets",
+      sum: "Show, rename, targets, score",
       view: vTargets,
     },
     {
@@ -174,16 +168,23 @@ function vAreas(ctx) {
   return '<div class="box">' + ctx.areaSettings() + "</div>";
 }
 function vTargets(ctx) {
-  var h = ctx.tgRows(ctx.S.set, num),
-    cut = h.indexOf('<div class="row"><span>Wake time, days off'),
-    rest = h.indexOf('<div class="row"><span>Rest day');
-  var w =
-    chk(ctx, "Count steps in score", "hsc", ctx.S.set.hsc) +
-    num("Daily steps target", "sst", ctx.S.set.steps || 8000);
-  if (cut < 0 || rest < 0) return '<div class="box">' + h + w + "</div>";
+  var t = ctx.S.set;
   return (
-    '<div class="box">' + h.slice(0, cut) + w + "</div>" +
-    ctx.pbox("Daily rhythm", h.slice(cut))
+    ctx.inputsView() +
+    ctx.pbox(
+      "Score and days",
+      chk(ctx, "Count steps in score", "hsc", t.hsc) +
+        num("Daily steps target", "sst", t.steps || 8000) +
+        ctx.row(
+          "Rest day",
+          "No focus target that day, unless you work",
+          '<select id="srs" aria-label="Rest day">' +
+            ctx.DN.map(function (n, i) {
+              return '<option value="' + i + '"' + (t.rest === i ? " selected" : "") + ">" + n + "</option>";
+            }).join("") +
+            "</select>",
+        ),
+    )
   );
 }
 function vPrayers(ctx) {
@@ -251,7 +252,7 @@ function vWork(ctx) {
           "",
           '<input type="date" id="jfr" value="' + jb.from + '" aria-label="From date">',
         ),
-    ) + ctx.pbox("Focus", num("Focus on work days, min", "jfo", jb.jf))
+    )
   );
 }
 function vAlerts(ctx) {

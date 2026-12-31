@@ -144,10 +144,6 @@ export function vLog(ctx) {
       (ctx.openDay(k) ? "Finish today" : "Reopen today") +
       "</button>";
   fa +=
-    '<button class="lbtn" data-a="ledit" aria-pressed="' +
-    (ctx.LEDIT ? "true" : "false") +
-    '">' +
-    (ctx.LEDIT ? "Done editing" : "Edit inputs") +
-    "</button>";
+    '<button class="lbtn" data-a="sso" data-i="targets">Inputs and targets</button>';
   return h + '<div class="lact' + (isToday ? "" : " one") + '">' + fa + "</div>";
 }
