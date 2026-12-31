@@ -6305,3 +6305,15 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .setup-top .setup-skip { margin: 0; }
 .setup-foot { position: sticky; bottom: 0; background: var(--sf); padding-bottom: 12px; }
 .setup-foot .setup-actions { margin-top: 0; padding-top: 12px; }
+
+/* Steppers: no native spinners (the +/- buttons do that), room for the unit placeholder */
+.stp .num {
+  width: 64px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.stp .num::-webkit-inner-spin-button,
+.stp .num::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
