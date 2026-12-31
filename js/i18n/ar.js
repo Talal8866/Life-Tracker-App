@@ -342,7 +342,12 @@ Running|ركض
 Cycling|دراجة
 Strength|قوة
 Football|كرة قدم
-Workout|تمرين`.split("\n").forEach(function (l) { var p = l.split("|"); D[p[0]] = p[1]; });
+Workout|تمرين
+Written|كُتبت
+Add note|أضف ملاحظة
+Journal note|ملاحظة اليوميات
+Quran pages|صفحات القرآن
++25 min|+25 دقيقة`.split("\n").forEach(function (l) { var p = l.split("|"); D[p[0]] = p[1]; });
 var W = {};
 "Sunday:الأحد,Monday:الاثنين,Tuesday:الثلاثاء,Wednesday:الأربعاء,Thursday:الخميس,Friday:الجمعة,Saturday:السبت,Sun:الأحد,Mon:الاثنين,Tue:الثلاثاء,Wed:الأربعاء,Thu:الخميس,Fri:الجمعة,Sat:السبت,January:كانون الثاني,February:شباط,March:آذار,April:نيسان,May:أيار,June:حزيران,July:تموز,August:آب,September:أيلول,October:تشرين الأول,November:تشرين الثاني,December:كانون الأول,Jan:كانون الثاني,Feb:شباط,Mar:آذار,Apr:نيسان,Jun:حزيران,Jul:تموز,Aug:آب,Sep:أيلول,Oct:تشرين الأول,Nov:تشرين الثاني,Dec:كانون الأول".split(",").forEach(function (x) { var p = x.split(":"); W[p[0]] = p[1]; });
 var WR = "(?:" + Object.keys(W).join("|") + ")";
@@ -355,6 +360,8 @@ var R = [
   [/^Based on (\S+) income$/, "بحسب دخل $1"],
   [/^Gap of (\S+) (\S+)$/, "عجز $1 $2"],
   [/^(\S+) (\S+) (more|less) than last month( by this day)?$/, function (m, a, c, w, t) { return a + " " + c + (w === "more" ? " أكثر" : " أقل") + " من الشهر الماضي" + (t ? " حتى هذا اليوم" : ""); }],
+  [/^Target (.+) h, from bed and wake$/, "الهدف $1 ساعة، من وقت النوم والاستيقاظ"],
+  [/^(\d+) of (\d+) min$/, "$1 من $2 دقيقة"],
   [/^Target (.+), on target$/, "الهدف $1، ضمن الهدف"],
   [/^Target (.+)$/, "الهدف $1"],
   [/^Planned (.+)$/, "المقرر $1"],

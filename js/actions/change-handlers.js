@@ -1,7 +1,9 @@
 export function createChangeHandlers(ctx) {
   return {
     bed: function (v) {
-      ctx.E(ctx.vd()).bed = v;
+      var d = ctx.E(ctx.vd());
+      d.bed = v;
+      ctx.fillSleep(d);
     },
     wki: function (v) {
       ctx.wkW(ctx.vd()).i = v;
@@ -34,7 +36,9 @@ export function createChangeHandlers(ctx) {
       d.cx[t.dataset.k] = m ? +m[1] * 60 + +m[2] + 1 : 0;
     },
     wake: function (v) {
-      ctx.E(ctx.vd()).wake = v;
+      var d = ctx.E(ctx.vd());
+      d.wake = v;
+      ctx.fillSleep(d);
     },
     num: function (v, t) {
       var k = t.dataset.k,
@@ -50,7 +54,9 @@ export function createChangeHandlers(ctx) {
         );
         return;
       }
-      ctx.E(ctx.vd())[k] = x;
+      var d = ctx.E(ctx.vd());
+      d[k] = x;
+      if (k === "spm") d.sp = x > 0 ? 1 : 0;
     },
     jn: function (v) {
       ctx.E(ctx.vd()).jn = v;

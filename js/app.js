@@ -36,7 +36,7 @@ import { vSet as render_vSet } from "./ui/screens/settings.js";
 import { adhkarPanel as render_adhkarPanel } from "./ui/screens/adhkar.js";
 import { createHealth } from "./services/health-connect.js";
 import { createHealthUi } from "./ui/screens/health.js";
-import { fillFromWatch } from "./domain/health-fill.js";
+import { fillFromWatch, fillSleep } from "./domain/health-fill.js";
 
 export function startApp() {
   const { blank, fix } = createTrackerSchema({
@@ -2878,16 +2878,16 @@ function applyTheme() {
       q[0] += Math.max(0, Math.min(t, +e.pg(c) || 0));
       q[1] += t;
     });
-    if (c.rest) P.focus = [1, 1];
     (appState.state.cx || []).forEach(function (c) {
-      if (P[c.sec] && !hid["cx" + c.id] && bornOK("cx" + c.id, k)) {
-        P[c.sec][0] += cxF(c, k);
+      /* an unticked yes/no looks the same as "not logged", so it never holds a section open */
+      if (c.k !== "y" && P[c.sec] && !hid["cx" + c.id] && bornOK("cx" + c.id, k)) {
+        P[c.sec][0] += +cxV(c, k) ? 1 : 0;
         P[c.sec][1] += 1;
       }
     });
     if (d.min) {
       P.morning = [
-        gf("sleep", (d.sleep || 0) / s.sleep) + (d.wake ? 1 : 0),
+        (d.sleep > 0 ? 1 : 0) + (d.wake ? 1 : 0),
         1 + nh("sleep"),
       ];
       P.faith = [
@@ -2994,9 +2994,11 @@ function applyTheme() {
             w.i && !w.o && k <= iso(new Date()) && !wkEnded(k) ? "Running" : "",
             "<b>" + dshort(wkMin(k)) + "</b>",
           ) +
-          '<div class="pad"><input type="text" class="wkn" data-c="wkn" maxlength="140" placeholder="One line on the day" aria-label="Work note" value="' +
+          (!w.n && !MORE["wkn" + k]
+            ? '<div class="add"><button class="btn alt" data-a="more" data-k="wkn' + k + '">Add note</button></div>'
+            : '<div class="pad"><input type="text" class="wkn" data-c="wkn" maxlength="140" placeholder="One line on the day" aria-label="Work note" value="' +
           esc(w.n) +
-          '"></div>',
+          '"></div>'),
         ),
       );
     }
@@ -3038,7 +3040,7 @@ function applyTheme() {
               LB("sleep", "Sleep last night"),
               "sleep",
               0.5,
-              "Target " + s.sleep + " h",
+              "Target " + s.sleep + " h" + (d.sa && d.sa === d.sleep ? ", from bed and wake" : ""),
               "hours",
             ),
           ) +
@@ -3134,13 +3136,15 @@ function applyTheme() {
           "Quran and adhkar",
           HD(
             "q",
-            stp(
-              LB("q", "Quran read"),
-              "q",
-              5,
-              s.qm > 0 ? "Target " + s.qm + " min" : "",
-              "min",
-            ) +
+            (!(s.qp > 0) || d.q > 0
+              ? stp(
+                  LB("q", "Quran read"),
+                  "q",
+                  5,
+                  s.qm > 0 ? "Target " + s.qm + " min" : "",
+                  "min",
+                )
+              : "") +
               (s.qp > 0
                 ? stp("Quran pages", "qp", 1, "Target " + s.qp, "pages")
                 : ""),
@@ -3170,6 +3174,18 @@ function applyTheme() {
           HD("focus", '<div class="pad mut">Rest day. No focus target today.</div>'),
         );
       var fs = d.fs || [];
+      if (!MORE["focus" + k])
+        return box(
+          "Focus",
+          HD(
+            "focus",
+            row(
+              NM("focus"),
+              fm + " of " + F + " min",
+              '<span class="acts"><button class="btn alt" data-a="fq" data-i="25">+25 min</button><button class="btn alt" data-a="more" data-k="focus' + k + '">More</button></span>',
+            ),
+          ),
+        );
       return box(
         "Focus",
         HD(
@@ -3204,7 +3220,7 @@ function applyTheme() {
               );
             })
             .join("") +
-          '</div></div><div class="add" style="padding-top:0"><input type="number" class="num" id="fsm" inputmode="numeric" placeholder="min" aria-label="Minutes"><button class="btn" data-a="addfs">Add custom</button></div>',
+          '</div></div><div class="add" style="padding-top:0"><input type="number" class="num" id="fsm" inputmode="numeric" placeholder="min" aria-label="Minutes"><button class="btn" data-a="addfs">Add custom</button><button class="btn alt" data-a="more" data-k="focus' + k + '">Less</button></div>',
         ),
       );
     }
@@ -3238,14 +3254,13 @@ function applyTheme() {
         ) +
           HD(
             "sp",
-            row(LB("sp", "Home workout"), "", tgl("tg", "sp", null, d.sp)) +
-              stp(
-                "Workout length",
-                "spm",
-                5,
-                s.wm > 0 ? "Target " + s.wm + " min" : "Minutes",
-                "min",
-              ),
+            stp(
+              LB("sp", "Home workout"),
+              "spm",
+              5,
+              d.sp && !d.spm ? "Done" : s.wm > 0 ? "Target " + s.wm + " min" : "Minutes",
+              "min",
+            ),
           ) +
           HD("br", ctr(LB("br", "Breathing sessions"), "br", s.bn, "5 min")),
       );
@@ -3268,11 +3283,21 @@ function applyTheme() {
           ) +
           HD(
             "jn",
-            '<label class="note" for="jn" style="margin:16px 0 6px"><b>' +
-              NM("jn") +
-              '</b></label><textarea id="jn" data-c="jn" rows="5" maxlength="1500">' +
-              esc(d.jn || "") +
-              "</textarea>",
+            row(
+              NM("jn"),
+              "Written",
+              '<span class="acts">' +
+                (d.jn || MORE["jn" + k]
+                  ? ""
+                  : '<button class="btn alt" data-a="more" data-k="jn' + k + '">Add note</button>') +
+                tgl("tg", "jp", null, d.jp) +
+                "</span>",
+            ) +
+              (d.jn || MORE["jn" + k]
+                ? '<textarea id="jn" data-c="jn" rows="5" maxlength="1500" aria-label="Journal note">' +
+                  esc(d.jn || "") +
+                  "</textarea>"
+                : ""),
           ) +
           "</div>",
       );
@@ -3309,6 +3334,7 @@ function applyTheme() {
       );
     return "";
   }
+  var MORE = {}; /* opened "more" rows in the Log, keyed by field and day; not saved */
   var LEDIT = false,
     CXT = { y: "Yes or no", c: "Counter", n: "Number", s: "Scale 1 to 5", t: "Clock" },
     REG = regBuild();
@@ -3376,9 +3402,10 @@ function applyTheme() {
   }
   function edName(id) {
     var c = cxOf(id);
-    return c
-      ? c.l
-      : (appState.state.lbl && appState.state.lbl[id]) || edDef(id);
+    if (c) return c.l;
+    var l = appState.state.lbl && appState.state.lbl[id];
+    if (id === "q" && appState.state.set.qp > 0) return l && !/min/i.test(l) ? l : "Quran pages";
+    return l || edDef(id);
   }
   function NM(id) {
     return esc(edName(id));
@@ -3409,7 +3436,7 @@ function applyTheme() {
           '" aria-label="Bedtime target days off"></label><label class="ie-l">Bedtime target, work days, blank = automatic<input type="time" id="iet2" value="' +
           esc(appState.state.set.bkw || "") +
           '" aria-label="Bedtime target work days"></label>';
-      else if (TK[id])
+      else if (TK[id] && !(id === "q" && appState.state.set.qp > 0))
         f +=
           '<label class="ie-l">Target, ' +
           TU[id] +
@@ -5507,6 +5534,7 @@ function applyTheme() {
       nt.evening &&
       n >= T[4] + 45 &&
       n < T[4] + 120 &&
+      !d.jp &&
       !(d.jn || "").trim() &&
       once("co")
     )
@@ -5965,6 +5993,8 @@ function applyTheme() {
     topics: { get: () => topics },
     unlock: { get: () => unlock },
     val: { get: () => val },
+    fillSleep: { get: () => fillSleep },
+    MORE: { get: () => MORE },
     vd: { get: () => vd },
     visiblePages: { get: () => visiblePages },
     weekDays: { get: () => weekDays },
