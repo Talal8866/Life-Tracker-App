@@ -236,7 +236,7 @@ export function createActionHandlers(ctx) {
         c.l = nm;
         c.sc = on ? 1 : 0;
       } else {
-        if (ctx.TK[i]) {
+        if (ctx.TK[i] && document.getElementById("iet")) {
           v = parseFloat(ctx.val("iet"));
           if (isNaN(v) || v < 0 || (ctx.TREQ[i] && v <= 0)) {
             ctx.notify("err", "Enter a valid target", "", null, "form");
@@ -276,6 +276,9 @@ export function createActionHandlers(ctx) {
       var d = ctx.E(ctx.vd());
       d.cx = d.cx || {};
       d.cx[k] = d.cx[k] === +i ? 0 : +i;
+    },
+    more: function (i, k) {
+      ctx.MORE[k] = !ctx.MORE[k];
     },
     akopen: function (i) {
       ctx.AKO = ctx.AKO === i ? "" : i;
@@ -710,7 +713,9 @@ export function createActionHandlers(ctx) {
     },
     wnow: function () {
       var n = new Date();
-      ctx.E(ctx.vd()).wake = ctx.z(n.getHours()) + ":" + ctx.z(n.getMinutes());
+      var d = ctx.E(ctx.vd());
+      d.wake = ctx.z(n.getHours()) + ":" + ctx.z(n.getMinutes());
+      ctx.fillSleep(d);
     },
     all5: function () {
       var d = ctx.E(ctx.vd());
@@ -730,6 +735,7 @@ export function createActionHandlers(ctx) {
         ctx.LIM[k] || 1e9,
         Math.max(0, Math.round(((d[k] || 0) + +i) * 10) / 10),
       );
+      if (k === "spm") d.sp = d.spm > 0 ? 1 : 0;
     },
     sn: function (i) {
       var d = ctx.E(ctx.vd());

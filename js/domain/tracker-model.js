@@ -169,9 +169,6 @@ export function createTrackerModel({
       v: function (c) {
         return c.d.ex;
       },
-      pg: function (c) {
-        return c.d.ex ? 1 : 0;
-      },
     },
   ]
     .concat(
@@ -223,12 +220,6 @@ export function createTrackerModel({
         v: function (c) {
           return c.fm / c.F;
         },
-        pg: function (c) {
-          return Math.min(c.F, c.fm);
-        },
-        pt: function (c) {
-          return c.F;
-        },
       },
       {
         id: "sleep",
@@ -244,7 +235,7 @@ export function createTrackerModel({
           return (c.d.sleep || 0) / c.s.sleep;
         },
         pg: function (c) {
-          return (c.d.sleep || 0) / c.s.sleep;
+          return c.d.sleep > 0 ? 1 : 0;
         },
       },
       {
@@ -293,7 +284,7 @@ export function createTrackerModel({
           return (c.d.water || 0) / c.s.water;
         },
         pg: function (c) {
-          return (c.d.water || 0) / c.s.water;
+          return c.d.water > 0 ? 1 : 0;
         },
       },
       {
@@ -315,9 +306,6 @@ export function createTrackerModel({
               : 1
             : 0;
         },
-        pg: function (c) {
-          return c.d.sp ? 1 : 0;
-        },
       },
       {
         id: "br",
@@ -338,9 +326,6 @@ export function createTrackerModel({
               ? 1
               : 0;
         },
-        pg: function (c) {
-          return (c.d.br || 0) >= 1 ? 1 : 0;
-        },
       },
       {
         id: "jn",
@@ -351,10 +336,7 @@ export function createTrackerModel({
           return "Journal";
         },
         v: function (c) {
-          return (c.d.jn || "").trim() ? 1 : 0;
-        },
-        pg: function (c) {
-          return (c.d.jn || "").trim() ? 1 : 0;
+          return c.d.jp || (c.d.jn || "").trim() ? 1 : 0;
         },
       },
       {
@@ -389,9 +371,6 @@ export function createTrackerModel({
         v: function (c) {
           return qProg(c.d);
         },
-        pg: function (c) {
-          return qProg(c.d);
-        },
       },
       {
         id: "am",
@@ -412,9 +391,6 @@ export function createTrackerModel({
         v: function (c) {
           return c.ad[0];
         },
-        pg: function (c) {
-          return c.ad[0] ? 1 : 0;
-        },
       },
       {
         id: "pm",
@@ -434,9 +410,6 @@ export function createTrackerModel({
         },
         v: function (c) {
           return c.ad[1];
-        },
-        pg: function (c) {
-          return c.ad[1] ? 1 : 0;
         },
       },
       {
@@ -496,9 +469,6 @@ export function createTrackerModel({
           return !d.leis || d.leis <= s.games
             ? 1
             : 1 - (d.leis - s.games) / s.games;
-        },
-        pg: function (c) {
-          return c.d.leis > 0 ? 1 : 0;
         },
       },
       {
@@ -1136,7 +1106,7 @@ export function createTrackerModel({
       }
       if (d.br > 0) o.br++;
       if (d.ex) o.ex++;
-      if ((d.jn || "").trim()) o.jn++;
+      if (d.jp || (d.jn || "").trim()) o.jn++;
       if (d.q > 0) {
         o.qd++;
         o.q += d.q;

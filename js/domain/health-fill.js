@@ -7,9 +7,27 @@ var HOME = /strength|weightlifting|highIntensity|yoga|pilates/i;
 function put(d, f, v) {
   if (!v) return;
   var hk = d.hk || {};
-  if (f in hk ? d[f] !== hk[f] : d[f]) return;
+  /* a sleep value worked out from bed and wake counts as empty: the watch measures it */
+  var worked = f === "sleep" && d.sa && d[f] === d.sa;
+  if (!worked && (f in hk ? d[f] !== hk[f] : d[f])) return;
+  if (worked) delete d.sa;
   d.hk = hk;
   d[f] = hk[f] = v;
+}
+
+/**
+ * Sleep hours from bedtime and wake time. Only fills an empty value or one it
+ * filled before (d.sa), so typed and watch values stay.
+ */
+export function fillSleep(d) {
+  if (d.sleep && d.sleep !== d.sa) return;
+  var m = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3); },
+    h = d.bed && d.wake ? Math.round(((m(d.wake) - m(d.bed) + 1440) % 1440) / 6) / 10 : 0;
+  if (h >= 1 && h <= 14) d.sleep = d.sa = h;
+  else if (d.sa) {
+    d.sleep = 0;
+    delete d.sa;
+  }
 }
 
 export function fillFromWatch(S, day, today) {

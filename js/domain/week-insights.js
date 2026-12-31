@@ -278,7 +278,7 @@ export function createWeekInsights(env) {
       "journaling days",
       "days without",
       function (d) {
-        return !!(d.jn || "").trim();
+        return !!(d.jp || (d.jn || "").trim());
       },
     );
     o.phoneOk = C(

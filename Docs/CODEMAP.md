@@ -54,6 +54,11 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 - Test: `python3 tests/e2e/log_edit.py [shots_dir]`.
 - Manual input types (`CXT`): y yes/no, c counter, n number, s scale, t clock. Clock values are minutes since midnight + 1 (0 = not logged), set by `CHG.cxtm`, shown by `cxClk()`. Clock has no target. Test: `python3 tests/e2e/clock_input.py`.
 
+## Log rules
+- "Sections left" means not logged, not target missed (`secProg`). Optional ticks and counts (yes/no inputs, workout, breathing, Quran, adhkar, journal, focus) have no `pg`, so they never hold a section open. Scoring is separate.
+- Sleep hours come from bed and wake (`fillSleep`, marker `d.sa`) unless typed or from the watch.
+- Test: `python3 tests/e2e/log_simple.py [shots_dir]`.
+
 ## Helpers worth knowing
 `row(l, sub, right)` list row, `pbox(title, inner, note)` titled box, `sbox` collapsible group (Money still uses it), `pcard(o)` hero page card, `esc()` HTML escape, `alertx()` toast.
 

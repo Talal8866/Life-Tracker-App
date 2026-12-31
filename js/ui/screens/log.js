@@ -103,7 +103,7 @@ export function vLog(ctx) {
     ids.forEach(function (id) {
       var p = pr[id],
         q = p[1] ? Math.round((100 * p[0]) / p[1]) : 100,
-        dn = q >= 100,
+        dn = q >= 100 && p[1] > 0,
         left = Math.max(1, Math.ceil(p[1] - p[0] - 0.001));
       h +=
         '<section class="lsx' +
@@ -111,7 +111,7 @@ export function vLog(ctx) {
         '"><div class="lsh"><span class="ln"><b>' +
         ctx.SECN[id] +
         "</b><small>" +
-        (dn ? "Done" : (id === "focus" ? ctx.dur(left) : left) + " left") +
+        (!p[1] ? "" : dn ? "Done" : left + " left") +
         '</small></span></div><div class="lb">' +
         ctx.secBody(id, k).replace("<h2>" + ctx.SECN[id] + "</h2>", "") +
         "</div></section>";
