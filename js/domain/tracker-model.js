@@ -163,6 +163,10 @@ export function createTrackerModel({
       w: 6,
       reg: "Home exercises",
       h: 1,
+      /* merged into Exercise; past days keep their score */
+      on: function (c) {
+        return c.k < "2027-01-02" || !!c.d.ex;
+      },
       l: function () {
         return "Home exercises";
       },
@@ -296,7 +300,7 @@ export function createTrackerModel({
         h: 1,
         l: function (c) {
           return (
-            "Home workout" + (c.d.sp && c.d.spm ? ", " + c.d.spm + " min" : "")
+            "Exercise" + (c.d.sp && c.d.spm ? ", " + c.d.spm + " min" : "")
           );
         },
         v: function (c) {
@@ -341,7 +345,7 @@ export function createTrackerModel({
       },
       {
         id: "pt",
-        sec: "morning",
+        sec: "body",
         w: 4,
         b: 1,
         reg: "Physical therapy",
@@ -528,7 +532,7 @@ export function createTrackerModel({
       },
       {
         id: "pain",
-        sec: "mind",
+        sec: "body",
         cat: "Mind",
         w: 1,
         t: "w",

@@ -42,7 +42,7 @@ with sync_playwright() as p:
     off.click("button[data-a=sso][data-i=targets]"); off.wait_for_timeout(200)
     check(walk(off, "!!document.querySelector('[data-a=ied][data-i=sp]')"), "found Home workout strip")
     name = off.evaluate("document.querySelector('[data-a=ied][data-i=sp]').parentElement.querySelector('.ie-n').textContent")
-    check(name.startswith("Home workout"), "strip is labelled with its input: %r" % name)
+    check(name.startswith("Exercise"), "strip is labelled with its input: %r" % name)
     check(walk(off, "!!document.querySelector('[data-a=ied][data-i=bed]')"), "found Bedtime strip")
     off.evaluate("document.querySelector('[data-a=ied][data-i=bed]').click()"); off.wait_for_timeout(200)
     check(off.evaluate("!!document.getElementById('iet') && !!document.getElementById('iet2')"), "bedtime editor has two target fields")

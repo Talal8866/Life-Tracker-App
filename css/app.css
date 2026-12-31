@@ -6323,3 +6323,7 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .addx{margin:8px 0 18px}
 .addx summary{display:inline-block;list-style:none}
 .addx h2{display:none}
+
+/* Log: a section named like its tab needs no second heading */
+.lsh-q{display:none}
+.hw:not(.box){padding:0}
