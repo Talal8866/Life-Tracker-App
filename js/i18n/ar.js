@@ -130,7 +130,12 @@ Clock out|تسجيل الخروج
 One line on the day|سطر عن يومك
 Work note|ملاحظة العمل
 Finish today|إنهاء اليوم
-Edit inputs|تعديل الحقول
+Inputs and targets|الحقول والأهداف
+Show, rename, targets, score|إظهار وتسمية وأهداف واحتساب
+Score and days|الدرجة والأيام
+Target, days off|الهدف، أيام العطلة
+Target, work days|الهدف، أيام العمل
+No focus target that day, unless you work|لا هدف تركيز في هذا اليوم إلا إذا عملت
 Edit|تعديل
 Remove|إزالة
 Restore|استعادة

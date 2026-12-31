@@ -184,10 +184,6 @@ export function createActionHandlers(ctx) {
       ctx.applyTheme();
     },
 
-    ledit: function () {
-      ctx.LEDIT = !ctx.LEDIT;
-      ctx.EDID = "";
-    },
     gaps: function () {
       ctx.GAPS = !ctx.GAPS;
     },
@@ -246,6 +242,8 @@ export function createActionHandlers(ctx) {
           }
           ctx.S.set[ctx.TK[i]] = v;
         }
+        if (i === "focus" && +ctx.val("iet2") > 0)
+          ctx.S.set.job.jf = +ctx.val("iet2");
         if (i === "wake") {
           ctx.S.set.wku = ctx.val("iet");
           ctx.S.set.wkw = ctx.val("iet2");
@@ -1254,6 +1252,7 @@ export function createActionHandlers(ctx) {
       return false;
     },
     ssb: function () {
+      ctx.EDID = "";
       window.scrollTo(0, 0);
       location.hash = "more-set";
       return false;

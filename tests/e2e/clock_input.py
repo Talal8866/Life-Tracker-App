@@ -28,12 +28,9 @@ with sync_playwright() as p:
     s = fixture.state("zaytun"); s["cx"] = []; s["set"] = {}; s["mg1"] = 1
     pg.evaluate("s=>localStorage.setItem('tracker-v1',JSON.stringify(s))", s)
     pg.goto(BASE + "#log"); pg.reload(); pg.wait_for_timeout(500)
-    pg.click("button[data-a=ledit]"); pg.wait_for_timeout(200)
+    pg.click("button[data-a=sso][data-i=targets]"); pg.wait_for_timeout(200)
     st = lambda: (pg.wait_for_timeout(350), pg.evaluate("JSON.parse(localStorage.getItem('tracker-v1'))"))[1]
-    tabs = pg.evaluate("[...document.querySelectorAll('[data-a=lgtab]')].map(b=>b.dataset.i)")
-    for t in tabs:
-        pg.evaluate("t=>document.querySelector('[data-a=lgtab][data-i=\"'+t+'\"]').click()", t); pg.wait_for_timeout(200)
-        if pg.evaluate("!!document.querySelector('[data-a=cxadd]')"): break
+    pg.click(".addx summary")
     opts = pg.evaluate("[...document.querySelector('[id^=cxk-]').options].map(o=>o.textContent)")
     check("Clock" in opts, "Add form offers Clock: %s" % opts)
     # add with a target typed: target must be ignored for Clock
@@ -41,6 +38,8 @@ with sync_playwright() as p:
     pg.click("[data-a=cxadd]"); pg.wait_for_timeout(300)
     c = (st().get("cx") or [{}])[0]
     check(c.get("k") == "t" and c.get("tg") == 0 and c.get("l") == "Left home", "saved as clock, target ignored: %s" % c)
+    pg.goto(BASE + "#log"); pg.wait_for_timeout(300)
+    pg.evaluate("[...document.querySelectorAll('[data-a=lgtab]')].forEach(b=>{if(!document.querySelector('[data-c=cxtm]'))document.querySelector('[data-a=lgtab][data-i='+b.dataset.i+']').click()})"); pg.wait_for_timeout(200)
     check(pg.evaluate("!!document.querySelector('input[type=time][data-c=cxtm]')"), "row renders a time input")
     # log 07:05, then midnight
     for val, want in (("07:05", 7 * 60 + 5 + 1), ("00:00", 1)):
@@ -52,6 +51,7 @@ with sync_playwright() as p:
     pg.fill("input[data-c=cxtm]", ""); pg.dispatch_event("input[data-c=cxtm]", "change")
     check(st()["days"]["2026-12-11"]["cx"][c["id"]] == 0, "clearing resets to not logged")
     # editor: name + count in score only (no target)
+    pg.goto(BASE + "#more-set-targets"); pg.wait_for_timeout(300)
     pg.evaluate("i=>document.querySelector('[data-a=ied][data-i=\"'+i+'\"]').click()", "cx" + c["id"]); pg.wait_for_timeout(200)
     labels = pg.evaluate("[...document.querySelectorAll('.ie-f label')].map(l=>l.textContent.trim())")
     check(not any(l.startswith("Target") for l in labels), "clock editor has no target field: %s" % labels)

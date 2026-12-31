@@ -63,7 +63,7 @@ export function bindActionEvents(ctx, ACT, CHG) {
       ctx.render();
       return;
     }
-    if (t.closest && t.closest(".setpg") && t.id !== "rs" && !(t.dataset && t.dataset.c)) {
+    if (t.closest && t.closest(".setpg") && t.id !== "rs" && !t.closest(".ie-f") && !(t.dataset && t.dataset.c)) {
       ACT.sets();
       syncAreas();
       ctx.save();

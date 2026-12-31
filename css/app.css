@@ -6317,3 +6317,9 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* Inputs and targets screen */
+.ie-n small{display:block}
+.addx{margin:8px 0 18px}
+.addx summary{display:inline-block;list-style:none}
+.addx h2{display:none}

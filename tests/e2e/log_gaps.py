@@ -39,10 +39,10 @@ def walk(pg, want):
 with sync_playwright() as p:
     b = p.chromium.launch()
     off = open_log(b, "2026-12-11T10:00:00+03:00")   # Friday, day off
-    off.click("button[data-a=ledit]"); off.wait_for_timeout(200)
+    off.click("button[data-a=sso][data-i=targets]"); off.wait_for_timeout(200)
     check(walk(off, "!!document.querySelector('[data-a=ied][data-i=sp]')"), "found Home workout strip")
     name = off.evaluate("document.querySelector('[data-a=ied][data-i=sp]').parentElement.querySelector('.ie-n').textContent")
-    check(name == "Home workout", "strip is labelled with its input: %r" % name)
+    check(name.startswith("Home workout"), "strip is labelled with its input: %r" % name)
     check(walk(off, "!!document.querySelector('[data-a=ied][data-i=bed]')"), "found Bedtime strip")
     off.evaluate("document.querySelector('[data-a=ied][data-i=bed]').click()"); off.wait_for_timeout(200)
     check(off.evaluate("!!document.getElementById('iet') && !!document.getElementById('iet2')"), "bedtime editor has two target fields")
@@ -51,9 +51,9 @@ with sync_playwright() as p:
     st = off.evaluate("JSON.parse(localStorage.getItem('tracker-v1')).set")
     check(st.get("bku") == "23:30" and st.get("bkw") == "22:00", "saved bku/bkw: %s" % {k: st.get(k) for k in ("bku", "bkw")})
     off.reload(); off.wait_for_timeout(500)
-    off.click("button[data-a=ledit]"); off.wait_for_timeout(200)
-    found = walk(off, "!!document.querySelector('[data-a=ied][data-i=bed]')")
-    bedtxt = off.evaluate("document.querySelector('[data-a=ied][data-i=bed]') ? document.querySelector('[data-a=ied][data-i=bed]').parentElement.previousElementSibling.innerText : 'NOT FOUND'")
+    off.goto(off.url.split("#")[0] + "#log"); off.wait_for_timeout(300)
+    walk(off, "!!document.querySelector('[data-c=bed]')")
+    bedtxt = off.evaluate("document.querySelector('[data-c=bed]').closest('.row').innerText")
     check("11:30" in bedtxt or "23:30" in bedtxt, "day off shows the 23:30 bedtime target")
     # a Settings save must not wipe the bedtime targets
     off.evaluate("(()=>{const b=document.createElement('button');b.dataset.a='sets';document.body.appendChild(b);b.click()})()"); off.wait_for_timeout(500)

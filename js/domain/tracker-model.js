@@ -38,7 +38,7 @@ export function createTrackerModel({
     return m;
   }
   function isRest(k) {
-    return parse(k).getDay() === getState().set.rest;
+    return parse(k).getDay() === getState().set.rest && !wkOn(k);
   }
   function jobDay(k) {
     var j = getState().set.job;
