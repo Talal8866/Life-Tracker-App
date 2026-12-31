@@ -142,6 +142,9 @@ Restore|استعادة
 Undo|تراجع
 Cancel|إلغاء
 Save|حفظ
+Exercise|التمارين
+Health and movement|الصحة والحركة
+Measurements|القياسات
 Saved|تم الحفظ
 Delete|حذف
 Add|أضف

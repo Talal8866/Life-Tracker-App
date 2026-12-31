@@ -94,8 +94,7 @@ export function vLog(ctx) {
       return list.indexOf(id) >= 0;
     });
     if (!ids.length) {
-      if (g[0] === "Start") h += ctx.workDoneBox();
-      if (g[0] === "Body and mind") h += ctx.watchBox(k);
+      if (g[0] === "Work") h += ctx.workDoneBox();
       return;
     }
     var h0 = h;
@@ -110,7 +109,7 @@ export function vLog(ctx) {
         (dn ? " done" : "") +
         '" data-sec="' +
         id +
-        '"><div class="lsh"><span class="ln"><b>' +
+        '">' + (ctx.SECN[id] === g[0] ? '<div class="lsh lsh-q">' : '<div class="lsh">') + '<span class="ln"><b>' +
         ctx.SECN[id] +
         "</b><small>" +
         (!p[1] ? "" : dn ? "Done" : left + " left") +
@@ -118,8 +117,7 @@ export function vLog(ctx) {
         ctx.secBody(id, k).replace("<h2>" + ctx.SECN[id] + "</h2>", "") +
         "</div></section>";
     });
-    if (g[0] === "Start") h += ctx.workDoneBox();
-    if (g[0] === "Body and mind") h += ctx.watchBox(k);
+    if (g[0] === "Work") h += ctx.workDoneBox();
     var nl = ids.filter(function (id) {
       return ctx.secLeft(pr, id);
     }).length;

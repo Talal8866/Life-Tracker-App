@@ -287,9 +287,6 @@ export function createActionHandlers(ctx) {
       ctx.AKF = Math.max(18, Math.min(40, ctx.AKF + +i));
       try { localStorage.setItem("tracker-akfs", ctx.AKF); } catch (e) {}
     },
-    hwt: function () {
-      ctx.hl.toggle();
-    },
     hlperm: function () {
       ctx.health.settings();
     },
@@ -571,7 +568,7 @@ export function createActionHandlers(ctx) {
     wkgo: function (i) {
       ctx.sel = i;
       ctx.tab = "log";
-      ctx.LGT = "lg-start";
+      ctx.LGT = "lg-work";
       ctx.LAUTO = false;
       ctx.LSEC = "work";
       window.scrollTo(0, 0);

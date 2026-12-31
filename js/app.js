@@ -2835,10 +2835,10 @@ function applyTheme() {
     LAUTO = true;
   var SECN = {
     work: "Work",
-    morning: "Morning",
+    morning: "Sleep",
     faith: "Faith",
     focus: "Focus",
-    body: "Body",
+    body: "Health and movement",
     mind: "Mind",
     screens: "Screens",
   };
@@ -3005,8 +3005,20 @@ function applyTheme() {
     if (id === "morning") {
       var ok = wakeOK(d, k);
       return box(
-        "Morning",
+        "Sleep",
         HD(
+            "bed",
+            row(
+              LB("bed", "Bedtime last night"),
+              "Target " +
+                fmt(bedT(k)) +
+                (d.bed ? (bedLate(d, k) > 0 ? ", late" : ", on target") : ""),
+              '<input type="time" data-c="bed" value="' +
+                (d.bed || "") +
+                '" aria-label="Bedtime">',
+            ),
+          ) +
+          HD(
           "wake",
           row(
           NM("wake"),
@@ -3019,22 +3031,6 @@ function applyTheme() {
         ),
           ) +
           HD(
-            "meds",
-            row(LB("meds", "Medication"), "", tgl("tg", "meds", null, d.meds)),
-          ) +
-          HD(
-            "ex",
-            row(LB("ex", "Home exercises"), "", tgl("tg", "ex", null, d.ex)),
-          ) +
-          HD(
-            "pt",
-            row(
-              LB("pt", "Physical therapy today"),
-              "",
-              tgl("tg", "pt", null, d.pt),
-            ),
-          ) +
-          HD(
             "sleep",
             stp(
               LB("sleep", "Sleep last night"),
@@ -3044,17 +3040,10 @@ function applyTheme() {
               "hours",
             ),
           ) +
+          watchBox(k, "sleep") +
           HD(
-            "bed",
-            row(
-              LB("bed", "Bedtime last night"),
-              "Target " +
-                fmt(bedT(k)) +
-                (d.bed ? (bedLate(d, k) > 0 ? ", late" : ", on target") : ""),
-              '<input type="time" data-c="bed" value="' +
-                (d.bed || "") +
-                '" aria-label="Bedtime">',
-            ),
+            "meds",
+            row(LB("meds", "Medication"), "", tgl("tg", "meds", null, d.meds)),
           ),
       );
     }
@@ -3236,8 +3225,8 @@ function applyTheme() {
           '" aria-label="Glass ' +
           i +
           '"></button>';
-      return box(
-        "Body",
+      return watchBox(k, "measure", box(
+        "Health and movement",
         HD(
           "water",
         '<div class="pad"><b>' +
@@ -3253,17 +3242,23 @@ function applyTheme() {
           "</div></div>",
         ) +
           HD(
+            "pain",
+            '<div class="pad">' + scw(NM("pain"), "pain", ["None", "Mild", "Medium", "High", "Severe"]) + "</div>",
+          ) +
+          HD(
             "sp",
             stp(
-              LB("sp", "Home workout"),
+              LB("sp", "Exercise"),
               "spm",
               5,
               d.sp && !d.spm ? "Done" : s.wm > 0 ? "Target " + s.wm + " min" : "Minutes",
               "min",
             ),
           ) +
-          HD("br", ctr(LB("br", "Breathing sessions"), "br", s.bn, "5 min")),
-      );
+          HD("pt", row(LB("pt", "Physical therapy today"), "", tgl("tg", "pt", null, d.pt))) +
+          HD("br", ctr(LB("br", "Breathing sessions"), "br", s.bn, "5 min")) +
+          watchBox(k, "steps"),
+      ));
     }
     if (id === "mind")
       return box(
@@ -3276,10 +3271,6 @@ function applyTheme() {
           HD(
             "calm",
             scw(NM("calm"), "nv", ["Calm", "Light", "Tense", "High", "Severe"]),
-          ) +
-          HD(
-            "pain",
-            scw(NM("pain"), "pain", ["None", "Mild", "Medium", "High", "Severe"]),
           ) +
           HD(
             "jn",
@@ -3377,7 +3368,7 @@ function applyTheme() {
       focus: "Focus",
       work: "Worked",
       water: "Water",
-      sp: "Home workout",
+      sp: "Exercise",
       br: "Breathing sessions",
       mood: "Mood",
       calm: "Nervousness",
@@ -3501,7 +3492,7 @@ function applyTheme() {
   function inputsView() {
     var s = appState.state.set,
       G = [
-        ["Body", "body", ["morning", "body"], "wake bed sleep meds water pain ex pt sp br"],
+        ["Body", "body", ["morning", "body"], "bed wake sleep meds water pain sp pt br"],
         ["Faith", "faith", ["faith"], "p0 p1 p2 p3 p4 sn q am pm jm"],
         ["Work", "focus", ["work", "focus"], "work focus"],
         ["Mind", "mind", ["mind", "screens"], "mood calm jn phone games pz"],
@@ -3655,10 +3646,10 @@ function applyTheme() {
     if (e) e.scrollIntoView({ block: "start" });
   }
   var LGRP = [
-    ["Start", ["morning", "work"]],
+    ["Body", ["morning", "body"]],
     ["Faith", ["faith"]],
-    ["Body and mind", ["focus", "body", "mind"]],
-    ["Limits", ["screens"]],
+    ["Work", ["work", "focus"]],
+    ["Mind", ["mind", "screens"]],
   ];
   var LGT = null;
   /* one definition of "section left": same rounding as the Done state */
@@ -4630,7 +4621,7 @@ function applyTheme() {
       tab = old === "work" ? "log" : "now";
       if (old === "work") {
         WD_OPEN = true;
-        LGT = "lg-start";
+        LGT = "lg-work";
         LAUTO = false;
       } else DN_OPEN = true;
       setTimeout(function () {
@@ -4642,11 +4633,10 @@ function applyTheme() {
     /* old Health links open the Watch row in Log > Body and mind */
     if (old === "health") {
       tab = "log";
-      LGT = "lg-body-and-mind";
+      LGT = "lg-body";
       LAUTO = false;
-      hlUi.open();
       setTimeout(function () {
-        var e = document.querySelector('[data-a="hwt"]');
+        var e = document.querySelector(".msr");
         if (e) e.scrollIntoView({ block: "center" });
       }, 80);
       return true;
@@ -5311,7 +5301,7 @@ function applyTheme() {
     },
   });
   const hlUi = createHealthUi(healthSvc);
-  const watchBox = (k) => hlUi.box({ esc: esc, k: k, day: D(k), days: healthSvc.store().days });
+  const watchBox = (k, part, before) => (before || "") + hlUi.box({ esc: esc, k: k, day: D(k), days: healthSvc.store().days }, part);
   const vNow = (...args) => render_vNow(appContext, ...args);
   const vLog = (...args) => render_vLog(appContext, ...args);
   const vWeek = (...args) => render_vWeek(appContext, ...args);
