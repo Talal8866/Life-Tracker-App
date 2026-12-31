@@ -91,6 +91,8 @@ export function createActionHandlers(ctx) {
       if (i !== ctx.tab) ctx.pushH();
       if (i === "more") ctx.sub = "home";
       ctx.tab = i;
+      if (i === "log") ctx.sel = ctx.iso(new Date());
+      location.hash = i;
       ctx.armed = false;
       window.scrollTo(0, 0);
     },
@@ -709,7 +711,10 @@ export function createActionHandlers(ctx) {
     lsec: function (i) {
       ctx.LSEC = i;
       ctx.LAUTO = false;
-      if (i !== "over") setTimeout(ctx.lscroll, 30);
+      if (i !== "over")
+        setTimeout(function () {
+          ctx.lscroll(i);
+        }, 30);
     },
     wnow: function () {
       var n = new Date();
@@ -746,10 +751,12 @@ export function createActionHandlers(ctx) {
       ctx.sel = ctx.iso(new Date());
       ctx.tab = "log";
       ctx.LGT = "lg-faith";
-      ctx.LSEC = "faith";
       ctx.LAUTO = false;
+      location.hash = "log";
       window.scrollTo(0, 0);
-      setTimeout(ctx.lscroll, 30);
+      setTimeout(function () {
+        ctx.lscroll("faith");
+      }, 60);
     },
     fq: function (i) {
       ctx
@@ -781,6 +788,7 @@ export function createActionHandlers(ctx) {
     },
     wview: function (i) {
       ctx.WVIEW = i;
+      location.hash = i === "reports" ? "week-reports" : "week";
       window.scrollTo(0, 0);
     },
     wthis: function () {
@@ -790,12 +798,14 @@ export function createActionHandlers(ctx) {
       ctx.WS = i;
       ctx.WVIEW = "week";
       ctx.tab = "week";
+      location.hash = "week";
       window.scrollTo(0, 0);
     },
     opday: function (i) {
       ctx.sel = i;
       ctx.tab = "log";
-      ctx.LSEC = "over";
+      ctx.LAUTO = true;
+      location.hash = "log";
       window.scrollTo(0, 0);
     },
     rsave: function () {

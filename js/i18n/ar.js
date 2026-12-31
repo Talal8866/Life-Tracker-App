@@ -90,6 +90,8 @@ Start with the essentials. Add or remove any area later in Settings.|ابدأ ب
 Get started|ابدأ
 Keep only the essentials|الأساسيات فقط
 Today|اليوم
+Back to today|العودة لليوم
+Back to this week|العودة لهذا الأسبوع
 Yesterday|أمس
 Faith|الإيمان
 Body|الجسد

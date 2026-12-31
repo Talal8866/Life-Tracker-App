@@ -3602,8 +3602,8 @@ function applyTheme() {
     if (LEDIT) h += cxAdd(id);
     return h;
   }
-  function lscroll() {
-    var e = document.querySelector(".ls.open .lh");
+  function lscroll(id) {
+    var e = document.querySelector('.lsx[data-sec="' + id + '"]');
     if (e) e.scrollIntoView({ block: "start" });
   }
   var LGRP = [
@@ -4698,7 +4698,7 @@ function applyTheme() {
     }
     if (t === "week") {
       tab = "week";
-      WVIEW = "week";
+      WVIEW = m[1] === "reports" ? "reports" : "week";
       return true;
     }
     if (t === "money" || t === "set") {
@@ -4837,14 +4837,29 @@ function applyTheme() {
     if (o) o.classList.remove("open");
     PGED = false;
   }
+  /* entering from the dock, menu or swipe always starts at today / this week */
+  function pgTop(id) {
+    if (id === "log") {
+      sel = iso(new Date());
+      LAUTO = true;
+    }
+    if (id === "week") {
+      WS = iso(new Date());
+      WVIEW = "week";
+    }
+  }
   function pgNav(id) {
     if (!areaPageOn(id)) return false;
     if (id === pgOf()) {
       pgShut();
+      if (id !== "log" && id !== "week") return;
+      pgTop(id);
+      window.scrollTo(0, 0);
+      location.hash = id;
       return;
     }
     pushH();
-    if (id === "log") LAUTO = true;
+    pgTop(id);
     goto(id);
     armed = false;
     pgShut();
@@ -4854,16 +4869,12 @@ function applyTheme() {
   function pgPaint() {
     applyPGOrder();
     pgEdPaint();
-    var list = visiblePages(),
-      i = pgIdx(),
-      p = pgOf(),
-      l = document.getElementById("dkl"),
-      k = document.getElementById("dkk");
+    var p = pgOf(),
+      l = document.getElementById("dkl");
     if (l)
       l.textContent = (PG.filter(function (x) {
         return x[0] === p;
       })[0] || [p, "More"])[1];
-    if (k) k.textContent = i + 1 + " / " + list.length;
     document.querySelectorAll(".pgt").forEach(function (t) {
       var on = areaPageOn(t.dataset.i);
       t.hidden = !on;
@@ -4910,7 +4921,14 @@ function applyTheme() {
         !SH &&
         !document.querySelector(".pgo.open")
       )
-        pgNav(v[(pgIdx() + (dx < 0 ? 1 : -1) + v.length) % v.length][0]);
+        pgNav(
+          v[
+            (pgIdx() +
+              (dx < 0 ? 1 : -1) * (document.documentElement.dir === "rtl" ? -1 : 1) +
+              v.length) %
+              v.length
+          ][0],
+        );
     },
     { passive: true },
   );
@@ -5377,7 +5395,7 @@ function applyTheme() {
       "</span>" +
       (sel === td
         ? "<small>Today</small>"
-        : '<button class="pc-pill" data-a="dtoday">Today</button>') +
+        : '<button class="pc-pill" data-a="dtoday">Back to today</button>') +
       '<input type="date" data-c="dpick" value="' +
       sel +
       '" max="' +
@@ -5393,7 +5411,7 @@ function applyTheme() {
       wlabel(ws) +
       "</span>" +
       (ws !== cw
-        ? '<button class="pc-pill" data-a="wthis">This week</button>'
+        ? '<button class="pc-pill" data-a="wthis">Back to this week</button>'
         : "<small>" + chip + "</small>") +
       '</div><button data-a="wnav" data-i="7" aria-label="Later week"' +
       (ws >= cw ? " disabled" : "") +
