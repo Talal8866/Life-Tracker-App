@@ -108,6 +108,8 @@ export function vLog(ctx) {
       h +=
         '<section class="lsx' +
         (dn ? " done" : "") +
+        '" data-sec="' +
+        id +
         '"><div class="lsh"><span class="ln"><b>' +
         ctx.SECN[id] +
         "</b><small>" +

@@ -37,6 +37,9 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 - Health has no page: the collapsed Watch row (`ui/screens/health.js`) sits in Log > Body and mind. `#health` and `#more-health` open it. `domain/health-fill.js` copies sleep, bed, wake and home workout into the day after a sync; typed values win (`day.hk`), edited watch values live in `day.hw`.
 - Adhkar has no page: the lists open inside Log > Faith (`akRow` in `app.js`, `ui/screens/adhkar.js`). `#adhkar` opens the Log there.
 - Settings sections: `look`, `areas`, `targets`, `prayers`, `work`, `alerts`, `conn`, `data`. Open with `ACT.sso`, go back with `ACT.ssb`. Both set `location.hash`.
+- Every page switch must set `location.hash`, so Back returns where the person came from. `#week-reports` is the reports list.
+- The dock, menu and swipe go through `pgNav()`, which always opens today / this week. Shortcuts keep the day they ask for. `ctx.lscroll(secId)` scrolls the Log to a section.
+- Test: `python3 tests/e2e/nav.py`.
 - Pages and the dock: the `PG` array and `pgNav()`. Pages for turned-off areas are hidden by `areaPageOn()`.
 
 ## Adding to Settings
