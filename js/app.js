@@ -137,7 +137,13 @@ export function startApp() {
   }
   function setupBoot() {
     var d = document.getElementById("setupx");
-    if (FIRST_RUN && d && !d.open) d.showModal();
+    if (FIRST_RUN && d && !d.open) {
+      var l = appState.state.ui && appState.state.ui.lang === "en" ? "en" : "ar";
+      d.querySelectorAll('[data-a="lang"]').forEach(function (b) {
+        b.setAttribute("aria-pressed", b.dataset.i === l);
+      });
+      d.showModal();
+    }
   }
   var THEMES = [
     ["zaytun", "Zaytun", "#EDF0E4", "#5E6B2A"],
@@ -501,6 +507,15 @@ function applyTheme() {
           AGB = false;
           agMark();
           agClose();
+          /* An existing account brings its own setup; a new one still needs it. */
+          if (!isNew && FIRST_RUN) {
+            appState.state.ui = appState.state.ui || {};
+            appState.state.ui.setupDone = 1;
+            FIRST_RUN = false;
+            lsave();
+            var sx = document.getElementById("setupx");
+            if (sx && sx.open) sx.close();
+          }
           render();
           notify("ok", isNew ? "Account created" : "Signed in", acName(), null, "auth");
         },

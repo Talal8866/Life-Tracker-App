@@ -52,6 +52,39 @@ Not signed in|لم تسجّل الدخول
 Saved on this device only|محفوظ على هذا الجهاز فقط
 Sign in|تسجيل الدخول
 Quick setup|إعداد سريع
+Daily habits and wellbeing|العادات اليومية والعافية
+Your simple home for routines, focus, and how you feel.|مكان بسيط لروتينك وتركيزك وحالك.
+Prayer routine and daily adhkar|الصلوات والأذكار اليومية
+Schedule, work time, and tasks|الدوام ووقت العمل والمهام
+Study plan and weekly goals|خطة الدراسة وأهداف الأسبوع
+Income, spending, and savings|الدخل والمصروف والمدخرات
+Phone and games tracking|متابعة الهاتف والألعاب
+I already have an account|لدي حساب
+Welcome back|أهلًا بعودتك
+Create your account|أنشئ حسابك
+Sign in to sync your days across devices.|سجّل الدخول لمزامنة أيامك بين أجهزتك.
+One account keeps every device in step.|حساب واحد يبقي أجهزتك متطابقة.
+Email|البريد الإلكتروني
+Password|كلمة المرور
+Name|الاسم
+What should we call you?|بماذا نناديك؟
+Your password|كلمة مرورك
+8 characters or more|8 أحرف أو أكثر
+Show|إظهار
+Hide|إخفاء
+Create account|إنشاء حساب
+Forgot password?|نسيت كلمة المرور؟
+New here?|جديد هنا؟
+Have an account?|لديك حساب؟
+Not now|ليس الآن
+Synced data is stored on Firebase and can be read by the app owner.|تُحفظ البيانات المتزامنة على Firebase ويمكن لمالك التطبيق قراءتها.
+Signing in…|جارٍ تسجيل الدخول…
+Creating…|جارٍ الإنشاء…
+Wrong email or password.|البريد أو كلمة المرور غير صحيحة.
+Enter a valid email.|أدخل بريدًا صحيحًا.
+Enter your password.|أدخل كلمة المرور.
+Use at least 8 characters.|استخدم 8 أحرف على الأقل.
+Could not reach the server. Check your connection or VPN.|تعذّر الوصول إلى الخادم. تحقّق من الاتصال أو VPN.
 What would you like to track?|ماذا تريد أن تتابع؟
 Start with the essentials. Add or remove any area later in Settings.|ابدأ بالأساسيات. يمكنك التعديل لاحقًا من الإعدادات.
 Get started|ابدأ
