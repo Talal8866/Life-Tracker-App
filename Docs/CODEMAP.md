@@ -5,6 +5,7 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 ## Run and test
 - Serve over HTTP (ES modules fail on file://): `python3 -m http.server 8765` from the repo root.
 - Unit test: `node tests/learning-plans.test.js`
+- Sync test (deletes, retry, restart): `node tests/firebase-sync.test.js`
 - Browser check: `tests/e2e/shot.py` serves the repo, opens a hash route at 390px, pins the clock, blocks external requests and saves a screenshot. Example: `python3 tests/e2e/shot.py "#more-set" out.png`. Needs `pip install playwright`.
 
 ## Layout
