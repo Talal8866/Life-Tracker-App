@@ -24,6 +24,69 @@ export function createFirebaseSync({
   let syncListenersBound = false;
   let prevIds = null;
   let pending = {};
+  /* Fingerprints of each shard as this device and the server last agreed on it. */
+  let synced = {};
+
+  function stable(value) {
+    return JSON.stringify(value, (k, v) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.keys(v).sort().reduce((o, key) => ((o[key] = v[key]), o), {})
+        : v,
+    );
+  }
+
+  function hash(value) {
+    const text = stable(value) || "";
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++)
+      h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(36) + "." + text.length;
+  }
+
+  function mark(value) {
+    if (Array.isArray(value)) return hash(value);
+    const marks = {};
+    Object.keys(value).forEach((key) => (marks[key] = hash(value[key])));
+    return marks;
+  }
+
+  function syncedKey() {
+    return "tracker-v1-sync-" + getAuth().uid;
+  }
+
+  function saveSynced() {
+    try {
+      localStorage.setItem(syncedKey(), JSON.stringify(synced));
+    } catch {
+      /* Still held in memory for this session. */
+    }
+  }
+
+  function isEmpty(v) {
+    return !v || (typeof v === "object" && Object.values(v).every(isEmpty));
+  }
+
+  function unchanged(local, base) {
+    return stable(mark(local)) === stable(base);
+  }
+
+  /* Field by field: a field changed here since the last sync stays,
+     everything else comes from the server. */
+  function merge(local, remote, base) {
+    if (local === undefined) return remote;
+    if (Array.isArray(local) || Array.isArray(remote))
+      return base && unchanged(local, base) ? remote : local;
+    const out = {};
+    Object.keys(Object.assign({}, remote, local)).forEach((key) => {
+      const known = base && base[key];
+      const mine = known
+        ? !(key in local) || hash(local[key]) !== known
+        : key in local && (!(key in remote) || !isEmpty(local[key]));
+      const from = mine ? local : remote;
+      if (key in from) out[key] = from[key];
+    });
+    return out;
+  }
 
   function shardsOf(state) {
     const shards = {};
@@ -87,6 +150,10 @@ export function createFirebaseSync({
       return false;
     }
     let state = getState();
+    const remote = mark(incoming);
+    /* A device that has never synced takes the server's copy whole. */
+    if (Object.keys(synced).length)
+      incoming = merge(shardsOf(state)[id], incoming, synced[id]);
     if (id === "core") {
       const merged = Object.assign({}, incoming);
       const moneyLog = state.money.log;
@@ -121,6 +188,7 @@ export function createFirebaseSync({
         .filter((entry) => entry.d.slice(0, 7) !== month)
         .concat(incoming);
     } else return false;
+    synced[id] = remote;
     return true;
   }
 
@@ -129,6 +197,7 @@ export function createFirebaseSync({
     let dirty = false;
     firstSnapshot = true;
     track();
+    const known = Object.keys(synced).length > 0;
     const changes = snapshot.docChanges
       ? snapshot.docChanges()
       : snapshot.docs.map((doc) => ({ type: "added", doc }));
@@ -141,6 +210,29 @@ export function createFirebaseSync({
         if (change.type !== "removed" && !(value.t > pending[id])) return;
         delete pending[id];
         savePending();
+      }
+      if (change.type === "removed" && known) {
+        const local = shardsOf(state)[id];
+        if (local === undefined) delete synced[id];
+        /* Never synced or edited since: keep it, the push sends it back. */
+        else if (!synced[id] || !unchanged(local, synced[id])) delete sent[id];
+        else {
+          const key = id.slice(2);
+          if (id.slice(0, 2) === "d-") delete state.days[key];
+          else if (id.slice(0, 2) === "m-")
+            state.money.log = state.money.log.filter(
+              (entry) => entry.d.slice(0, 7) !== key,
+            );
+          else if (id.slice(0, 2) === "r-")
+            Object.keys(state.reports).forEach((week) => {
+              if (week.slice(0, 4) === key) delete state.reports[week];
+            });
+          delete synced[id];
+          delete sent[id];
+          versions[id] = value.t || 0;
+          dirty = true;
+        }
+        return;
       }
       if (change.type === "removed") {
         /* Month and report shards: only if this session already had them,
@@ -181,6 +273,7 @@ export function createFirebaseSync({
         dirty = true;
       }
     });
+    saveSynced();
     baseline();
     if (isFirst || sent.__force || Object.keys(pending).length) {
       delete sent.__force;
@@ -228,6 +321,8 @@ export function createFirebaseSync({
         jobs.push(
           setDocument(id, serialized, timestamp).then(
             () => {
+              synced[id] = mark(JSON.parse(serialized));
+              saveSynced();
               if (timestamp > lastUpdate) lastUpdate = timestamp;
             },
             (error) => {
@@ -244,6 +339,8 @@ export function createFirebaseSync({
         versions[id] = timestamp;
         jobs.push(
           setDocument(id, "", timestamp).then(() => {
+            delete synced[id];
+            saveSynced();
             if (pending[id] !== deletedAt) return;
             delete pending[id];
             savePending();
@@ -310,6 +407,11 @@ export function createFirebaseSync({
     } catch {
       pending = {};
     }
+    try {
+      synced = JSON.parse(localStorage.getItem(syncedKey())) || {};
+    } catch {
+      synced = {};
+    }
     baseline();
     poll = setInterval(() => {
       if (!document.hidden) pull();
@@ -352,6 +454,7 @@ export function createFirebaseSync({
     versions = {};
     prevIds = null;
     pending = {};
+    synced = {};
     lastUpdate = 0;
     lastPull = 0;
   }

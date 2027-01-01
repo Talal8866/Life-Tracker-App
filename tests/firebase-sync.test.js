@@ -159,3 +159,72 @@ test("a blank local state never deletes cloud data", async () => {
   assert.equal(b.state.money.log.length, 1);
   assert.notEqual(srv.docs.get("m-2027-01").p, "");
 });
+
+const day = (v) => ({ days: { "2027-01-01": v }, reports: {}, money: { log: [] }, set: { water: 4 } });
+const K = "2027-01-01";
+const copy = (v) => JSON.parse(JSON.stringify(v));
+async function open(srv, state) {
+  const d = device(srv, state);
+  await d.sync.startSync();
+  await flush();
+  return d;
+}
+async function started(state) {
+  disk.clear();
+  queued = [];
+  const srv = server();
+  return { srv, a: await open(srv, state) };
+}
+
+test("an unsent edit survives an app restart", async () => {
+  const { srv, a } = await started(day({ water: 1 }));
+  srv.down = true;
+  a.state.days[K].water = 5;
+  a.sync.push();
+  await flush();
+  a.sync.reset();
+  srv.down = false;
+  const b = await open(srv, copy(a.state));
+  assert.equal(b.state.days[K].water, 5);
+  assert.equal(JSON.parse(srv.docs.get("d-" + K).p).water, 5);
+});
+
+test("a closed device does not bring back a deleted month", async () => {
+  const { srv, a } = await started(full());
+  const closed = copy(a.state);
+  const disk0 = new Map(disk);
+  a.state.money.log = [];
+  a.sync.push();
+  await flush();
+  disk.clear();
+  disk0.forEach((v, k) => disk.set(k, v));
+  const b = await open(srv, closed);
+  assert.equal(b.state.money.log.length, 0);
+  assert.equal(srv.docs.get("m-2027-01").p, "");
+});
+
+test("a clean device takes the cloud's newer value", async () => {
+  const { srv, a } = await started(day({ water: 1 }));
+  a.sync.reset();
+  srv.docs.set("d-" + K, { p: JSON.stringify({ water: 7 }), u: Date.now() + 1000 });
+  const b = await open(srv, copy(a.state));
+  assert.equal(b.state.days[K].water, 7);
+});
+
+test("edits to different fields of one record are both kept", async () => {
+  const { srv, a } = await started(day({ water: 1, mood: 0 }));
+  a.sync.reset();
+  a.state.days[K].water = 5;
+  srv.docs.set("d-" + K, { p: JSON.stringify({ water: 1, mood: 4 }), u: Date.now() + 1000 });
+  const b = await open(srv, copy(a.state));
+  assert.deepEqual(b.state.days[K], { water: 5, mood: 4 });
+});
+
+test("a blank day opened offline does not wipe the cloud's day", async () => {
+  const { srv, a } = await started(day({ water: 1 }));
+  a.sync.reset();
+  a.state.days["2027-01-02"] = { water: 0, note: "" };
+  srv.docs.set("d-2027-01-02", { p: JSON.stringify({ water: 6, note: "x" }), u: Date.now() + 1000 });
+  const b = await open(srv, copy(a.state));
+  assert.deepEqual(b.state.days["2027-01-02"], { water: 6, note: "x" });
+});
