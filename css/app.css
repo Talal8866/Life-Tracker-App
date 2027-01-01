@@ -6327,3 +6327,21 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 /* Log: a section named like its tab needs no second heading */
 .lsh-q{display:none}
 .hw:not(.box){padding:0}
+
+/* Log cleanup: slimmer 1-5 scales, tighter Body, quieter Measurements. CSS only. */
+.lgbody .scale { margin: 4px 0; }
+.lgbody .scale .chips { gap: 4px; margin-top: 4px !important; }
+.lgbody .scale .chip { min-height: 44px; padding: 0; border-width: 1px; line-height: 1.15; }
+.lgbody .scale .chip b { font-size: var(--fs-s); }
+.lgbody .scale .chip small { font-size: 11px; }
+.lgbody .lsh { min-height: 40px; padding-top: 4px; }
+.lgbody .lb { padding-bottom: 8px; }
+.lgbody .lb .pad { padding: 8px 0; }
+.lgbody .lb .glasses { gap: 6px; padding: 8px 0 4px; }
+.lgbody .lb .gl { height: 44px; }
+.lgbody .lsx[data-sec="morning"] .row,
+.lgbody .lsx[data-sec="body"] .row { min-height: 44px; }
+/* Measurements: label and value on one line per row, no field boxes, no heading (rows name themselves) */
+.lgbody .msr h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lgbody .hw-r { min-height: 40px; }
+#view .lgbody .hw-r input.num { width: 88px; min-height: 36px; background: transparent; border-width: 0 0 1px; border-radius: 0; text-align: end; padding: 0 2px; }
