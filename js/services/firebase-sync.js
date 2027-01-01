@@ -26,6 +26,7 @@ export function createFirebaseSync({
   let pending = {};
   /* Fingerprints of each shard as this device and the server last agreed on it. */
   let synced = {};
+  let queue = {};
 
   function stable(value) {
     return JSON.stringify(value, (k, v) =>
@@ -44,7 +45,8 @@ export function createFirebaseSync({
   }
 
   function mark(value) {
-    if (Array.isArray(value)) return hash(value);
+    /* Money months are lists: one fingerprint per entry. */
+    if (Array.isArray(value)) return value.map(hash);
     const marks = {};
     Object.keys(value).forEach((key) => (marks[key] = hash(value[key])));
     return marks;
@@ -64,6 +66,110 @@ export function createFirebaseSync({
 
   function isEmpty(v) {
     return !v || (typeof v === "object" && Object.values(v).every(isEmpty));
+  }
+
+  /* Entry by entry, so entries added on two devices are both kept. */
+  function mergeList(local, remote, base) {
+    if (typeof base === "string") {
+      /* Saved by the previous version as one fingerprint for the month. */
+      if (hash(local) === base) return remote;
+      base = null;
+    }
+    const count = (hashes) =>
+      hashes.reduce((o, h) => ((o[h] = (o[h] || 0) + 1), o), {});
+    const mine = count(local.map(hash));
+    const theirs = count(remote.map(hash));
+    const known = count(base || []);
+    const out = [];
+    const taken = {};
+    remote.concat(local).forEach((entry) => {
+      const h = hash(entry);
+      const l = mine[h] || 0;
+      const r = theirs[h] || 0;
+      const b = known[h] || 0;
+      let want;
+      if (l === b) want = r;
+      else if (r === b) want = l;
+      else if (l > b && r > b) want = Math.max(l, r);
+      else if (l < b && r < b) want = Math.min(l, r);
+      else want = Math.max(0, l + r - b);
+      if ((taken[h] || 0) < want) {
+        taken[h] = (taken[h] || 0) + 1;
+        out.push(entry);
+      }
+    });
+    return out;
+  }
+
+  function monthOf(id) {
+    const month = id.slice(2);
+    return getState().money.log.filter((entry) => entry.d.slice(0, 7) === month);
+  }
+
+  /* Puts a merged month into the state. Returns true if it changed. */
+  function setMonth(id, entries) {
+    if (stable(monthOf(id)) === stable(entries)) return false;
+    const state = getState();
+    const month = id.slice(2);
+    state.money.log = state.money.log
+      .filter((entry) => entry.d.slice(0, 7) !== month)
+      .concat(entries);
+    return true;
+  }
+
+  function redraw() {
+    saveLocal();
+    if (isEditing()) setPending();
+    else render();
+  }
+
+  /* A money month is read and merged before it is written. */
+  function writeMonth(id, deletedAt) {
+    const path = "/users/" + getAuth().uid + "/docs/" + id;
+    const job = (queue[id] || Promise.resolve())
+      .catch(() => {})
+      .then(() =>
+        client.request("GET", path).catch((error) => {
+          if (error && error.http === 404) return null;
+          throw error;
+        }),
+      )
+      .then((doc) => {
+        if (!getAuth()) return null;
+        const stored = doc && doc.fields.p.stringValue;
+        const local = monthOf(id);
+        const entries = doc
+          ? mergeList(local, stored ? JSON.parse(stored) : [], synced[id])
+          : local;
+        track();
+        const changed = setMonth(id, entries);
+        baseline();
+        if (changed) redraw();
+        const serialized = entries.length ? JSON.stringify(entries) : "";
+        const timestamp = Date.now();
+        const done = () => {
+          synced[id] = mark(entries);
+          saveSynced();
+          if (deletedAt && pending[id] === deletedAt) {
+            delete pending[id];
+            savePending();
+          }
+        };
+        sent[id] = serialized;
+        if (serialized === stored) return done();
+        versions[id] = timestamp;
+        return setDocument(id, serialized, timestamp).then(() => {
+          done();
+          if (timestamp > lastUpdate) lastUpdate = timestamp;
+        });
+      })
+      .catch((error) => {
+        delete sent[id];
+        sent.__force = true;
+        throw error;
+      });
+    queue[id] = job;
+    return job;
   }
 
   function unchanged(local, base) {
@@ -151,6 +257,22 @@ export function createFirebaseSync({
     }
     let state = getState();
     const remote = mark(incoming);
+    if (id.slice(0, 2) === "m-") {
+      const local = monthOf(id);
+      /* No entries and no delete here means there is nothing to merge. */
+      const entries =
+        local.length || pending[id]
+          ? mergeList(local, incoming, synced[id])
+          : incoming;
+      setMonth(id, entries);
+      synced[id] = remote;
+      if (stable(entries) !== stable(incoming)) sent.__force = true;
+      else if (pending[id]) {
+        delete pending[id];
+        savePending();
+      }
+      return true;
+    }
     /* A device that has never synced takes the server's copy whole. */
     if (Object.keys(synced).length)
       incoming = merge(shardsOf(state)[id], incoming, synced[id]);
@@ -182,12 +304,7 @@ export function createFirebaseSync({
       setState(normalize(merged));
     } else if (id.slice(0, 2) === "r-") Object.assign(state.reports, incoming);
     else if (id.slice(0, 2) === "d-") state.days[id.slice(2)] = incoming;
-    else if (id.slice(0, 2) === "m-") {
-      const month = id.slice(2);
-      state.money.log = state.money.log
-        .filter((entry) => entry.d.slice(0, 7) !== month)
-        .concat(incoming);
-    } else return false;
+    else return false;
     synced[id] = remote;
     return true;
   }
@@ -206,7 +323,21 @@ export function createFirebaseSync({
       const doc = change.doc;
       const id = doc.id;
       const value = doc.data() || {};
-      if (pending[id]) {
+      if (id.slice(0, 2) === "m-" && change.type === "removed") {
+        /* Cleared elsewhere: drop what both had, keep what only we have. */
+        const entries = mergeList(monthOf(id), [], synced[id]);
+        if (setMonth(id, entries)) dirty = true;
+        synced[id] = [];
+        delete sent[id];
+        if (entries.length) sent.__force = true;
+        else if (pending[id]) {
+          delete pending[id];
+          savePending();
+        }
+        versions[id] = value.t || 0;
+        return;
+      }
+      if (pending[id] && id.slice(0, 2) !== "m-") {
         if (change.type !== "removed" && !(value.t > pending[id])) return;
         delete pending[id];
         savePending();
@@ -219,10 +350,6 @@ export function createFirebaseSync({
         else {
           const key = id.slice(2);
           if (id.slice(0, 2) === "d-") delete state.days[key];
-          else if (id.slice(0, 2) === "m-")
-            state.money.log = state.money.log.filter(
-              (entry) => entry.d.slice(0, 7) !== key,
-            );
           else if (id.slice(0, 2) === "r-")
             Object.keys(state.reports).forEach((week) => {
               if (week.slice(0, 4) === key) delete state.reports[week];
@@ -235,17 +362,12 @@ export function createFirebaseSync({
         return;
       }
       if (change.type === "removed") {
-        /* Month and report shards: only if this session already had them,
-           so unsynced entries are never dropped after a restart. */
+        /* Report shards: only if this session already had them,
+           so unsynced reports are never dropped after a restart. */
         const older = versions[id] && versions[id] < (value.t || 0);
         const kind = id.slice(0, 2);
-        if (older && (kind === "m-" || kind === "r-")) {
-          if (kind === "m-")
-            state.money.log = state.money.log.filter(
-              (entry) => entry.d.slice(0, 7) !== id.slice(2),
-            );
-          else
-            Object.keys(state.reports).forEach((week) => {
+        if (older && kind === "r-") {
+          Object.keys(state.reports).forEach((week) => {
               if (week.slice(0, 4) === id.slice(2)) delete state.reports[week];
             });
           delete sent[id];
@@ -316,6 +438,10 @@ export function createFirebaseSync({
         const serialized = JSON.stringify(shards[id]);
         if (sent[id] === serialized) return;
         sent[id] = serialized;
+        if (id.slice(0, 2) === "m-") {
+          jobs.push(writeMonth(id));
+          return;
+        }
         const timestamp = Date.now();
         versions[id] = timestamp;
         jobs.push(
@@ -335,6 +461,10 @@ export function createFirebaseSync({
       Object.keys(pending).forEach((id) => {
         delete sent[id];
         const deletedAt = pending[id];
+        if (id.slice(0, 2) === "m-") {
+          jobs.push(writeMonth(id, deletedAt));
+          return;
+        }
         const timestamp = Date.now();
         versions[id] = timestamp;
         jobs.push(
@@ -412,6 +542,14 @@ export function createFirebaseSync({
     } catch {
       synced = {};
     }
+    /* A blank device has synced nothing, whatever an older record says. */
+    const state = getState();
+    if (
+      !Object.keys(state.days).length &&
+      !state.money.log.length &&
+      !Object.keys(pending).length
+    )
+      synced = {};
     baseline();
     poll = setInterval(() => {
       if (!document.hidden) pull();
@@ -455,6 +593,7 @@ export function createFirebaseSync({
     prevIds = null;
     pending = {};
     synced = {};
+    queue = {};
     lastUpdate = 0;
     lastPull = 0;
   }

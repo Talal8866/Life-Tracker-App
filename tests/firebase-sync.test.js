@@ -40,6 +40,12 @@ function server() {
         });
         return Promise.resolve({});
       }
+      if (method === "GET") {
+        const d = docs.get(path.split("/").pop());
+        return d
+          ? Promise.resolve({ fields: { p: { stringValue: d.p }, u: { integerValue: String(d.u) } } })
+          : Promise.reject({ http: 404 });
+      }
       return Promise.resolve(
         [...docs].map(([id, d]) => ({
           document: {
@@ -227,4 +233,77 @@ test("a blank day opened offline does not wipe the cloud's day", async () => {
   srv.docs.set("d-2027-01-02", { p: JSON.stringify({ water: 6, note: "x" }), u: Date.now() + 1000 });
   const b = await open(srv, copy(a.state));
   assert.deepEqual(b.state.days["2027-01-02"], { water: 6, note: "x" });
+});
+
+const row = (n) => ({ ...entry, n });
+const names = (list) => list.map((e) => e.n).sort().join(",");
+const cloud = (srv) => { const p = srv.docs.get("m-2027-01").p; return p ? names(JSON.parse(p)) : ""; };
+const remoteWrites = (srv, list) =>
+  srv.docs.set("m-2027-01", { p: list.length ? JSON.stringify(list) : "", u: Date.now() + 1000 });
+const money = (...n) => ({ days: {}, reports: {}, money: { log: n.map(row) } });
+async function save(d) { d.sync.push(); await flush(); }
+
+test("unsent and remote money entries are both kept after a restart", async () => {
+  const { srv, a } = await started(money("a"));
+  a.sync.reset();
+  a.state.money.log.push(row("phone"));
+  remoteWrites(srv, [row("a"), row("laptop")]);
+  const b = await open(srv, copy(a.state));
+  assert.equal(names(b.state.money.log), "a,laptop,phone");
+  assert.equal(cloud(srv), "a,laptop,phone");
+});
+
+test("an upload does not overwrite entries this device has not seen", async () => {
+  const { srv, a } = await started(money("a"));
+  remoteWrites(srv, [row("a"), row("laptop")]);
+  a.state.money.log.push(row("phone"));
+  await save(a);
+  assert.equal(cloud(srv), "a,laptop,phone");
+  assert.equal(names(a.state.money.log), "a,laptop,phone");
+});
+
+test("deleting one entry keeps the other device's new one", async () => {
+  const { srv, a } = await started(money("a", "b"));
+  remoteWrites(srv, [row("a"), row("b"), row("laptop")]);
+  a.state.money.log.splice(0, 1);
+  await save(a);
+  assert.equal(cloud(srv), "b,laptop");
+});
+
+test("clearing a month keeps an entry added elsewhere", async () => {
+  const { srv, a } = await started(money("a"));
+  remoteWrites(srv, [row("a"), row("laptop")]);
+  a.state.money.log = [];
+  await save(a);
+  assert.equal(cloud(srv), "laptop");
+  assert.equal(names(a.state.money.log), "laptop");
+});
+
+test("a write that arrived but was not confirmed is not duplicated", async () => {
+  const { srv, a } = await started(money("a"));
+  a.sync.reset();
+  a.state.money.log.push(row("b"));
+  remoteWrites(srv, [row("a"), row("b")]);
+  const b = await open(srv, copy(a.state));
+  assert.equal(names(b.state.money.log), "a,b");
+});
+
+test("signing back in on a wiped device does not delete cloud money", async () => {
+  const { srv, a } = await started(money("a", "b"));
+  a.sync.reset();
+  const b = await open(srv, blank());
+  b.state.money.log.push(row("c"));
+  await save(b);
+  assert.equal(cloud(srv), "a,b,c");
+});
+
+test("a failed money upload is retried on the next pull", async () => {
+  const { srv, a } = await started(money("a"));
+  srv.failWrites = true;
+  a.state.money.log.push(row("b"));
+  await save(a);
+  srv.failWrites = false;
+  await a.sync.pull();
+  await flush();
+  assert.equal(cloud(srv), "a,b");
 });
