@@ -22,6 +22,8 @@ export function createFirebaseSync({
   let lastUpdate = 0;
   let lastPull = 0;
   let syncListenersBound = false;
+  let prevIds = null;
+  let pending = {};
 
   function shardsOf(state) {
     const shards = {};
@@ -43,6 +45,38 @@ export function createFirebaseSync({
       (shards[id] = shards[id] || {})[week] = state.reports[week];
     });
     return shards;
+  }
+
+  /* Deletes the server has not confirmed yet, kept across restarts. */
+  function pendingKey() {
+    return "tracker-v1-del-" + getAuth().uid;
+  }
+
+  function savePending() {
+    try {
+      localStorage.setItem(pendingKey(), JSON.stringify(pending));
+    } catch {
+      /* Still held in memory for this session. */
+    }
+  }
+
+  function baseline() {
+    prevIds = Object.keys(shardsOf(getState()));
+  }
+
+  /* A shard that was here a moment ago and is gone now was deleted here.
+     Comparing with this session only means a blank state deletes nothing. */
+  function track() {
+    if (!getAuth() || !prevIds) return;
+    const shards = shardsOf(getState());
+    prevIds.forEach((id) => {
+      if (id !== "core" && !(id in shards)) pending[id] = Date.now();
+    });
+    Object.keys(pending).forEach((id) => {
+      if (id in shards) delete pending[id];
+    });
+    prevIds = Object.keys(shards);
+    savePending();
   }
 
   function applyRemote(id, serialized) {
@@ -94,6 +128,7 @@ export function createFirebaseSync({
     const isFirst = !firstSnapshot;
     let dirty = false;
     firstSnapshot = true;
+    track();
     const changes = snapshot.docChanges
       ? snapshot.docChanges()
       : snapshot.docs.map((doc) => ({ type: "added", doc }));
@@ -102,7 +137,30 @@ export function createFirebaseSync({
       const doc = change.doc;
       const id = doc.id;
       const value = doc.data() || {};
+      if (pending[id]) {
+        if (change.type !== "removed" && !(value.t > pending[id])) return;
+        delete pending[id];
+        savePending();
+      }
       if (change.type === "removed") {
+        /* Month and report shards: only if this session already had them,
+           so unsynced entries are never dropped after a restart. */
+        const older = versions[id] && versions[id] < (value.t || 0);
+        const kind = id.slice(0, 2);
+        if (older && (kind === "m-" || kind === "r-")) {
+          if (kind === "m-")
+            state.money.log = state.money.log.filter(
+              (entry) => entry.d.slice(0, 7) !== id.slice(2),
+            );
+          else
+            Object.keys(state.reports).forEach((week) => {
+              if (week.slice(0, 4) === id.slice(2)) delete state.reports[week];
+            });
+          delete sent[id];
+          versions[id] = value.t;
+          dirty = true;
+          return;
+        }
         if (
           id.slice(0, 2) === "d-" &&
           state.days[id.slice(2)] &&
@@ -123,7 +181,8 @@ export function createFirebaseSync({
         dirty = true;
       }
     });
-    if (isFirst || sent.__force) {
+    baseline();
+    if (isFirst || sent.__force || Object.keys(pending).length) {
       delete sent.__force;
       push();
     }
@@ -153,6 +212,7 @@ export function createFirebaseSync({
   }
 
   function push() {
+    track();
     if (!getAuth() || !subscribed) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -177,13 +237,18 @@ export function createFirebaseSync({
           ),
         );
       });
-      Object.keys(sent).forEach((id) => {
-        if (id !== "core" && id !== "__force" && !(id in shards)) {
-          delete sent[id];
-          const timestamp = Date.now();
-          versions[id] = timestamp;
-          jobs.push(setDocument(id, "", timestamp).catch(() => {}));
-        }
+      Object.keys(pending).forEach((id) => {
+        delete sent[id];
+        const deletedAt = pending[id];
+        const timestamp = Date.now();
+        versions[id] = timestamp;
+        jobs.push(
+          setDocument(id, "", timestamp).then(() => {
+            if (pending[id] !== deletedAt) return;
+            delete pending[id];
+            savePending();
+          }),
+        );
       });
       if (!jobs.length) return;
       Promise.all(jobs).then(
@@ -240,6 +305,12 @@ export function createFirebaseSync({
 
   function startSync() {
     clearInterval(poll);
+    try {
+      pending = JSON.parse(localStorage.getItem(pendingKey())) || {};
+    } catch {
+      pending = {};
+    }
+    baseline();
     poll = setInterval(() => {
       if (!document.hidden) pull();
     }, 180000);
@@ -279,6 +350,8 @@ export function createFirebaseSync({
     pulling = false;
     sent = {};
     versions = {};
+    prevIds = null;
+    pending = {};
     lastUpdate = 0;
     lastPull = 0;
   }
