@@ -66,9 +66,9 @@ export function bindActionEvents(ctx, ACT, CHG) {
     if (t.closest && t.closest(".setpg") && t.id !== "rs" && !t.closest(".ie-f") && !(t.dataset && t.dataset.c)) {
       ACT.sets();
       syncAreas();
-      ctx.save();
+      var stored = ctx.save();
       if (t.id === "jon" || t.id === "nton") ctx.render();
-      flashSaved();
+      if (stored) flashSaved();
       return;
     }
     if (t.id === "rs" && t.files && t.files[0]) {
@@ -105,9 +105,9 @@ export function bindActionEvents(ctx, ACT, CHG) {
         )
           return;
         ctx.S = ctx.fix(o);
-        ctx.save();
+        var restored = ctx.save();
         ctx.render();
-        ctx.notify("ok", "Backup restored", ks.length + " days loaded.", null, "restore");
+        if (restored) ctx.notify("ok", "Backup restored", ks.length + " days loaded.", null, "restore");
       }).catch(function () {
         ctx.notify("err", "Could not read the file", "Nothing was changed.", null, "restore");
       });

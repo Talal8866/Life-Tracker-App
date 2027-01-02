@@ -1302,6 +1302,10 @@ export function createActionHandlers(ctx) {
       ctx.signOutLocal("");
       return false;
     },
+    lretry: function () {
+      ctx.lsave();
+      return false;
+    },
     acsync: function () {
       ctx.syncNow();
       return false;

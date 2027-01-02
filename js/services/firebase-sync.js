@@ -6,6 +6,7 @@ export function createFirebaseSync({
   setState,
   normalize,
   saveLocal,
+  isStored = () => true,
   setStatus,
   afterLoad,
   render,
@@ -57,6 +58,8 @@ export function createFirebaseSync({
   }
 
   function saveSynced() {
+    /* Never record as synced what is not on disk: a restart would push the old copy back. */
+    if (!isStored()) return;
     try {
       localStorage.setItem(syncedKey(), JSON.stringify(synced));
     } catch {
@@ -395,6 +398,7 @@ export function createFirebaseSync({
         dirty = true;
       }
     });
+    if (dirty) saveLocal();
     saveSynced();
     baseline();
     if (isFirst || sent.__force || Object.keys(pending).length) {
@@ -404,7 +408,6 @@ export function createFirebaseSync({
     setStatus("Synced across your devices");
     afterLoad();
     if (dirty) {
-      saveLocal();
       if (isEditing()) setPending();
       else render();
     }

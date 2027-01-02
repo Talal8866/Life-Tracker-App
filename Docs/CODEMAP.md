@@ -27,6 +27,8 @@ Read this first. Open only the files your task touches. `js/app.js` is ~175 KB, 
 - Day records: `D(k)` reads, `E(k)` creates, `k` = `YYYY-MM-DD`. Settings live in `S.set` (`water`, `sleep`, `focus`, `job`, `nt`, `po`, `sn`, `mods`). UI flags live in `S.ui` (`theme`, `areas`).
 - Screen-only state (not synced) lives as plain variables in `app.js`, exposed on `ctx` with a getter and setter. Example: `ctx.setSec`, the open Settings section.
 
+- A failed `save()` returns `false` and shows a sticky Retry / Backup warning (`lsave()`). While it fails, sync does not record anything as synced. Test: `python3 tests/e2e/save_fail.py [shots_dir]`.
+
 ## Events
 - Clicks: `data-a="name"` with optional `data-i` and `data-k`, handled in `ACT[name](i, k, el)`. Returning `false` skips the automatic `save()` and `render()`.
 - Input changes: `data-c="name"` handled in `CHG`. Inside `.setpg` (Settings pages) there is no `data-c`: any change calls `ACT.sets()`, which reads only the fields present on the page, then saves. `jon` and `nton` also re-render.
