@@ -6345,3 +6345,7 @@ html[dir="rtl"] .verdict{border-radius:var(--r-s) 0 0 var(--r-s)}
 .lgbody .msr h2 { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lgbody .hw-r { min-height: 40px; }
 #view .lgbody .hw-r input.num { width: 88px; min-height: 36px; background: transparent; border-width: 0 0 1px; border-radius: 0; text-align: end; padding: 0 2px; }
+
+/* Sticky warning: text on its own line, actions under it. */
+.toast[data-sticky]{flex-wrap:wrap;justify-content:flex-end}
+.toast[data-sticky]>div{flex:1 0 100%!important}

@@ -85,6 +85,11 @@ Enter a valid email.|أدخل بريدًا صحيحًا.
 Enter your password.|أدخل كلمة المرور.
 Use at least 8 characters.|استخدم 8 أحرف على الأقل.
 Could not reach the server. Check your connection or VPN.|تعذّر الوصول إلى الخادم. تحقّق من الاتصال أو VPN.
+Not saved on this device|لم يُحفظ على هذا الجهاز
+Keep the app open, then retry or download a backup.|أبقِ التطبيق مفتوحًا، ثم أعد المحاولة أو نزّل نسخة احتياطية.
+Saved on this device|حُفظ على هذا الجهاز
+Backup|نسخة احتياطية
+Retry|إعادة المحاولة
 What would you like to track?|ماذا تريد أن تتابع؟
 Start with the essentials. Add or remove any area later in Settings.|ابدأ بالأساسيات. يمكنك التعديل لاحقًا من الإعدادات.
 Get started|ابدأ

@@ -326,8 +326,22 @@ function applyTheme() {
       SYNCMAN = false;
     }
   }
+  /* A full or blocked storage must never fail silently. */
+  var SAVEBAD = false;
   function lsave() {
-    persistence.saveState(appState.state);
+    var ok = persistence.saveState(appState.state);
+    if (!ok)
+      alertx(
+        "Not saved on this device",
+        "Keep the app open, then retry or download a backup.",
+        { a: "lretry", i: 0, l: "Retry" },
+        null,
+        true,
+        { tone: "err", key: "save", sticky: true, more: { a: "bk", i: 0, l: "Backup" } },
+      );
+    else if (SAVEBAD) notify("ok", "Saved on this device", "", null, "save");
+    SAVEBAD = !ok;
+    return ok;
   }
 
   function loadTm() {
@@ -338,9 +352,10 @@ function applyTheme() {
     persistence.saveTimer(TM);
   }
   function save() {
-    lsave();
+    var ok = lsave();
     saveTm();
     push();
+    return ok;
   }
 
   /* ---------- account and sync (Firebase REST, no SDK) ---------- */
@@ -373,6 +388,9 @@ function applyTheme() {
     },
     normalize: fix,
     saveLocal: lsave,
+    isStored: function () {
+      return !SAVEBAD;
+    },
     setStatus: stat,
     afterLoad: afterLoad,
     render: render,
@@ -486,8 +504,15 @@ function applyTheme() {
               acMsg("Cancelled.");
               return;
             }
+            var prev = appState.state;
             appState.state = fix(null);
-            lsave();
+            /* Do not claim a new owner while the old account's data is still on disk. */
+            if (!lsave()) {
+              appState.state = prev;
+              agFree(isNew);
+              acMsg("Cancelled.");
+              return;
+            }
           }
           persistence.setOwnerId(j.localId);
           setAuth(j, em, nm);
@@ -5408,11 +5433,12 @@ function applyTheme() {
       for (var q = 0; q < old.length; q++)
         if (old[q].getAttribute("data-key") === opt.key) old[q].remove();
     }
-    var all = box.querySelectorAll(".toast");
+    var all = box.querySelectorAll(".toast:not([data-sticky])");
     for (var z = 0; z < all.length - 3; z++) all[z].remove();
     var el = document.createElement("div");
     el.className = "toast" + (opt.tone ? " t-" + opt.tone : "");
     if (opt.key) el.setAttribute("data-key", opt.key);
+    if (opt.sticky) el.setAttribute("data-sticky", "1");
     if (opt.tone === "err") el.setAttribute("role", "alert");
     el.innerHTML =
       '<div style="flex:1"><b>' +
@@ -5420,20 +5446,25 @@ function applyTheme() {
       "</b><small>" +
       esc(body || "") +
       "</small></div>" +
-      (act
-        ? '<button class="btn" data-a="' +
-          act.a +
-          '" data-i="' +
-          act.i +
-          '">' +
-          esc(act.l) +
-          "</button>"
-        : "") +
+      [act, opt.more]
+        .map(function (x) {
+          return x
+            ? '<button class="btn" data-a="' +
+                x.a +
+                '" data-i="' +
+                x.i +
+                '">' +
+                esc(x.l) +
+                "</button>"
+            : "";
+        })
+        .join("") +
       '<button class="x" data-a="tx" aria-label="Close">×</button>';
     box.appendChild(el);
-    setTimeout(function () {
-      if (el.parentNode) el.remove();
-    }, opt.ms || (quiet ? 8000 : 20000));
+    if (!opt.sticky)
+      setTimeout(function () {
+        if (el.parentNode) el.remove();
+      }, opt.ms || (quiet ? 8000 : 20000));
     if (kind) snd(kind);
     try {
       if (!quiet && window.Notification && Notification.permission === "granted")
@@ -5966,6 +5997,7 @@ function applyTheme() {
       },
     },
     syncNow: { get: () => syncNow },
+    lsave: { get: () => lsave },
     tab: {
       get: () => tab,
       set: (value) => {
@@ -6005,7 +6037,8 @@ function applyTheme() {
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest(".toast");
-    if (t && e.target.closest("[data-a]"))
+    /* A sticky warning stays until the save works or the person closes it. */
+    if (t && e.target.closest("[data-a]") && (!t.dataset.sticky || e.target.closest(".x")))
       setTimeout(function () {
         t.remove();
       }, 0);

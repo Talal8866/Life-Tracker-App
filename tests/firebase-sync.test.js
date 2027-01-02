@@ -63,7 +63,7 @@ const entry = { d: "2027-01-01", a: 5, n: "bread", k: "out" };
 const blank = () => ({ days: {}, reports: {}, money: { log: [] } });
 const full = () => ({ days: {}, reports: {}, money: { log: [{ ...entry }] } });
 
-function device(client, state) {
+function device(client, state, extra) {
   const box = { state };
   box.sync = createFirebaseSync({
     client,
@@ -77,6 +77,7 @@ function device(client, state) {
     render() {},
     isEditing: () => false,
     setPending() {},
+    ...extra,
   });
   return box;
 }
@@ -169,8 +170,8 @@ test("a blank local state never deletes cloud data", async () => {
 const day = (v) => ({ days: { "2027-01-01": v }, reports: {}, money: { log: [] }, set: { water: 4 } });
 const K = "2027-01-01";
 const copy = (v) => JSON.parse(JSON.stringify(v));
-async function open(srv, state) {
-  const d = device(srv, state);
+async function open(srv, state, extra) {
+  const d = device(srv, state, extra);
   await d.sync.startSync();
   await flush();
   return d;
@@ -306,4 +307,35 @@ test("a failed money upload is retried on the next pull", async () => {
   await a.sync.pull();
   await flush();
   assert.equal(cloud(srv), "a,b");
+});
+
+/* A device whose storage is full keeps its last good copy on disk. */
+test("a change this device could not store is not rolled back after a restart", async () => {
+  const { srv, a } = await started(day({ water: 1 }));
+  const onDisk = copy(a.state);
+  a.sync.reset();
+  let full = true;
+  const b = device(srv, copy(onDisk), { saveLocal: () => !full, isStored: () => !full });
+  srv.docs.set("d-" + K, { p: JSON.stringify({ water: 7 }), u: Date.now() + 1000 });
+  await b.sync.startSync();
+  await flush();
+  assert.equal(b.state.days[K].water, 7);
+  b.sync.reset();
+  full = false;
+  const c = await open(srv, copy(onDisk));
+  assert.equal(c.state.days[K].water, 7);
+  assert.equal(JSON.parse(srv.docs.get("d-" + K).p).water, 7);
+});
+
+test("an upload of an unstored edit is not rolled back after a restart", async () => {
+  const { srv, a } = await started(day({ water: 1 }));
+  const onDisk = copy(a.state);
+  a.sync.reset();
+  const b = await open(srv, copy(onDisk), { isStored: () => false });
+  b.state.days[K].water = 9;
+  await save(b);
+  b.sync.reset();
+  const c = await open(srv, copy(onDisk));
+  assert.equal(c.state.days[K].water, 9);
+  assert.equal(JSON.parse(srv.docs.get("d-" + K).p).water, 9);
 });
